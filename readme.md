@@ -28,3 +28,5 @@ Proje, **"Clinical Precision"** adını verdiğimiz özel bir tasarım dili üze
 
 ---
 *Bu proje, işyeri sağlığı süreçlerini dijitalleştirerek hata payını azaltmak ve iş güvenliği standartlarını yükseltmek amacıyla tasarlanmıştır.*
+
+## Yeni alan eklendi
