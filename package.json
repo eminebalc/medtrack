@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "start": "node test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "dotenv": "^17.2.1",
+    "mssql": "^12.7.0"
+  }
+}
