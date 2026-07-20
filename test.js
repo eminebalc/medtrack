@@ -11,6 +11,10 @@ const port = process.env.PORT || 3000;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'ok' });
+});
+
 // --- AZURE SQL VERİTABANI BAĞLANTI AYARLARI ---
 const requiredDbSettings = ['DB_USER', 'DB_PASSWORD', 'DB_SERVER', 'DB_NAME'];
 const missingDbSettings = requiredDbSettings.filter(name => !process.env[name]);
@@ -117,6 +121,6 @@ app.post('/login', async (req, res) => {
 });
 
 // Sunucuyu başlatıyoruz
-app.listen(port, () => {
-    console.log(`Sunucu http://localhost:${port} adresinde çalışıyor...`);
+app.listen(port, '0.0.0.0', () => {
+    console.log(`Sunucu http://0.0.0.0:${port} adresinde çalışıyor...`);
 });
