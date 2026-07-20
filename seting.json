@@ -1,9 +1,0 @@
-{
-  "SCM_DO_BUILD_DURING_DEPLOYMENT": "true",
-  "WEBSITE_NODE_DEFAULT_VERSION": "22-lts",
-  "PORT": "3000",
-  "DB_USER": "medtrackadm",
-  "DB_PASSWORD": "Dbmed2026",
-  "DB_SERVER": "medtrack.database.windows.net",
-  "DB_NAME": "free-sql-db-21674"
-}

@@ -1,10 +1,26 @@
 {
+  "name": "medtrack",
+  "version": "1.0.0",
+  "description": "web application/stitch/projects/4341104573625930760/screens/24218b82e6554943bd0d0c39504245d1\r # MedTrack - Periyodik Muayene Takip Platformu",
+  "main": "index.js",
   "scripts": {
-    "start": "node test.js"
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eminebalc/medtrack.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/eminebalc/medtrack/issues"
+  },
+  "homepage": "https://github.com/eminebalc/medtrack#readme",
   "dependencies": {
-    "express": "^4.21.2",
-    "dotenv": "^17.2.1",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
     "mssql": "^12.7.0"
   }
 }
