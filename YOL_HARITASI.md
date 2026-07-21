@@ -94,19 +94,15 @@ dbo.Muayeneler     ← henüz kod yok ❌
 | Rol | Hekim / ISG Uzmanı / Yönetici |
 | OlusturmaTarihi | Kayıt zamanı |
 
-**Calisanlar / Muayeneler:** Kolon yapısını SSMS'ten çıkarıp bu dosyaya ekleyin. Dashboard UI'dan beklenen alanlar:
+Şema dosyası: `sql/schema.sql` (sıfırdan kurulum).
 
-```
-Calisanlar (tahmini):
-  CalisanID, TCKimlikNo, AdSoyad, Departman,
-  SonMuayeneTarihi, GelecekMuayeneTarihi, Aktif
+| Tablo | Ana kolonlar |
+|-------|----------------|
+| `Kullanicilar` | KullaniciID, AdSoyad, Eposta, Sifre, Rol, OlusturmaTarihi |
+| `Calisanlar` | CalisanID, TCKimlikNo, AdSoyad, Departman, SonMuayeneTarihi, GelecekMuayeneTarihi, Aktif |
+| `Muayeneler` | MuayeneID, CalisanID, KullaniciID, MuayeneTarihi, SonrakiMuayeneTarihi, Notlar |
 
-Muayeneler (tahmini):
-  MuayeneID, CalisanID, MuayeneTarihi, SonrakiMuayeneTarihi,
-  KullaniciID (hekim), Notlar, Durum
-```
-
-> **Gün 0 aksiyonu:** SSMS'te `SELECT TOP 1 * FROM Calisanlar` ve `Muayeneler` çalıştır, gerçek kolon adlarını not al.
+> Durum (Güncel / Yakın / Geçmiş) tabloda tutulmaz; `GelecekMuayeneTarihi`'nden uygulamada hesaplanır.
 
 ---
 
