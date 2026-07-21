@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>MedTrack OHS - Hasta Takip Paneli</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-dim": "#d8dadc",
+                "on-secondary": "#ffffff",
+                "primary-container": "#005eb8",
+                "error": "#ba1a1a",
+                "tertiary-fixed-dim": "#88d982",
+                "outline": "#727783",
+                "surface-tint": "#005db6",
+                "surface-container": "#eceef0",
+                "on-primary": "#ffffff",
+                "surface-container-high": "#e6e8ea",
+                "tertiary": "#005412",
+                "secondary": "#566067",
+                "on-primary-fixed": "#001b3d",
+                "on-error": "#ffffff",
+                "tertiary-fixed": "#a3f69c",
+                "on-secondary-container": "#5c666d",
+                "error-container": "#ffdad6",
+                "tertiary-container": "#1d6e25",
+                "secondary-fixed-dim": "#bec8d0",
+                "inverse-primary": "#a9c7ff",
+                "on-surface": "#191c1e",
+                "on-primary-fixed-variant": "#00468c",
+                "on-tertiary-container": "#9bee94",
+                "primary-fixed": "#d6e3ff",
+                "surface-bright": "#f7f9fb",
+                "on-tertiary-fixed": "#002204",
+                "surface-container-low": "#f2f4f6",
+                "secondary-container": "#dae4ed",
+                "surface": "#f7f9fb",
+                "on-surface-variant": "#424752",
+                "primary-fixed-dim": "#a9c7ff",
+                "on-error-container": "#93000a",
+                "background": "#f7f9fb",
+                "surface-container-lowest": "#ffffff",
+                "inverse-on-surface": "#eff1f3",
+                "surface-variant": "#e0e3e5",
+                "secondary-fixed": "#dae4ed",
+                "outline-variant": "#c2c6d4",
+                "on-secondary-fixed-variant": "#3e484f",
+                "on-primary-container": "#c8daff",
+                "surface-container-highest": "#e0e3e5",
+                "on-secondary-fixed": "#131d23",
+                "on-tertiary": "#ffffff",
+                "on-background": "#191c1e",
+                "inverse-surface": "#2d3133",
+                "on-tertiary-fixed-variant": "#005312",
+                "primary": "#00478d"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "row-height-default": "56px",
+                "unit": "4px",
+                "container-padding": "24px",
+                "row-height-dense": "40px",
+                "gutter": "16px"
+            },
+            "fontFamily": {
+                "display": ["Inter"],
+                "body-lg": ["Inter"],
+                "label-md": ["Inter"],
+                "headline-lg": ["Inter"],
+                "table-data": ["Inter"],
+                "headline-md": ["Inter"],
+                "body-md": ["Inter"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #f7f9fb;
+            color: #191c1e;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c2c6d4;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-hidden">
+    <!-- Sol Yan Menü (Sidebar) -->
+    <aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+        <div class="px-6 mb-8 flex items-center gap-3">
+            <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-on-primary">
+                <span class="material-symbols-outlined">medical_services</span>
+            </div>
+            <div>
+                <h1 class="text-headline-md font-headline-md font-bold text-primary tracking-tight">MedTrack</h1>
+                <p class="text-[10px] uppercase tracking-widest text-secondary font-bold">OHS Compliance</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-4 space-y-1">
+            <a class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container rounded-r-lg transition-transform active:scale-[0.99]" href="/dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
+                <span class="material-symbols-outlined">group</span>
+                <span>Hastalar</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <span>Muayene Takvimi</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
+                <span class="material-symbols-outlined">analytics</span>
+                <span>Analizler</span>
+            </a>
+        </nav>
+        <div class="px-4 mt-auto pt-4 border-t border-outline-variant space-y-1">
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
+                <span class="material-symbols-outlined">settings</span>
+                <span>Ayarlar</span>
+            </a>
+            <div class="mt-4 p-4 bg-surface-container-low rounded-xl flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined">person</span>
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-label-md font-bold truncate">İşyeri Hekimi</p>
+                    <p class="text-[10px] text-secondary truncate">MedTrack OHS</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Üst Menü (Header) -->
+    <header class="h-row-height-default sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center pl-72 pr-6">
+        <div class="flex items-center flex-1">
+            <div class="relative w-full max-w-md">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl">search</span>
+                <input id="searchInput" class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary-container text-body-md" placeholder="TC Kimlik No veya İsim ile Ara" type="text"/>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="bg-primary text-on-primary px-4 py-2 rounded-lg font-bold text-body-md flex items-center gap-2 hover:opacity-90 transition-all active:scale-[0.98]">
+                <span class="material-symbols-outlined text-lg">add</span>
+                Yeni Muayene Ekle
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="ml-64 pt-4 px-8 pb-8 h-[calc(100vh-56px)] overflow-y-auto">
+        <div class="mb-8">
+            <h2 class="text-headline-lg font-headline-lg text-on-surface">Hoş Geldiniz</h2>
+            <p class="text-on-surface-variant font-body-md">Sistem genelindeki güncel hasta durumları ve periyodik muayene takipleri.</p>
+        </div>
+
+        <div class="grid grid-cols-12 gap-gutter">
+            <!-- Sol Kolon: İstatistikler ve Tablo -->
+            <div class="col-span-9 space-y-gutter">
+                <!-- İstatistik Kartları -->
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined">group</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Toplam Kayıt</p>
+                        <h3 id="statTotal" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-tertiary-fixed rounded-lg flex items-center justify-center text-tertiary">
+                            <span class="material-symbols-outlined">check_circle</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Güncel Muayene</p>
+                        <h3 id="statActive" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-error-container rounded-lg flex items-center justify-center text-error">
+                            <span class="material-symbols-outlined">error</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Süresi Geçen</p>
+                        <h3 id="statExpired" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-secondary-fixed rounded-lg flex items-center justify-center text-secondary">
+                            <span class="material-symbols-outlined">event_upcoming</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Yaklaşan Kontrol</p>
+                        <h3 id="statUpcoming" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                </div>
+
+                <!-- Hasta Takip Tablosu -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+                        <h4 class="font-headline-md font-bold text-on-surface">Hasta Muayene Listesi</h4>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-surface-container-low">
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">TC Kimlik No</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Hasta Adı Soyadı</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Departman</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Son Muayene</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Gelecek Muayene</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Durum</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientTableBody" class="divide-y divide-outline-variant">
+                                <!-- Veriler Azure SQL'den JS ile çekilip buraya eklenecektir -->
+                                <tr>
+                                    <td colspan="6" class="px-6 py-8 text-center text-secondary">Veriler yükleniyor...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Kolon: Hatırlatıcılar ve Bilgi Paneli -->
+            <aside class="col-span-3 space-y-gutter">
+                <section class="bg-primary-container p-6 rounded-xl text-on-primary shadow-lg relative overflow-hidden">
+                    <h4 class="font-headline-md font-bold mb-2">MedTrack OHS System</h4>
+                    <p class="text-sm opacity-90 mb-4">Periyodik muayene takibini düzenli yaparak iş güvenliği standartlarına uyum sağlayın.</p>
+                </section>
+
+                <section class="bg-surface-container-low p-5 rounded-xl border border-outline-variant border-dashed">
+                    <div class="flex items-center gap-2 mb-2 text-primary">
+                        <span class="material-symbols-outlined text-lg">info</span>
+                        <h5 class="font-bold text-label-md uppercase tracking-tight">Sistem Hatırlatıcı</h5>
+                    </div>
+                    <p class="text-[12px] text-on-surface-variant leading-relaxed">
+                        Periyodik muayene süresi dolan personellerin sağlık durumlarını güncellemeyi unutmayınız.
+                    </p>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Veri Çekme ve Dinamik Tablo Script'i -->
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // Azure SQL verilerini backend API endpoint'inden çek
+                const response = await fetch('/api/hastalar');
+                if (!response.ok) throw new Error('Veri çekilemedi');
+                
+                const hastalar = await response.json();
+                renderTable(hastalar);
+            } catch (err) {
+                console.log('API veri çekme bekleniyor, örnek görünüm yukleniyor...', err);
+                // Eğer API henüz hazır değilse varsayılan demo veri basar
+                renderTable([
+                    { tc_no: '12345678901', ad_soyad: 'Mehmet Akarsu', departman: 'Lojistik', son_muayene: '12.01.2025', gelecek_muayene: '12.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
+                    { tc_no: '98765432109', ad_soyad: 'Ayşe Öztürk', departman: 'İdari İşler', son_muayene: '15.08.2025', gelecek_muayene: '15.08.2026', durum: 'GÜNCEL' }
+                ]);
+            }
+        });
+
+        function renderTable(hastalar) {
+            const tbody = document.getElementById('patientTableBody');
+            tbody.innerHTML = ''; 
+
+            if (!hastalar || hastalar.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-6 text-center text-secondary">Kayıtlı hasta bulunamadı.</td></tr>';
+                return;
+            }
+
+            let expiredCount = 0;
+            let activeCount = 0;
+
+            hastalar.forEach(hasta => {
+                const initials = hasta.ad_soyad ? hasta.ad_soyad.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+                
+                let badgeClass = 'bg-tertiary-fixed text-tertiary'; // GÜNCEL
+                if (hasta.durum === 'SÜRESİ GEÇMİŞ') {
+                    badgeClass = 'bg-error-container text-error';
+                    expiredCount++;
+                } else {
+                    activeCount++;
+                }
+
+                const row = `
+                    <tr class="transition-colors hover:bg-surface-container-low cursor-pointer">
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant font-mono">${hasta.tc_no || '-'}</td>
+                        <td class="px-6 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs">${initials}</div>
+                                <span class="text-table-data font-bold text-on-surface">${hasta.ad_soyad}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${hasta.departman || '-'}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${hasta.son_muayene || '-'}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${hasta.gelecek_muayene || '-'}</td>
+                        <td class="px-6 py-3">
+                            <span class="px-2 py-1 rounded text-[10px] font-bold ${badgeClass} uppercase">${hasta.durum || 'GÜNCEL'}</span>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+
+            // Üst İstatistik Kartlarını Güncelle
+            document.getElementById('statTotal').innerText = hastalar.length;
+            document.getElementById('statActive').innerText = activeCount;
+            document.getElementById('statExpired').innerText = expiredCount;
+        }
+    </script>
+</body>
+</html>
