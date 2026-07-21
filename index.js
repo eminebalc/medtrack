@@ -1,42 +1,88 @@
-require('dotenv').config();
 const express = require('express');
+const path = require('path');
 const sql = require('mssql');
+require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 8080;
 
-// Gelen JSON ve Form verilerini okuyabilmek için middleware
-app.use(express.json());
+// Formlardan gelen verileri okuyabilmek için
 app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
 
-// .env dosyasından veri tabanı bilgilerini alıyoruz
+// Azure SQL Bağlantı Ayarları
 const dbConfig = {
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     server: process.env.DB_SERVER,
-    database: process.env.DB_DATABASE,
+    database: process.env.DB_NAME,
     options: {
-        encrypt: true, // Azure SQL için zorunlu
+        encrypt: true,
         trustServerCertificate: false
     }
 };
 
-// Test Rotası: Sunucu çalışıyor mu kontrol etmek için
+// SQL Bağlantı Havuzu
+let poolPromise = new sql.ConnectionPool(dbConfig)
+    .connect()
+    .then(pool => {
+        console.log('⚡ [medtrack] Azure SQL Veritabanı bağlantısı başarıyla kuruldu!');
+        return pool;
+    })
+    .catch(err => {
+        console.error('❌ Veritabanı bağlantı hatası:', err.message);
+        return null;
+    });
+
+// Ana Sayfa Giriş Rotası
 app.get('/', (req, res) => {
-    res.send('MedTrack Backend Sunucusu Başarıyla Çalışıyor!');
+    res.sendFile(path.join(__dirname, 'index.html'));
 });
 
-// Veri tabanı bağlantısını test eden bir rota
-app.get('/test-db', async (req, res) => {
+// Kontrol Paneli Rotası
+app.get('/dashboard', (req, res) => {
+    res.sendFile(path.join(__dirname, 'dashboard.html'));
+});
+
+// Stitch Giriş Doğrulama Mantığı
+app.post('/login', async (req, res) => {
+    const { email, password } = req.body;
+
+    console.log("👉 Giriş Denemesi - E-posta:", email);
+
     try {
-        let pool = await sql.connect(dbConfig);
-        res.json({ status: "Başarılı", message: "Azure MSSQL Veri Tabanına Bağlantı Sağlandı!" });
-    } catch (err) {
-        res.status(500).json({ status: "Hata", error: err.message });
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).send("Veritabanı bağlantısı şu anda hazır değil.");
+        }
+
+        // Stitch'teki Kullanicilar tablosu sorgusu
+        const result = await pool.request()
+            .input('eposta_input', sql.NVarChar, email)
+            .input('sifre_input', sql.NVarChar, password)
+            .query('SELECT * FROM Kullanicilar WHERE Eposta = @eposta_input AND Sifre = @sifre_input');
+
+        if (result.recordset.length > 0) {
+            console.log(`✅ Giriş Başarılı!`);
+            return res.redirect("/dashboard");
+        } else {
+            console.log("❌ Hatalı e-posta veya şifre denemesi.");
+            // Hatalı girişte sadece temiz bir HTML dönüyoruz, kodlar fırlamıyor
+            return res.status(401).send(`
+                <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+                    <h3 style="color: #e74c3c;">Giriş Başarısız!</h3>
+                    <p>E-posta adresi veya şifre hatalı.</p>
+                    <a href="/" style="color: #3498db; text-decoration: none; font-weight: bold;">Giriş Ekranına Dön</a>
+                </div>
+            `);
+        }
+    } catch (error) {
+        console.error("Sorgu hatası:", error.message);
+        res.status(500).send("Veritabanı sorgusu sırasında bir hata oluştu.");
     }
 });
 
-// Sunucuyu başlatıyoruz
+// Sunucuyu Başlat
 app.listen(PORT, () => {
-    console.log(`Sunucu ${PORT} portunda yerel olarak başlatıldı.`);
+    console.log(`Sunucu http://localhost:${PORT} portunda yerel olarak başlatıldı.`);
 });
