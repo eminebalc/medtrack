@@ -1,0 +1,439 @@
+﻿<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedTrack - Hasta Takip Paneli</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-tab-indicator {
+            position: absolute;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+        /* Custom scrollbar for data density */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-tertiary-fixed-variant": "#005312",
+                    "inverse-primary": "#a9c7ff",
+                    "primary": "#005eb8",
+                    "on-error": "#ffffff",
+                    "on-background": "#191c1e",
+                    "surface-variant": "#e0e3e5",
+                    "surface-container-highest": "#e0e3e5",
+                    "secondary-fixed": "#dae4ed",
+                    "on-tertiary-container": "#9bee94",
+                    "surface": "#f7f9fb",
+                    "on-secondary-container": "#5c666d",
+                    "tertiary-fixed": "#a3f69c",
+                    "on-primary-container": "#c8daff",
+                    "on-secondary": "#ffffff",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-container": "#dae4ed",
+                    "on-tertiary": "#ffffff",
+                    "surface-container-low": "#f2f4f6",
+                    "outline": "#727783",
+                    "primary-fixed-dim": "#a9c7ff",
+                    "error-container": "#ffdad6",
+                    "surface-bright": "#f7f9fb",
+                    "primary-fixed": "#d6e3ff",
+                    "on-secondary-fixed": "#131d23",
+                    "on-tertiary-fixed": "#002204",
+                    "surface-tint": "#005db6",
+                    "secondary": "#566067",
+                    "on-primary-fixed-variant": "#00468c",
+                    "tertiary": "#005412",
+                    "surface-container-high": "#e6e8ea",
+                    "secondary-fixed-dim": "#bec8d0",
+                    "on-secondary-fixed-variant": "#3e484f",
+                    "on-error-container": "#93000a",
+                    "on-surface": "#191c1e",
+                    "inverse-on-surface": "#eff1f3",
+                    "outline-variant": "#c2c6d4",
+                    "primary-container": "#005eb8",
+                    "background": "#f7f9fb",
+                    "on-primary-fixed": "#001b3d",
+                    "on-primary": "#ffffff",
+                    "surface-container": "#eceef0",
+                    "tertiary-container": "#1d6e25",
+                    "on-surface-variant": "#424752",
+                    "error": "#ba1a1a",
+                    "surface-dim": "#d8dadc",
+                    "tertiary-fixed-dim": "#88d982",
+                    "inverse-surface": "#2d3133"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.5rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "container-padding": "24px",
+                    "gutter": "16px",
+                    "unit": "4px",
+                    "row-height-default": "56px",
+                    "row-height-dense": "40px"
+            },
+            "fontFamily": {
+                    "table-data": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "display": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-md": ["Inter"]
+            },
+            "fontSize": {
+                    "table-data": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "display": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+</head>
+<body class="bg-surface font-body-md text-on-surface antialiased">
+<!-- Sidebar Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest dark:bg-surface-container-low border-r border-outline-variant dark:border-outline flex flex-col py-spacing-container-padding z-50">
+<div class="px-6 mb-10">
+<h1 class="text-headline-md font-headline-md font-bold text-primary dark:text-primary-fixed-dim">MedTrack</h1>
+<p class="text-label-md font-label-md text-on-surface-variant">Sa─şl─▒k Takip Sistemi</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors group relative" href="#">
+<span class="material-symbols-outlined mr-3">dashboard</span>
+<span class="font-body-md">Panel</span>
+</a>
+<!-- Active Tab: Hastalar -->
+<a class="flex items-center px-6 py-3 text-primary dark:text-inverse-primary font-bold bg-secondary-container dark:bg-secondary-fixed-variant transition-colors group relative" href="#">
+<div class="active-tab-indicator bg-primary"></div>
+<span class="material-symbols-outlined mr-3">group</span>
+<span class="font-body-md">Hastalar</span>
+</a>
+<a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors group" href="#">
+<span class="material-symbols-outlined mr-3">calendar_month</span>
+<span class="font-body-md">Muayene Takvimi</span>
+</a>
+<a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors group" href="#">
+<span class="material-symbols-outlined mr-3">analytics</span>
+<span class="font-body-md">Raporlar</span>
+</a>
+</nav>
+<div class="px-4 mt-auto space-y-1">
+<button class="w-full mb-4 bg-primary text-white py-3 rounded-lg font-bold flex items-center justify-center gap-2 hover:opacity-90 active:scale-[0.99] transition-all">
+<span class="material-symbols-outlined text-[20px]">add_circle</span>
+                Muayene Planla
+            </button>
+<a class="flex items-center px-4 py-2 text-on-surface-variant hover:bg-surface-container-high rounded transition-colors group" href="#">
+<span class="material-symbols-outlined mr-3">settings</span>
+<span class="font-body-md text-label-md uppercase tracking-wider">AYARLAR</span>
+</a>
+<a class="flex items-center px-4 py-2 text-error hover:bg-error-container rounded transition-colors group" href="/">
+<span class="material-symbols-outlined mr-3">logout</span>
+<span class="font-body-md text-label-md uppercase tracking-wider">├ç─▒k─▒┼ş Yap</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-64 min-h-screen">
+<!-- Top Navbar -->
+<header class="h-row-height-default sticky top-0 z-40 w-full bg-surface-container-lowest dark:bg-surface-container-low border-b border-outline-variant dark:border-outline flex justify-between items-center px-spacing-container-padding">
+<div class="flex items-center flex-1 max-w-xl">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full bg-surface-container border-none rounded-full pl-10 pr-4 py-2 focus:ring-2 focus:ring-primary text-body-md" placeholder="TC Kimlik No veya ─░sim..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-6">
+<div class="flex items-center gap-2">
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors relative">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 rounded-full hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">help_outline</span>
+</button>
+</div>
+<div class="h-8 w-[1px] bg-outline-variant"></div>
+<div class="flex items-center gap-3">
+<div class="text-right hidden sm:block">
+<p class="font-bold text-body-md leading-tight">Ho┼ş geldiniz, Dr. Ahmet</p>
+<p class="text-label-md text-on-surface-variant">─░┼şyeri Hekimi</p>
+</div>
+<div class="w-10 h-10 rounded-full border-2 border-primary-fixed overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Professional headshot of a friendly Middle Eastern male doctor in a white lab coat, smiling confidently in a modern, brightly lit clinical office background. Professional photography with soft lighting and a minimalist medical aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPs4WE8r7RH3ve0Jxkj7Obrpi_6miIAz2yfY7nnxRhsYZ_NVoDj1H39ax4tDTRxJP6lffPDLlmbEplia3G5721hjq2eKs7vr0gQv8uEzB8AvjG7XIeLBrw9eGPsgI9jx19aHMxrpqfqzMmbNQG4O-2WGi8RX0V6Rjy-uIuAHzqw7joDvtizzVjmB-VOUw7wlcyJcrOGTf58lMo94Y4SALv6YQr7FQdeVJysVd2USG_-TiD318z5KSv"/>
+</div>
+</div>
+</div>
+</header>
+<!-- Canvas -->
+<div class="p-spacing-container-padding">
+<!-- Page Header Actions -->
+<div class="flex justify-between items-end mb-8">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Genel Bak─▒┼ş</h2>
+<p class="text-body-md text-on-surface-variant">T├╝m departmanlardaki klinik kontrollerin ger├ğek zamanl─▒ izlenmesi.</p>
+</div>
+<div class="flex gap-3">
+<button class="flex items-center gap-2 px-6 py-2.5 bg-surface-container-high text-on-surface font-bold rounded-lg hover:bg-surface-dim transition-colors">
+<span class="material-symbols-outlined text-[18px]">download</span>
+                        Raporu D─▒┼şa Aktar
+                    </button>
+<button class="flex items-center gap-2 px-6 py-2.5 bg-primary text-white font-bold rounded-lg hover:opacity-90 active:scale-[0.98] transition-all">
+<span class="material-symbols-outlined text-[18px]">add</span>
+                        + Yeni Muayene Kayd─▒ Ekle
+                    </button>
+</div>
+</div>
+<!-- Bento Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter mb-8">
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant hover:border-primary transition-colors cursor-default group">
+<div class="flex justify-between items-start mb-4">
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">TOPLAM HASTA</p>
+<div class="p-2 bg-secondary-fixed rounded-lg text-on-secondary-fixed">
+<span class="material-symbols-outlined">group</span>
+</div>
+</div>
+<h3 class="text-display font-display">1.240</h3>
+<p class="text-label-md text-tertiary-container mt-2 flex items-center font-bold">
+<span class="material-symbols-outlined text-[14px] mr-1">trending_up</span>
+                        Ge├ğen aya g├Âre +3.2%
+                    </p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant hover:border-primary transition-colors cursor-default group">
+<div class="flex justify-between items-start mb-4">
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">BU AYK─░ MUAYENE</p>
+<div class="p-2 bg-primary-fixed rounded-lg text-on-primary-fixed">
+<span class="material-symbols-outlined">assignment</span>
+</div>
+</div>
+<h3 class="text-display font-display">85</h3>
+<p class="text-label-md text-on-surface-variant mt-2 font-bold italic">Hedef: 100 muayene</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl border-l-4 border-l-error border border-outline-variant transition-transform hover:-translate-y-1 cursor-default">
+<div class="flex justify-between items-start mb-4">
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">S├£RES─░ GE├çEN</p>
+<div class="p-2 bg-error-container rounded-lg text-on-error-container">
+<span class="material-symbols-outlined">event_busy</span>
+</div>
+</div>
+<h3 class="text-display font-display text-error">12</h3>
+<p class="text-label-md text-error mt-2 font-bold animate-pulse">Aksiyon Gerekli</p>
+</div>
+<div class="bg-surface-container-lowest p-6 rounded-xl border-l-4 border-l-tertiary border border-outline-variant transition-transform hover:-translate-y-1 cursor-default">
+<div class="flex justify-between items-start mb-4">
+<p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">YAKLA┼ŞAN (7 G├£N)</p>
+<div class="p-2 bg-tertiary-fixed rounded-lg text-on-tertiary-fixed">
+<span class="material-symbols-outlined">notifications_active</span>
+</div>
+</div>
+<h3 class="text-display font-display text-tertiary">24</h3>
+<p class="text-label-md text-tertiary mt-2 font-bold">Bildirimler g├Ânderildi</p>
+</div>
+</div>
+<!-- Main Data Section -->
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-gutter">
+<!-- Patient Table Area -->
+<div class="xl:col-span-2 bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden flex flex-col">
+<div class="p-6 flex justify-between items-center border-b border-outline-variant">
+<h4 class="font-headline-md text-headline-md">Hasta Sa─şl─▒k Takibi</h4>
+<button class="text-primary font-bold text-label-md hover:underline">T├╝m Hastalar─▒ G├Âr</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant text-label-md uppercase tracking-wider">
+<th class="px-6 py-4 font-bold">TC Kimlik No</th>
+<th class="px-6 py-4 font-bold">Hasta Ad─▒ Soyad─▒</th>
+<th class="px-6 py-4 font-bold">SON MUAYENE</th>
+<th class="px-6 py-4 font-bold">GELECEK MUAYENE</th>
+<th class="px-6 py-4 font-bold">Durum</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1: Expired -->
+<tr class="hover:bg-surface-container transition-colors group cursor-pointer">
+<td class="px-6 py-4 font-table-data text-table-data text-on-surface-variant">10928374122</td>
+<td class="px-6 py-4">
+<div class="flex items-center">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-bold text-[11px] mr-3">ME</div>
+<span class="font-bold font-table-data text-table-data">Murat Erdo─şan</span>
+</div>
+</td>
+<td class="px-6 py-4 font-table-data text-table-data">24 Eki 2022</td>
+<td class="px-6 py-4 font-table-data text-table-data">24 Eki 2023</td>
+<td class="px-6 py-4">
+<span class="px-2.5 py-1 rounded text-[11px] font-bold bg-error-container text-on-error-container uppercase">S├╝resi Ge├ğmi┼ş</span>
+</td>
+</tr>
+<!-- Row 2: Upcoming -->
+<tr class="hover:bg-surface-container transition-colors cursor-pointer">
+<td class="px-6 py-4 font-table-data text-table-data text-on-surface-variant">55621347890</td>
+<td class="px-6 py-4">
+<div class="flex items-center">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed font-bold text-[11px] mr-3">AY</div>
+<span class="font-bold font-table-data text-table-data">Ay┼şe Y─▒lmaz</span>
+</div>
+</td>
+<td class="px-6 py-4 font-table-data text-table-data">12 Oca 2023</td>
+<td class="px-6 py-4 font-table-data text-table-data">12 Oca 2024</td>
+<td class="px-6 py-4">
+<span class="px-2.5 py-1 rounded text-[11px] font-bold bg-[#fef3c7] text-[#92400e] uppercase">Muayenesi Yak─▒n</span>
+</td>
+</tr>
+<!-- Row 3: Current -->
+<tr class="hover:bg-surface-container transition-colors cursor-pointer">
+<td class="px-6 py-4 font-table-data text-table-data text-on-surface-variant">33455611298</td>
+<td class="px-6 py-4">
+<div class="flex items-center">
+<div class="w-8 h-8 rounded-full bg-tertiary-fixed flex items-center justify-center text-on-tertiary-fixed font-bold text-[11px] mr-3">BK</div>
+<span class="font-bold font-table-data text-table-data">Burak Kaya</span>
+</div>
+</td>
+<td class="px-6 py-4 font-table-data text-table-data">15 Mar 2023</td>
+<td class="px-6 py-4 font-table-data text-table-data">15 Mar 2025</td>
+<td class="px-6 py-4">
+<span class="px-2.5 py-1 rounded text-[11px] font-bold bg-tertiary-container/20 text-tertiary-container uppercase">G├╝ncel</span>
+</td>
+</tr>
+<!-- Row 4: Current -->
+<tr class="hover:bg-surface-container transition-colors cursor-pointer">
+<td class="px-6 py-4 font-table-data text-table-data text-on-surface-variant">22198734560</td>
+<td class="px-6 py-4">
+<div class="flex items-center">
+<div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-on-primary-fixed font-bold text-[11px] mr-3">SC</div>
+<span class="font-bold font-table-data text-table-data">Sibel ├çelik</span>
+</div>
+</td>
+<td class="px-6 py-4 font-table-data text-table-data">08 Tem 2023</td>
+<td class="px-6 py-4 font-table-data text-table-data">08 Tem 2024</td>
+<td class="px-6 py-4">
+<span class="px-2.5 py-1 rounded text-[11px] font-bold bg-tertiary-container/20 text-tertiary-container uppercase">G├╝ncel</span>
+</td>
+</tr>
+<!-- Row 5: Upcoming -->
+<tr class="hover:bg-surface-container transition-colors cursor-pointer">
+<td class="px-6 py-4 font-table-data text-table-data text-on-surface-variant">88743211903</td>
+<td class="px-6 py-4">
+<div class="flex items-center">
+<div class="w-8 h-8 rounded-full bg-secondary-fixed flex items-center justify-center text-on-secondary-fixed font-bold text-[11px] mr-3">├ûF</div>
+<span class="font-bold font-table-data text-table-data">├ûmer Faruk</span>
+</div>
+</td>
+<td class="px-6 py-4 font-table-data text-table-data">01 Ara 2022</td>
+<td class="px-6 py-4 font-table-data text-table-data">01 Ara 2023</td>
+<td class="px-6 py-4">
+<span class="px-2.5 py-1 rounded text-[11px] font-bold bg-[#fef3c7] text-[#92400e] uppercase">Muayenesi Yak─▒n</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-4 bg-surface-container-low border-t border-outline-variant flex justify-between items-center text-label-md">
+<span class="text-on-surface-variant">1.240 hastadan 1-5 aras─▒ g├Âsteriliyor</span>
+<div class="flex gap-2">
+<button class="p-1 px-3 border border-outline-variant rounded hover:bg-white">Geri</button>
+<button class="p-1 px-3 bg-primary text-white rounded">1</button>
+<button class="p-1 px-3 border border-outline-variant rounded hover:bg-white">2</button>
+<button class="p-1 px-3 border border-outline-variant rounded hover:bg-white">─░leri</button>
+</div>
+</div>
+</div>
+<!-- Secondary Column: Chart and Schedule -->
+<div class="space-y-gutter">
+<!-- Compliance Doughnut Chart -->
+<div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant">
+<h4 class="font-headline-md text-headline-md mb-6">Muayene Durumu</h4>
+<div class="relative w-48 h-48 mx-auto mb-8">
+<!-- Circular Progress Simulation -->
+<svg class="w-full h-full transform -rotate-90" viewbox="0 0 100 100">
+<circle class="text-surface-container-high" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-width="12"></circle>
+<circle class="text-primary" cx="50" cy="50" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="55.2" stroke-width="12"></circle>
+</svg>
+<div class="absolute inset-0 flex flex-col items-center justify-center">
+<span class="text-display font-display leading-none">78%</span>
+<span class="text-label-md font-bold text-on-surface-variant">UYUMLULUK</span>
+</div>
+</div>
+<div class="space-y-3">
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-primary"></span>
+<span class="text-body-md">G├╝ncel</span>
+</div>
+<span class="font-bold">967</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-[#fef3c7]"></span>
+<span class="text-body-md">Muayenesi Yak─▒n</span>
+</div>
+<span class="font-bold">245</span>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex items-center gap-2">
+<span class="w-3 h-3 rounded-full bg-error"></span>
+<span class="text-body-md">S├╝resi Ge├ğmi┼ş</span>
+</div>
+<span class="font-bold">28</span>
+</div>
+</div>
+</div>
+<!-- Quick Action Card -->
+<div class="bg-primary-container p-6 rounded-xl relative overflow-hidden group">
+<div class="relative z-10 text-white">
+<h4 class="font-headline-md text-headline-md mb-2">Klinik Operasyonlar─▒</h4>
+<p class="text-body-md opacity-90 mb-4">├ûn├╝m├╝zdeki 48 saat i├ğin tesis program─▒n─▒ g├Âr├╝nt├╝leyin ve sa─şl─▒k personeli da─ş─▒l─▒m─▒n─▒ y├Ânetin.</p>
+<button class="w-full py-2.5 bg-white text-primary font-bold rounded-lg hover:bg-primary-fixed transition-colors">
+                                Tam Takvimi G├Âr├╝nt├╝le
+                            </button>
+</div>
+<span class="material-symbols-outlined absolute -bottom-4 -right-4 text-[120px] text-white opacity-10 group-hover:scale-110 transition-transform">medical_services</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- FAB for Quick Entry -->
+<button class="fixed bottom-8 right-8 w-16 h-16 bg-primary text-white rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all group z-50">
+<span class="material-symbols-outlined text-[32px] group-hover:rotate-90 transition-transform" style="font-variation-settings: 'FILL' 1;">add</span>
+</button>
+<script>
+        // Simple micro-interaction for rows
+        document.querySelectorAll('tr').forEach(row => {
+            row.addEventListener('click', function() {
+                this.classList.add('scale-[0.99]');
+                setTimeout(() => this.classList.remove('scale-[0.99]'), 100);
+            });
+        });
+
+        // Search bar focus effect
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('ring-2', 'ring-primary/20');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('ring-2', 'ring-primary/20');
+        });
+    </script>
+</body></html>
