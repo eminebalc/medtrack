@@ -4,6 +4,7 @@
   "description": "web application/stitch/projects/4341104573625930760/screens/24218b82e6554943bd0d0c39504245d1\r # MedTrack - Periyodik Muayene Takip Platformu",
   "main": "index.js",
   "scripts": {
+    "start": "node index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
