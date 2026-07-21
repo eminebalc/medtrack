@@ -18,8 +18,9 @@ const dbConfig = {
     database: process.env.DB_NAME,
     options: {
         encrypt: true,
-        trustServerCertificate: false
-    }
+        trustServerCertificate: true
+    },
+    connectionTimeout: 30000
 };
 
 // SQL Bağlantı Havuzu
