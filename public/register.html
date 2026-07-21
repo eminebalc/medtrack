@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>MedTrack - Üye Ol</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet"/>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -100,7 +101,6 @@
 </head>
 <body class="bg-background text-on-surface min-h-screen flex overflow-hidden">
 <main class="flex flex-1 w-full">
-    <!-- Sol Taraf: Giriş Formu -->
     <section class="w-full lg:w-1/2 flex flex-col justify-center items-center px-gutter md:px-24 bg-surface-container-lowest z-10">
         <div class="w-full max-w-md space-y-8">
             <header class="flex flex-col items-center lg:items-start space-y-2">
@@ -110,81 +110,91 @@
                 </div>
                 <p class="font-body-md text-body-md text-on-surface-variant">Çalışan Sağlığı Takip ve Yönetim Platformu</p>
             </header>
-            
+
             <div class="bg-surface-container-lowest rounded-lg p-unit">
-                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-6">Hoş Geldiniz</h2>
-                
-                <!-- Harekete Geçirilen Form: action ve method eklendi, inputlara name nitelikleri bağlandı -->
-                <form class="space-y-6" id="loginForm" action="/login" method="POST">
-                    <!-- Email Field -->
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-2">Üye Ol</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-6">Platforma kayıt olarak sağlık takip süreçlerinizi yönetmeye başlayın.</p>
+
+                <form class="space-y-5" id="registerForm" action="/register" method="POST">
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="fullName">Ad Soyad</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="person">person</span>
+                            <input class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="fullName" name="fullName" placeholder="Adınız Soyadınız" required type="text"/>
+                        </div>
+                    </div>
+
                     <div class="space-y-2">
                         <label class="font-label-md text-label-md text-on-surface-variant block" for="email">E-posta</label>
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="mail">mail</span>
-                            <input class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="email" name="email" placeholder="ornek@sirket.com" required="" type="email"/>
+                            <input class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="email" name="email" placeholder="ornek@sirket.com" required type="email"/>
                         </div>
                     </div>
-                    <!-- Password Field -->
+
                     <div class="space-y-2">
-                        <div class="flex justify-between items-center">
-                            <label class="font-label-md text-label-md text-on-surface-variant block" for="password">Şifre</label>
-                            <a class="font-label-md text-label-md text-primary hover:underline transition-all" href="#">Şifremi Unuttum</a>
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="role">Rol</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="badge">badge</span>
+                            <select class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all appearance-none" id="role" name="role" required>
+                                <option value="" disabled selected>Rol seçin</option>
+                                <option value="Hekim">Hekim</option>
+                                <option value="ISG Uzmanı">ISG Uzmanı</option>
+                                <option value="Yönetici">Yönetici</option>
+                            </select>
                         </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="password">Şifre</label>
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="lock">lock</span>
-                            <input class="w-full pl-10 pr-12 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+                            <input class="w-full pl-10 pr-12 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="password" name="password" placeholder="••••••••" required type="password" minlength="6"/>
                             <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" type="button" id="togglePasswordBtn">
                                 <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
                             </button>
                         </div>
                     </div>
-                    <!-- Remember Me -->
-                    <div class="flex items-center space-x-2">
-                        <input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary" id="remember" type="checkbox"/>
-                        <label class="font-body-md text-body-md text-on-surface-variant" for="remember">Beni hatırla</label>
+
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="passwordConfirm">Şifre Tekrar</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="lock">lock</span>
+                            <input class="w-full pl-10 pr-12 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="passwordConfirm" name="passwordConfirm" placeholder="••••••••" required type="password" minlength="6"/>
+                            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" type="button" id="togglePasswordConfirmBtn">
+                                <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+                            </button>
+                        </div>
                     </div>
-                    <!-- Submit Button -->
+
                     <button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-body-lg py-3 rounded-lg shadow-sm active:scale-[0.98] transition-all flex justify-center items-center gap-2 group" type="submit">
-                        <span class="">Giriş Yap</span>
-                        <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform" data-icon="arrow_forward">arrow_forward</span>
+                        <span>Kayıt Ol</span>
+                        <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform" data-icon="person_add">person_add</span>
                     </button>
                 </form>
 
-                <footer class="mt-8 pt-8 border-t border-outline-variant flex flex-col sm:flex-row justify-between gap-4">
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-outline" data-icon="verified_user">verified_user</span>
-                        <span class="font-label-md text-label-md text-on-surface-variant">Güvenli Veri Erişimi</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <span class="material-symbols-outlined text-outline" data-icon="support_agent">support_agent</span>
-                        <a class="font-label-md text-label-md text-primary hover:underline" href="#">Destek Al</a>
-                    </div>
-                </footer>
+                <p class="mt-6 text-center font-body-md text-body-md text-on-surface-variant">
+                    Zaten hesabınız var mı?
+                    <a class="text-primary hover:underline font-label-md" href="/">Giriş Yap</a>
+                </p>
             </div>
         </div>
         <p class="mt-12 font-label-md text-label-md text-outline">© 2026 MedTrack Suite. Tüm Hakları Saklıdır.</p>
     </section>
-    
-    <!-- Sağ Taraf: Görsel Kısmı -->
+
     <section class="hidden lg:flex lg:w-1/2 relative bg-primary-container overflow-hidden">
         <div class="absolute inset-0 opacity-10 mix-blend-overlay">
             <div class="w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"></div>
         </div>
         <div class="relative z-20 flex flex-col justify-center items-center text-center px-16 space-y-8">
-            <div class="w-full max-w-lg rounded-lg overflow-hidden shadow-2xl transform rotate-1 hover:rotate-0 transition-transform duration-700">
-                <img alt="Klinik ve yüksek teknolojili ortam" class="w-full h-96 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBygQiwdTfVIg2h6zm2yxuu4DkgIvIjwZSRSuFIME4NRlkMysciwEfkiPq-hTLl3XF6qjIJswx8mTKYy6TkHl8t1eCbBqnZxI5EOs2TB6Fw0462vVUJs-NLPzCO5eAHP2_65RdFGuxZPcetidw4dUXMprPkElrLwOJh5YPju56v-v0NaVFtvB6-dzGBp2_5qZ_22uT2Gd0U-ByXZRVpzerQyKAA6GcXNoZSZhqLDM443TAOXEtF3smi"/>
+            <div class="w-full max-w-lg rounded-lg overflow-hidden shadow-2xl transform -rotate-1 hover:rotate-0 transition-transform duration-700">
+                <img alt="Sağlık profesyonelleri" class="w-full h-96 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBygQiwdTfVIg2h6zm2yxuu4DkgIvIjwZSRSuFIME4NRlkMysciwEfkiPq-hTLl3XF6qjIJswx8mTKYy6TkHl8t1eCbBqnZxI5EOs2TB6Fw0462vVUJs-NLPzCO5eAHP2_65RdFGuxZPcetidw4dUXMprPkElrLwOJh5YPju56v-v0NaVFtvB6-dzGBp2_5qZ_22uT2Gd0U-ByXZRVpzerQyKAA6GcXNoZSZhqLDM443TAOXEtF3smi"/>
             </div>
             <div class="space-y-4">
-                <h3 class="font-display text-display text-white">Klinik Hassasiyet ile Yönetim</h3>
+                <h3 class="font-display text-display text-white">Ekibinize Katılın</h3>
                 <p class="font-body-lg text-body-lg text-primary-fixed max-w-md mx-auto">
-                    Çalışanlarınızın sağlık taramalarını, periyodik kontrollerini ve tıbbi geçmişlerini tek bir platformdan, en yüksek klinik standartlarda takip edin.
+                    İşyeri sağlığı süreçlerinizi dijitalleştirin, periyodik muayeneleri tek panelden yönetin.
                 </p>
-            </div>
-            <div class="flex gap-4 pt-4">
-                <div class="bg-white/10 backdrop-blur-md px-6 py-4 rounded-lg border border-white/20 flex flex-col items-center">
-                    <span class="material-symbols-outlined text-white mb-1" data-icon="monitoring">monitoring</span>
-                    <span class="text-white font-label-md">Gerçek Zamanlı Analiz</span>
-                </div>
             </div>
         </div>
         <div class="absolute top-[-10%] right-[-10%] w-[400px] h-[400px] bg-primary rounded-full filter blur-[120px] opacity-40"></div>
@@ -194,15 +204,29 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
-        const passToggle = document.getElementById('togglePasswordBtn');
-        const passInput = document.getElementById('password');
-        let isVisible = false;
+        function setupPasswordToggle(buttonId, inputId) {
+            const button = document.getElementById(buttonId);
+            const input = document.getElementById(inputId);
+            let isVisible = false;
 
-        // Şifre görünürlüğü buton etkileşimi
-        passToggle.addEventListener('click', () => {
-            isVisible = !isVisible;
-            passInput.type = isVisible ? 'text' : 'password';
-            passToggle.innerHTML = `<span class="material-symbols-outlined" data-icon="${isVisible ? 'visibility_off' : 'visibility'}">${isVisible ? 'visibility_off' : 'visibility'}</span>`;
+            button.addEventListener('click', () => {
+                isVisible = !isVisible;
+                input.type = isVisible ? 'text' : 'password';
+                button.innerHTML = `<span class="material-symbols-outlined" data-icon="${isVisible ? 'visibility_off' : 'visibility'}">${isVisible ? 'visibility_off' : 'visibility'}</span>`;
+            });
+        }
+
+        setupPasswordToggle('togglePasswordBtn', 'password');
+        setupPasswordToggle('togglePasswordConfirmBtn', 'passwordConfirm');
+
+        document.getElementById('registerForm').addEventListener('submit', (event) => {
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('passwordConfirm').value;
+
+            if (password !== passwordConfirm) {
+                event.preventDefault();
+                alert('Şifreler eşleşmiyor.');
+            }
         });
     });
 </script>

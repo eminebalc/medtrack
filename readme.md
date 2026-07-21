@@ -26,6 +26,33 @@ Proje, **"Clinical Precision"** adını verdiğimiz özel bir tasarım dili üze
 3.  **Muayene Planlama:** Randevu takvimi ve bekleyen listesi.
 4.  **Analizler:** Veri odaklı sağlık raporları.
 
+## Proje Yapısı
+
+```
+medtrack/
+├── public/              # Statik arayüz dosyaları (HTML)
+├── src/
+│   ├── config/          # Ortam değişkenleri ve veritabanı bağlantısı
+│   ├── controllers/     # HTTP istek yönetimi
+│   ├── middleware/      # Hata yakalama ve ortak middleware
+│   ├── routes/          # URL yönlendirmeleri
+│   ├── services/        # İş mantığı ve veritabanı sorguları
+│   ├── app.js           # Express uygulama kurulumu
+│   └── server.js        # Giriş noktası
+├── .github/workflows/   # CI/CD (Azure deploy)
+├── .env.example         # Ortam değişkeni şablonu
+└── package.json
+```
+
+## Yerel Geliştirme
+
+```bash
+cp .env.example .env   # değerleri doldur
+npm install
+npm run dev            # geliştirme (hot reload)
+npm start              # production modu
+```
+
 ---
 *Bu proje, işyeri sağlığı süreçlerini dijitalleştirerek hata payını azaltmak ve iş güvenliği standartlarını yükseltmek amacıyla tasarlanmıştır.*
 

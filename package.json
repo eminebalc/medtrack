@@ -1,10 +1,11 @@
 {
   "name": "medtrack",
   "version": "1.0.0",
-  "description": "web application/stitch/projects/4341104573625930760/screens/24218b82e6554943bd0d0c39504245d1\r # MedTrack - Periyodik Muayene Takip Platformu",
-  "main": "index.js",
+  "description": "MedTrack - Periyodik Muayene Takip Platformu",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node index.js",
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -20,6 +21,7 @@
   },
   "homepage": "https://github.com/eminebalc/medtrack#readme",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "mssql": "^12.7.0"
