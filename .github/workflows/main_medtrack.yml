@@ -7,10 +7,6 @@ on:
   push:
     branches:
       - main
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - 'sql/**'
   workflow_dispatch:
 
 jobs:
@@ -26,6 +22,12 @@ jobs:
         uses: actions/setup-node@v3
         with:
           node-version: '22.x'
+
+      - name: npm install, build, and test
+        run: |
+          npm install
+          npm run build --if-present
+          npm run test --if-present
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
@@ -49,9 +51,9 @@ jobs:
       - name: Login to Azure
         uses: azure/login@v2
         with:
-          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_BF4A593D8D5E45FCB202CDF0C5435AB9 }}
-          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_F6CFA877B97C426B98883337EAB3729A }}
-          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_417E1A0FF4214795AB4911A9CD37D565 }}
+          client-id: ${{ secrets.AZUREAPPSERVICE_CLIENTID_A229F1762D374DF6B1AC321ADE5E3D42 }}
+          tenant-id: ${{ secrets.AZUREAPPSERVICE_TENANTID_530075482776404FB1D0D0600D48721D }}
+          subscription-id: ${{ secrets.AZUREAPPSERVICE_SUBSCRIPTIONID_E3DE3605D5194352A7827F0139E899AC }}
 
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
