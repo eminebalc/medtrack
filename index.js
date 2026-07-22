@@ -10,6 +10,9 @@ const PORT = process.env.PORT || 8080;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// 📌 YENİ EKLENDİ: public klasöründeki statik dosyaları (HTML, CSS, JS) dışarı servis et
+app.use(express.static(path.join(__dirname, 'public')));
+
 // Azure SQL Bağlantı Ayarları
 const dbConfig = {
     user: process.env.DB_USER,
@@ -39,12 +42,17 @@ app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'index.html'));
 });
 
+// 📌 YENİ EKLENDİ: Kayıt Ol Sayfası Rotası (public/register.html dosyasını sunar)
+app.get('/register', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'register.html'));
+});
+
 // Kontrol Paneli Rotası
 app.get('/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
-// 📌 YENİ EKLENEN ROTA: Dashboard'daki Tabloya Veri Gönderen API
+// 📌 Dashboard'daki Tabloya Veri Gönderen API
 app.get('/api/hastalar', async (req, res) => {
     try {
         const pool = await poolPromise;
@@ -52,7 +60,6 @@ app.get('/api/hastalar', async (req, res) => {
             return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
         }
 
-        // NOT: Veritabanındaki hasta tablonun adı 'Hastalar' değilse burayı güncelleyebilirsin (örn: Patients)
         const result = await pool.request().query('SELECT * FROM Hastalar');
         res.json(result.recordset);
     } catch (error) {
