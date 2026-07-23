@@ -56,6 +56,11 @@ app.get('/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, 'dashboard.html'));
 });
 
+// Hastalar Sayfası Rotası
+app.get('/patients', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'patients.html'));
+});
+
 // ---------------------- API ENDPOINTS ----------------------
 
 // 📌 1. Dashboard Özet İstatistik Kartları API

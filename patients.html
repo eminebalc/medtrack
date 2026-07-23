@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>MedTrack OHS - Hastalar</title>
+
+  <!-- CDNs & Fonts -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+
+  <!-- Tailwind Custom Config -->
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00478d",
+            "primary-container": "#005eb8",
+            "primary-fixed": "#d6e3ff",
+            "surface": "#f7f9fb",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f2f4f6",
+            "surface-container-high": "#e6e8ea",
+            "on-surface": "#191c1e",
+            "on-surface-variant": "#424752",
+            "outline-variant": "#c2c6d4",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "tertiary-fixed": "#a3f69c",
+            "on-tertiary-fixed-variant": "#005312",
+            "secondary-container": "#dae4ed",
+            "on-secondary-container": "#5c666d"
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    body { font-family: 'Inter', sans-serif; }
+    .status-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .scroll-hide::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+
+<body class="bg-surface text-on-surface">
+
+  <!-- SideNavBar -->
+  <aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+    <div class="px-6 mb-10">
+      <h1 class="text-xl font-bold text-primary">MedTrack OHS</h1>
+      <p class="text-[11px] text-on-surface-variant opacity-70 tracking-widest uppercase mt-1">İş Sağlığı Sistemi</p>
+    </div>
+
+    <nav class="flex-1 space-y-1 px-3 overflow-y-auto scroll-hide">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/dashboard">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span class="text-sm">Panel</span>
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-primary font-bold border-l-4 border-primary bg-secondary-container transition-transform" href="/patients">
+        <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
+        <span class="text-sm">Hastalar</span>
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/examinations">
+        <span class="material-symbols-outlined">calendar_month</span>
+        <span class="text-sm">Muayene Planlama</span>
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/analytics">
+        <span class="material-symbols-outlined">analytics</span>
+        <span class="text-sm">Analizler</span>
+      </a>
+    </nav>
+
+    <div class="mt-auto px-3 space-y-1">
+      <button class="w-full bg-primary text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mb-4 hover:opacity-90 transition-opacity shadow-sm">
+        <span class="material-symbols-outlined text-[20px]">add</span>
+        Muayene Oluştur
+      </button>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/settings">
+        <span class="material-symbols-outlined">settings</span>
+        <span class="text-sm">Ayarlar</span>
+      </a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/support">
+        <span class="material-symbols-outlined">help</span>
+        <span class="text-sm">Destek</span>
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main Wrapper -->
+  <div class="pl-64 min-h-screen flex flex-col">
+
+    <!-- TopNavBar -->
+    <header class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-8">
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+        <input class="bg-surface-container-low border-none rounded-full py-1.5 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary" placeholder="Global arama..." type="text"/>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2">
+          <button class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full relative">
+            <span class="material-symbols-outlined">notifications</span>
+            <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+          </button>
+          <button class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full">
+            <span class="material-symbols-outlined">help_outline</span>
+          </button>
+        </div>
+        <div class="h-6 w-[1px] bg-outline-variant"></div>
+        <div class="flex items-center gap-3 cursor-pointer">
+          <div class="text-right">
+            <p class="text-xs font-semibold text-on-surface">Dr. Ahmet Yılmaz</p>
+            <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
+          </div>
+          <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">AY</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-6 max-w-[1600px] mx-auto w-full">
+
+      <!-- Header Section -->
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
+        <div>
+          <h2 class="text-2xl font-bold text-primary">Hastalar</h2>
+          <p class="text-sm text-on-surface-variant mt-1">Sistemde toplam <span id="total-patient-count" class="font-bold text-on-surface">1.240 Kayıt</span> bulunmaktadır.</p>
+        </div>
+        <div class="flex gap-3">
+          <button class="px-4 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed transition-colors">
+            <span class="material-symbols-outlined text-[18px]">file_export</span>
+            Dışa Aktar
+          </button>
+          <button id="btn-add-patient" class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm flex items-center gap-2 shadow-sm hover:opacity-90 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[18px]">person_add</span>
+            Yeni Hasta Ekle
+          </button>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 mb-6 shadow-sm flex flex-wrap items-center gap-4">
+        <div class="flex-1 min-w-[280px] relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant">search</span>
+          <input id="patient-search-input" class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary text-sm" placeholder="İsim, TCKN veya Departman ara..." type="text"/>
+        </div>
+        <div class="flex gap-3">
+          <select id="filter-dept" class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
+            <option value="">Tüm Departmanlar</option>
+            <option value="Lojistik">Lojistik</option>
+            <option value="Üretim">Üretim</option>
+            <option value="İdari İşler">İdari İşler</option>
+            <option value="Kalite Kontrol">Kalite Kontrol</option>
+          </select>
+          <select id="filter-status" class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
+            <option value="">Muayene Durumu: Tümü</option>
+            <option value="GUNCEL">Güncel</option>
+            <option value="EXPIRED">Süresi Geçmiş</option>
+            <option value="UPCOMING">Yaklaşıyor</option>
+          </select>
+          <button class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-colors">
+            <span class="material-symbols-outlined">filter_list</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Data Table Card -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-surface-container-low border-b border-outline-variant text-xs text-on-surface-variant font-bold uppercase tracking-wider">
+                <th class="px-6 py-3.5">T.C. KİMLİK NO</th>
+                <th class="px-6 py-3.5">HASTA ADI SOYADI</th>
+                <th class="px-6 py-3.5">DEPARTMAN</th>
+                <th class="px-6 py-3.5">SON MUAYENE</th>
+                <th class="px-6 py-3.5">GELECEK MUAYENE</th>
+                <th class="px-6 py-3.5">DURUM</th>
+                <th class="px-6 py-3.5 text-right">İŞLEMLER</th>
+              </tr>
+            </thead>
+            <tbody id="patient-table-body" class="divide-y divide-outline-variant text-sm">
+              <!-- Örnek Satır 1 -->
+              <tr class="hover:bg-surface-container-low/50 transition-colors cursor-pointer">
+                <td class="px-6 py-3 font-mono text-xs text-on-surface-variant">38429104***</td>
+                <td class="px-6 py-3 font-semibold text-on-surface">Mustafa Aksoy</td>
+                <td class="px-6 py-3 text-on-surface-variant">Lojistik / Şoför</td>
+                <td class="px-6 py-3">12.04.2025</td>
+                <td class="px-6 py-3">12.04.2026</td>
+                <td class="px-6 py-3">
+                  <span class="status-badge bg-tertiary-fixed text-on-tertiary-fixed-variant">GÜNCEL</span>
+                </td>
+                <td class="px-6 py-3 text-right">
+                  <button title="Görüntüle" class="p-1.5 text-on-surface-variant hover:text-primary rounded-md">
+                    <span class="material-symbols-outlined text-[20px]">visibility</span>
+                  </button>
+                  <button title="Düzenle" class="p-1.5 text-on-surface-variant hover:text-primary rounded-md">
+                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                  </button>
+                </td>
+              </tr>
+              <!-- Örnek Satır 2 -->
+              <tr class="hover:bg-surface-container-low/50 transition-colors cursor-pointer">
+                <td class="px-6 py-3 font-mono text-xs text-on-surface-variant">12093485***</td>
+                <td class="px-6 py-3 font-semibold text-on-surface">Ayşe Yılmaz</td>
+                <td class="px-6 py-3 text-on-surface-variant">Üretim / Montaj</td>
+                <td class="px-6 py-3">05.01.2025</td>
+                <td class="px-6 py-3 font-bold text-error">05.01.2026</td>
+                <td class="px-6 py-3">
+                  <span class="status-badge bg-error-container text-on-error-container">SÜRESİ GEÇMİŞ</span>
+                </td>
+                <td class="px-6 py-3 text-right">
+                  <button title="Görüntüle" class="p-1.5 text-on-surface-variant hover:text-primary rounded-md">
+                    <span class="material-symbols-outlined text-[20px]">visibility</span>
+                  </button>
+                  <button title="Düzenle" class="p-1.5 text-on-surface-variant hover:text-primary rounded-md">
+                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Pagination Footer -->
+        <div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+          <p class="text-sm text-on-surface-variant">Toplam kayıtlar listeleniyor</p>
+          <div class="flex items-center gap-1">
+            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors disabled:opacity-30" disabled>
+              <span class="material-symbols-outlined">chevron_left</span>
+            </button>
+            <button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white font-bold text-xs">1</button>
+            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors">
+              <span class="material-symbols-outlined">chevron_right</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Micro-interactions Script -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const searchInput = document.getElementById('patient-search-input');
+      
+      // Arama kutusuna yazıldığında dinamik filtreleme mantığı ekleyebilirsiniz
+      searchInput?.addEventListener('keyup', (e) => {
+        const query = e.target.value.toLowerCase();
+        console.log("Aranan:", query);
+      });
+    });
+  </script>
+</body>
+</html>
