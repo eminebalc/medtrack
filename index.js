@@ -61,6 +61,15 @@ app.get('/patients', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'patients.html'));
 });
 
+// Muayene Oluştur Sayfası Rotası
+app.get('/examinations', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'new-examination.html'));
+});
+
+app.get('/new-examination', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'new-examination.html'));
+});
+
 // ---------------------- API ENDPOINTS ----------------------
 
 // 📌 1. Dashboard Özet İstatistik Kartları API
@@ -131,6 +140,39 @@ app.get('/api/hastalar', async (req, res) => {
     } catch (error) {
         console.error("Hasta verileri çekilemedi:", error.message);
         res.status(500).json({ error: "Veritabanından veriler alınamadı." });
+    }
+});
+
+// 📌 4. Yeni Muayene Kaydı Ekleme API Endpoint'i
+app.post('/api/examinations', async (req, res) => {
+    const { PatientId, DoctorUserId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus } = req.body;
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        const query = `
+            INSERT INTO med.Examinations (PatientId, DoctorUserId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus)
+            VALUES (@patientId, @doctorId, @examType, @examDate, @nextExamDate, @workRestrictions, @fitnessStatus, @resultStatus)
+        `;
+
+        await pool.request()
+            .input('patientId', sql.Int, PatientId || 1)
+            .input('doctorId', sql.Int, DoctorUserId || 1)
+            .input('examType', sql.NVarChar, ExaminationType || 'Periyodik Muayene')
+            .input('examDate', sql.DateTime, ExaminationDate || new Date())
+            .input('nextExamDate', sql.DateTime, NextExaminationDate || null)
+            .input('workRestrictions', sql.NVarChar, WorkRestrictions || '')
+            .input('fitnessStatus', sql.NVarChar, FitnessStatus || 'Elverişlidir')
+            .input('resultStatus', sql.NVarChar, ResultStatus || 'Tamamlandı')
+            .query(query);
+
+        res.status(201).json({ message: "Muayene kaydı başarıyla oluşturuldu." });
+    } catch (error) {
+        console.error("Muayene kaydı ekleme hatası:", error.message);
+        res.status(500).json({ error: "Muayene kaydı oluşturulamadı." });
     }
 });
 

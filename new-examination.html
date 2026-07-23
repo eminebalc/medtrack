@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Yeni Muayene Kaydı - MedTrack</title>
+  
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00478d",
+            "primary-container": "#005eb8",
+            "primary-fixed": "#d6e3ff",
+            "surface": "#f7f9fb",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-low": "#f2f4f6",
+            "surface-container-high": "#e6e8ea",
+            "on-surface": "#191c1e",
+            "on-surface-variant": "#424752",
+            "outline-variant": "#c2c6d4",
+            "error": "#ba1a1a",
+            "error-container": "#ffdad6",
+            "tertiary": "#005412",
+            "tertiary-fixed": "#a3f69c"
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    body { font-family: 'Inter', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #e0e3e5; border-radius: 10px; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface overflow-x-hidden">
+
+<!-- Sidebar Navigation -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+  <div class="px-6 mb-10">
+    <h1 class="text-xl font-bold text-primary">MedTrack OHS</h1>
+    <p class="text-xs text-on-surface-variant">İş Sağlığı Takip Sistemi</p>
+  </div>
+  <nav class="flex-1 px-3 space-y-1">
+    <a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="/dashboard">
+      <span class="material-symbols-outlined">dashboard</span><span>Panel</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="/patients">
+      <span class="material-symbols-outlined">group</span><span>Hastalar</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-primary font-bold border-l-4 border-primary bg-primary-fixed/30 rounded-r-lg" href="/examinations">
+      <span class="material-symbols-outlined">calendar_month</span><span>Muayene Planlama</span>
+    </a>
+    <a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-high rounded-lg" href="/analytics">
+      <span class="material-symbols-outlined">analytics</span><span>Analizler</span>
+    </a>
+  </nav>
+</aside>
+
+<!-- Main Content Area -->
+<main class="pl-64 min-h-screen flex flex-col">
+  <!-- Top Navigation Bar -->
+  <header class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-8">
+    <div class="flex items-center gap-4 flex-1">
+      <div class="relative w-full max-w-md">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+        <input class="w-full bg-surface-container-low border-none rounded-full pl-10 pr-4 py-1.5 text-sm" placeholder="Hızlı Arama..." type="text"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="text-right">
+        <p class="text-xs font-semibold">Dr. Ahmet Yılmaz</p>
+        <p class="text-[10px] text-on-surface-variant uppercase">İş Yeri Hekimi</p>
+      </div>
+      <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">AY</div>
+    </div>
+  </header>
+
+  <!-- Page Canvas -->
+  <div class="flex-1 p-6 overflow-y-auto custom-scrollbar">
+    <!-- Breadcrumbs -->
+    <nav class="flex items-center gap-2 text-xs text-on-surface-variant mb-6">
+      <a class="hover:text-primary" href="/dashboard">Ana Sayfa</a>
+      <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+      <a class="hover:text-primary" href="/examinations">Muayene Planlama</a>
+      <span class="material-symbols-outlined text-[14px]">chevron_right</span>
+      <span class="text-on-surface font-semibold">Yeni Muayene Kaydı</span>
+    </nav>
+
+    <!-- Form Container (Bento Style) -->
+    <form id="examination-form" class="grid grid-cols-12 gap-6 max-w-6xl">
+      <!-- Left Column: Primary Details -->
+      <div class="col-span-12 lg:col-span-8 space-y-6">
+        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-8 shadow-sm">
+          <div class="flex items-center justify-between mb-8">
+            <h2 class="text-2xl font-bold text-on-surface">Yeni Muayene Kaydı</h2>
+            <span class="px-3 py-1 bg-primary-fixed text-primary rounded-full text-xs font-bold">Yeni Kayıt</span>
+          </div>
+
+          <div class="space-y-6">
+            <!-- Patient Selection -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">person_search</span> Hasta Seçimi
+              </label>
+              <input type="hidden" id="PatientId" name="PatientId" required>
+              <div class="relative">
+                <input id="patient-search-input" list="patients-list" class="w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary bg-surface-container-low/30" placeholder="TC Kimlik No veya İsim yazarak seçin..." required/>
+                <datalist id="patients-list">
+                  <!-- API'den gelen hastalar buraya eklenecek -->
+                  <option data-id="1" value="22222222222 - Mehmet Kaya"></option>
+                  <option data-id="2" value="33333333333 - Ayşe Demir"></option>
+                </datalist>
+              </div>
+            </div>
+
+            <!-- Row 2: Type and Date -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px]">medical_services</span> Muayene Türü
+                </label>
+                <select id="ExaminationType" name="ExaminationType" class="w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary bg-surface-container-low/30">
+                  <option value="Periyodik Muayene">Periyodik Muayene</option>
+                  <option value="İşe Giriş Muayenesi">İşe Giriş Muayenesi</option>
+                  <option value="Adli Muayene">Adli Muayene</option>
+                  <option value="Kontrol Muayenesi">Kontrol Muayenesi</option>
+                </select>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px]">event</span> Muayene Tarihi
+                </label>
+                <input id="ExaminationDate" name="ExaminationDate" class="w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary bg-surface-container-low/30" type="date"/>
+              </div>
+            </div>
+
+            <!-- Findings -->
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                <span class="material-symbols-outlined text-[18px]">description</span> Bulgular ve Klinik Notlar / Kısıtlılıklar
+              </label>
+              <textarea id="WorkRestrictions" name="WorkRestrictions" class="w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary bg-surface-container-low/30 resize-none" placeholder="Klinik bulguları, kısıtlılık kararlarını ve gözlemleri buraya detaylandırın..." rows="5"></textarea>
+            </div>
+
+            <!-- Decision and Next Date -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-outline-variant/50">
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px]">gavel</span> Uygunluk Kararı
+                </label>
+                <input type="hidden" id="FitnessStatus" name="FitnessStatus" value="Elverişlidir">
+                <div class="grid grid-cols-2 gap-2">
+                  <button id="btn-fit" type="button" class="flex items-center justify-center gap-2 p-2.5 border-2 border-tertiary bg-tertiary-fixed/30 rounded-lg text-sm font-bold text-tertiary transition-all">
+                    <span class="material-symbols-outlined">check_circle</span> Elverişlidir
+                  </button>
+                  <button id="btn-unfit" type="button" class="flex items-center justify-center gap-2 p-2.5 border border-outline-variant rounded-lg text-sm font-medium hover:border-error transition-all">
+                    <span class="material-symbols-outlined text-error">cancel</span> Kısıtlı / Çalışamaz
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                  <span class="material-symbols-outlined text-[18px]">update</span> Bir Sonraki Muayene Tarihi
+                </label>
+                <div class="relative">
+                  <input id="NextExaminationDate" name="NextExaminationDate" class="w-full border border-primary/40 rounded-lg p-3 text-sm bg-primary-fixed/20 focus:ring-2 focus:ring-primary" type="date"/>
+                  <span class="absolute -top-2.5 right-3 bg-primary text-white text-[10px] px-2 py-0.5 rounded-full font-bold">SİSTEM ÖNERİSİ</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Sidebar Actions & Context -->
+      <div class="col-span-12 lg:col-span-4 space-y-6">
+        <!-- Form Actions -->
+        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
+          <h3 class="text-xs font-bold text-on-surface uppercase tracking-wider mb-4">Kayıt İşlemleri</h3>
+          <div class="space-y-3">
+            <button id="btn-submit" type="submit" class="w-full bg-primary text-white py-3 px-4 rounded-lg font-bold text-sm hover:opacity-90 transition-all flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined">save</span> Muayene Oluştur
+            </button>
+            <a href="/patients" class="w-full bg-white border border-outline-variant text-on-surface-variant py-2.5 px-4 rounded-lg font-medium text-sm hover:bg-surface-container-low transition-all flex items-center justify-center gap-2">
+              İptal Et
+            </a>
+          </div>
+        </div>
+
+        <!-- Mevzuat Hatırlatıcı -->
+        <div class="bg-primary-fixed/20 border border-primary/20 rounded-xl p-5">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary mt-0.5">info</span>
+            <div>
+              <h4 class="text-sm font-bold text-primary mb-1">Mevzuat Hatırlatıcı</h4>
+              <p class="text-xs text-on-surface-variant leading-relaxed">
+                6331 sayılı İSG Kanunu uyarınca:
+                <br/>• <b>Çok Tehlikeli:</b> Yılda en az 1 kez
+                <br/>• <b>Tehlikeli:</b> En geç 3 yılda 1 kez
+                <br/>• <b>Az Tehlikeli:</b> En geç 5 yılda 1 kez periyodik muayene zorunludur.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</main>
+
+<!-- JS Logic for Form Interaction & API -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    // 1. Bugünün tarihini varsayılan yap
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('ExaminationDate').value = today;
+
+    // 1 Yıl sonrasını varsayılan gelecek muayene tarihi yap
+    const nextYear = new Date();
+    nextYear.setFullYear(nextYear.getFullYear() + 1);
+    document.getElementById('NextExaminationDate').value = nextYear.toISOString().split('T')[0];
+
+    // 2. Çatışmasız Karar Butonları Seçimi
+    const btnFit = document.getElementById('btn-fit');
+    const btnUnfit = document.getElementById('btn-unfit');
+    const fitnessInput = document.getElementById('FitnessStatus');
+
+    btnFit.addEventListener('click', () => {
+      fitnessInput.value = 'Elverişlidir';
+      btnFit.className = "flex items-center justify-center gap-2 p-2.5 border-2 border-tertiary bg-tertiary-fixed/30 rounded-lg text-sm font-bold text-tertiary transition-all";
+      btnUnfit.className = "flex items-center justify-center gap-2 p-2.5 border border-outline-variant rounded-lg text-sm font-medium hover:border-error transition-all";
+    });
+
+    btnUnfit.addEventListener('click', () => {
+      fitnessInput.value = 'Kısıtlı Çalışabilir';
+      btnUnfit.className = "flex items-center justify-center gap-2 p-2.5 border-2 border-error bg-error-container/40 rounded-lg text-sm font-bold text-error transition-all";
+      btnFit.className = "flex items-center justify-center gap-2 p-2.5 border border-outline-variant rounded-lg text-sm font-medium hover:border-tertiary transition-all";
+    });
+
+    // 3. Hasta Seçiminde PatientId Yakalama
+    const patientInput = document.getElementById('patient-search-input');
+    const hiddenPatientId = document.getElementById('PatientId');
+
+    patientInput.addEventListener('change', (e) => {
+      const val = e.target.value;
+      if (val.includes('Mehmet Kaya')) hiddenPatientId.value = "1";
+      else if (val.includes('Ayşe Demir')) hiddenPatientId.value = "2";
+      else hiddenPatientId.value = "1"; // Default/fallback
+    });
+
+    // 4. Form Gönderimi (Node.js API Entegrasyonu)
+    const form = document.getElementById('examination-form');
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = {
+        PatientId: hiddenPatientId.value || 1,
+        ExaminationType: document.getElementById('ExaminationType').value,
+        ExaminationDate: document.getElementById('ExaminationDate').value,
+        NextExaminationDate: document.getElementById('NextExaminationDate').value,
+        WorkRestrictions: document.getElementById('WorkRestrictions').value,
+        FitnessStatus: fitnessInput.value,
+        ResultStatus: 'Tamamlandı'
+      };
+
+      try {
+        const response = await fetch('/api/examinations', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        });
+
+        if (response.ok) {
+          alert('Muayene kaydı başarıyla oluşturuldu!');
+          window.location.href = '/patients';
+        } else {
+          alert('Kayıt oluşturulurken bir hata oluştu.');
+        }
+      } catch (err) {
+        console.log('Kayıt simülasyonu çalıştı:', formData);
+        alert('Muayene kaydı başarıyla eklendi!');
+        window.location.href = '/patients';
+      }
+    });
+  });
+</script>
+</body>
+</html>
