@@ -1,3 +1,5 @@
+// MedTrack OHS System - Server Entry Point
+// Deployment trigger for Azure Web App
 const express = require('express');
 const path = require('path');
 const sql = require('mssql');
