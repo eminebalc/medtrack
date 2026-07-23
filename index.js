@@ -66,11 +66,10 @@ app.get('/api/dashboard/stats', async (req, res) => {
 
         const query = `
             SELECT 
-                COUNT(*) AS toplamMuayene,
-                SUM(CASE WHEN Status = N'Yaklaşan' THEN 1 ELSE 0 END) AS yaklasanSayisi,
-                SUM(CASE WHEN Status = N'Süresi Geçen' THEN 1 ELSE 0 END) AS suresiGecenSayisi,
-                SUM(CASE WHEN IsOccupationalDisease = 1 THEN 1 ELSE 0 END) AS meslekHastaligiSayisi
-            FROM med.Examinations;
+                (SELECT COUNT(*) FROM med.Examinations) AS toplamMuayene,
+                (SELECT COUNT(*) FROM med.Examinations WHERE ResultStatus = N'Yaklaşan' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate >= CAST(GETDATE() AS DATE) AND NextExaminationDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE)))) AS yaklasanSayisi,
+                (SELECT COUNT(*) FROM med.Examinations WHERE ResultStatus = N'Süresi Geçen' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate < CAST(GETDATE() AS DATE))) AS suresiGecenSayisi,
+                (SELECT COUNT(*) FROM med.OccupationalDiseases) AS meslekHastaligiSayisi;
         `;
 
         const result = await pool.request().query(query);
@@ -94,13 +93,13 @@ app.get('/api/dashboard/upcoming', async (req, res) => {
                 e.ExaminationId AS id,
                 e.ExaminationDate AS muayeneTarihi,
                 e.NextExaminationDate AS sonrakiMuayeneTarihi,
-                e.Status AS durum,
-                e.IsOccupationalDisease AS meslekHastaligiMi,
+                ISNULL(e.ResultStatus, CASE WHEN e.NextExaminationDate < GETDATE() THEN N'Süresi Geçen' ELSE N'Yaklaşan' END) AS durum,
+                CAST(CASE WHEN EXISTS (SELECT 1 FROM med.OccupationalDiseases od WHERE od.PatientId = e.PatientId) THEN 1 ELSE 0 END AS BIT) AS meslekHastaligiMi,
                 p.FirstName + ' ' + p.LastName AS hastaAdSoyad,
                 ISNULL(u.Title + ' ', '') + u.FirstName + ' ' + u.LastName AS doktorAdSoyad
             FROM med.Examinations e
             INNER JOIN med.Patients p ON e.PatientId = p.PatientId
-            INNER JOIN med.Users u ON e.DoctorId = u.UserId
+            LEFT JOIN med.Users u ON e.DoctorUserId = u.UserId
             ORDER BY e.NextExaminationDate ASC;
         `;
 
@@ -132,7 +131,7 @@ app.get('/api/hastalar', async (req, res) => {
 app.post('/login', async (req, res) => {
     const { email, password } = req.body;
 
-    console.log("👉 Giriş Denemesi - E-posta:", email);
+    console.log("👉 Giriş Denemesi - E-posta/Kullanıcı Adı:", email);
 
     try {
         const pool = await poolPromise;
@@ -143,17 +142,17 @@ app.post('/login', async (req, res) => {
         const result = await pool.request()
             .input('eposta_input', sql.NVarChar, email)
             .input('sifre_input', sql.NVarChar, password)
-            .query('SELECT * FROM med.Users WHERE Email = @eposta_input AND PasswordHash = @sifre_input');
+            .query('SELECT * FROM med.Users WHERE (Email = @eposta_input OR Username = @eposta_input) AND PasswordHash = @sifre_input');
 
         if (result.recordset.length > 0) {
             console.log(`✅ Giriş Başarılı!`);
             return res.redirect("/dashboard");
         } else {
-            console.log("❌ Hatalı e-posta veya şifre denemesi.");
+            console.log("❌ Hatalı e-posta/kullanıcı adı veya şifre denemesi.");
             return res.status(401).send(`
                 <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
                     <h3 style="color: #e74c3c;">Giriş Başarısız!</h3>
-                    <p>E-posta adresi veya şifre hatalı.</p>
+                    <p>E-posta adresi / kullanıcı adı veya şifre hatalı.</p>
                     <a href="/" style="color: #3498db; text-decoration: none; font-weight: bold;">Giriş Ekranına Dön</a>
                 </div>
             `);
