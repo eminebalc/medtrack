@@ -1,7 +1,7 @@
 const express = require('express');
 const path = require('path');
 const sql = require('mssql');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -19,9 +19,11 @@ const dbConfig = {
     password: process.env.DB_PASSWORD,
     server: process.env.DB_SERVER,
     database: process.env.DB_NAME,
+    connectionTimeout: 30000,
+    requestTimeout: 30000,
     options: {
         encrypt: true,
-        trustServerCertificate: false
+        trustServerCertificate: true
     }
 };
 
