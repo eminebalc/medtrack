@@ -53,7 +53,7 @@ app.get('/register', (req, res) => {
 
 // Kontrol Paneli Rotası
 app.get('/dashboard', (req, res) => {
-    res.sendFile(path.join(__dirname, 'dashboard.html'));
+    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
 });
 
 // Hastalar Sayfası Rotası

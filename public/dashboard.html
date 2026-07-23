@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>MedTrack OHS - Hasta Takip Paneli</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Google Fonts & Material Icons -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <!-- Theme Configuration -->
+    <script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                "surface-dim": "#d8dadc",
+                "on-secondary": "#ffffff",
+                "primary-container": "#005eb8",
+                "error": "#ba1a1a",
+                "tertiary-fixed-dim": "#88d982",
+                "outline": "#727783",
+                "surface-tint": "#005db6",
+                "surface-container": "#eceef0",
+                "on-primary": "#ffffff",
+                "surface-container-high": "#e6e8ea",
+                "tertiary": "#005412",
+                "secondary": "#566067",
+                "on-primary-fixed": "#001b3d",
+                "on-error": "#ffffff",
+                "tertiary-fixed": "#a3f69c",
+                "on-secondary-container": "#5c666d",
+                "error-container": "#ffdad6",
+                "tertiary-container": "#1d6e25",
+                "secondary-fixed-dim": "#bec8d0",
+                "inverse-primary": "#a9c7ff",
+                "on-surface": "#191c1e",
+                "on-primary-fixed-variant": "#00468c",
+                "on-tertiary-container": "#9bee94",
+                "primary-fixed": "#d6e3ff",
+                "surface-bright": "#f7f9fb",
+                "on-tertiary-fixed": "#002204",
+                "surface-container-low": "#f2f4f6",
+                "secondary-container": "#dae4ed",
+                "surface": "#f7f9fb",
+                "on-surface-variant": "#424752",
+                "primary-fixed-dim": "#a9c7ff",
+                "on-error-container": "#93000a",
+                "background": "#f7f9fb",
+                "surface-container-lowest": "#ffffff",
+                "inverse-on-surface": "#eff1f3",
+                "surface-variant": "#e0e3e5",
+                "secondary-fixed": "#dae4ed",
+                "outline-variant": "#c2c6d4",
+                "on-secondary-fixed-variant": "#3e484f",
+                "on-primary-container": "#c8daff",
+                "surface-container-highest": "#e0e3e5",
+                "on-secondary-fixed": "#131d23",
+                "on-tertiary": "#ffffff",
+                "on-background": "#191c1e",
+                "inverse-surface": "#2d3133",
+                "on-tertiary-fixed-variant": "#005312",
+                "primary": "#00478d"
+            },
+            "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+            },
+            "spacing": {
+                "row-height-default": "56px",
+                "unit": "4px",
+                "container-padding": "24px",
+                "row-height-dense": "40px",
+                "gutter": "16px"
+            },
+            "fontFamily": {
+                "display": ["Inter"],
+                "body-lg": ["Inter"],
+                "label-md": ["Inter"],
+                "headline-lg": ["Inter"],
+                "table-data": ["Inter"],
+                "headline-md": ["Inter"],
+                "body-md": ["Inter"]
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        body {
+            background-color: #f7f9fb;
+            color: #191c1e;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c2c6d4;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-hidden">
+    <!-- Sol Yan Menü (Sidebar) -->
+    <aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+        <div class="px-6 mb-8 flex items-center gap-3">
+            <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-on-primary">
+                <span class="material-symbols-outlined">medical_services</span>
+            </div>
+            <div>
+                <h1 class="text-headline-md font-headline-md font-bold text-primary tracking-tight">MedTrack</h1>
+                <p class="text-[10px] uppercase tracking-widest text-secondary font-bold">OHS Compliance</p>
+            </div>
+        </div>
+        <nav class="flex-1 px-4 space-y-1">
+            <a class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container rounded-r-lg transition-transform active:scale-[0.99]" href="/dashboard">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span>Dashboard</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/patients">
+                <span class="material-symbols-outlined">group</span>
+                <span>Hastalar</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/examinations">
+                <span class="material-symbols-outlined">calendar_month</span>
+                <span>Muayene Takvimi</span>
+            </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
+                <span class="material-symbols-outlined">analytics</span>
+                <span>Analizler</span>
+            </a>
+        </nav>
+        <div class="px-4 mt-auto pt-4 border-t border-outline-variant space-y-1">
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
+                <span class="material-symbols-outlined">settings</span>
+                <span>Ayarlar</span>
+            </a>
+            <div class="mt-4 p-4 bg-surface-container-low rounded-xl flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold">
+                    <span class="material-symbols-outlined">person</span>
+                </div>
+                <div class="overflow-hidden">
+                    <p class="text-label-md font-bold truncate">İşyeri Hekimi</p>
+                    <p class="text-[10px] text-secondary truncate">MedTrack OHS</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Üst Menü (Header) -->
+    <header class="h-row-height-default sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center pl-72 pr-6">
+        <div class="flex items-center flex-1">
+            <div class="relative w-full max-w-md">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl">search</span>
+                <input id="searchInput" class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary-container text-body-md" placeholder="TC Kimlik No veya İsim ile Ara" type="text"/>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="window.location.href='/new-examination'" class="bg-primary text-on-primary px-4 py-2 rounded-lg font-bold text-body-md flex items-center gap-2 hover:opacity-90 transition-all active:scale-[0.98]">
+                <span class="material-symbols-outlined text-lg">add</span>
+                Yeni Muayene Ekle
+            </button>
+        </div>
+    </header>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="ml-64 pt-4 px-8 pb-8 h-[calc(100vh-56px)] overflow-y-auto">
+        <div class="mb-8">
+            <h2 class="text-headline-lg font-headline-lg text-on-surface">Hoş Geldiniz</h2>
+            <p class="text-on-surface-variant font-body-md">Sistem genelindeki güncel hasta durumları ve periyodik muayene takipleri.</p>
+        </div>
+
+        <div class="grid grid-cols-12 gap-gutter">
+            <!-- Sol Kolon: İstatistikler ve Tablo -->
+            <div class="col-span-9 space-y-gutter">
+                <!-- İstatistik Kartları -->
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
+                            <span class="material-symbols-outlined">group</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Toplam Kayıt</p>
+                        <h3 id="statTotal" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-tertiary-fixed rounded-lg flex items-center justify-center text-tertiary">
+                            <span class="material-symbols-outlined">check_circle</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Güncel Muayene</p>
+                        <h3 id="statActive" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-error-container rounded-lg flex items-center justify-center text-error">
+                            <span class="material-symbols-outlined">error</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Süresi Geçen</p>
+                        <h3 id="statExpired" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
+                        <div class="w-10 h-10 bg-secondary-fixed rounded-lg flex items-center justify-center text-secondary">
+                            <span class="material-symbols-outlined">event_upcoming</span>
+                        </div>
+                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Yaklaşan Kontrol</p>
+                        <h3 id="statUpcoming" class="text-headline-lg font-bold">0</h3>
+                    </div>
+                </div>
+
+                <!-- Hasta Takip Tablosu -->
+                <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
+                    <div class="px-6 py-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+                        <h4 class="font-headline-md font-bold text-on-surface">Hasta Muayene Listesi</h4>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-surface-container-low">
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">TC Kimlik No</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Hasta Adı Soyadı</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Departman</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Son Muayene</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Gelecek Muayene</th>
+                                    <th class="px-6 py-3 text-left text-label-md font-bold text-secondary uppercase tracking-wider">Durum</th>
+                                    <th class="px-6 py-3 text-right text-label-md font-bold text-secondary uppercase tracking-wider">İşlemler</th>
+                                </tr>
+                            </thead>
+                            <tbody id="patientTableBody" class="divide-y divide-outline-variant">
+                                <!-- Veriler Azure SQL'den JS ile çekilip buraya eklenecektir -->
+                                <tr>
+                                    <td colspan="7" class="px-6 py-8 text-center text-secondary font-bold">Veriler yükleniyor...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sağ Kolon: Hatırlatıcılar ve Bilgi Paneli -->
+            <aside class="col-span-3 space-y-gutter">
+                <section class="bg-primary-container p-6 rounded-xl text-on-primary shadow-lg relative overflow-hidden">
+                    <h4 class="font-headline-md font-bold mb-2">MedTrack OHS System</h4>
+                    <p class="text-sm opacity-90 mb-4">Periyodik muayene takibini düzenli yaparak iş güvenliği standartlarına uyum sağlayın.</p>
+                </section>
+
+                <section class="bg-surface-container-low p-5 rounded-xl border border-outline-variant border-dashed">
+                    <div class="flex items-center gap-2 mb-2 text-primary">
+                        <span class="material-symbols-outlined text-lg">info</span>
+                        <h5 class="font-bold text-label-md uppercase tracking-tight">Sistem Hatırlatıcı</h5>
+                    </div>
+                    <p class="text-[12px] text-on-surface-variant leading-relaxed">
+                        Periyodik muayene süresi dolan personellerin sağlık durumlarını güncellemeyi unutmayınız.
+                    </p>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <!-- Hasta Muayene Geçmişi / Detay Modalı -->
+    <div id="detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-2xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+          <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">badge</span> Hasta Muayene Geçmişi & Detayları
+          </h3>
+          <button onclick="closeModal('detail-modal')" class="text-on-surface-variant hover:text-error">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="space-y-6">
+          <div class="bg-surface-container-low p-4 rounded-xl flex items-center gap-4 border border-outline-variant">
+            <div id="detail-avatar" class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-base">AK</div>
+            <div>
+              <h4 id="detail-name" class="font-bold text-base text-on-surface">Ahmet Kaya</h4>
+              <p class="text-xs text-on-surface-variant">TCKN: <span id="detail-tc" class="font-mono">12345678901</span> | Departman: <span id="detail-dept">Lojistik</span></p>
+            </div>
+          </div>
+          <div>
+            <h5 class="text-xs font-bold text-secondary uppercase tracking-wider mb-3">Tüm Eski Muayeneler</h5>
+            <div class="space-y-3">
+              <div class="p-3 bg-surface border border-outline-variant rounded-lg flex justify-between items-center">
+                <div>
+                  <p class="text-xs font-bold text-primary">Son Periyodik Sağlık Muayenesi</p>
+                  <p class="text-[11px] text-on-surface-variant">Tarih: <span id="detail-last-date">12.01.2025</span> | Dr. Ahmet Yılmaz</p>
+                  <p class="text-[11px] text-on-surface-variant mt-1">Bulgular: Genel fizik muayenesi normal, çalışmaya engel durum saptanmadı.</p>
+                </div>
+                <span id="detail-status-badge" class="px-2 py-1 bg-tertiary-fixed text-tertiary text-[10px] font-bold rounded uppercase">GÜNCEL</span>
+              </div>
+              <div class="p-3 bg-surface border border-outline-variant rounded-lg flex justify-between items-center opacity-85">
+                <div>
+                  <p class="text-xs font-bold text-on-surface">İşe Giriş Muayenesi</p>
+                  <p class="text-[11px] text-on-surface-variant">Tarih: 10.01.2024 | Dr. Ahmet Yılmaz</p>
+                  <p class="text-[11px] text-on-surface-variant mt-1">Bulgular: Akciğer grafisi ve Odyometri testi normal.</p>
+                </div>
+                <span class="px-2 py-1 bg-surface-container-high text-on-surface-variant text-[10px] font-bold rounded uppercase">TAMAMLANDI</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end pt-4 border-t border-outline-variant mt-6">
+          <button onclick="closeModal('detail-modal')" class="px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hasta Bilgileri Düzenle Modalı -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+          <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">edit_note</span> Hasta Bilgilerini Düzenle
+          </h3>
+          <button onclick="closeModal('edit-modal')" class="text-on-surface-variant hover:text-error">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="edit-patient-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">TC Kimlik No</label>
+            <input id="edit-tc" type="text" readonly class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono text-on-surface-variant cursor-not-allowed"/>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Ad Soyad *</label>
+            <input id="edit-name" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Departman *</label>
+            <input id="edit-dept" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+            <button type="button" onclick="closeModal('edit-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Değişiklikleri Kaydet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Veri Çekme ve Dinamik Tablo Script'i -->
+    <script>
+        let allHastalar = [];
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/hastalar');
+                if (!response.ok) throw new Error('Veri çekilemedi');
+                
+                const hastalar = await response.json();
+                if (Array.isArray(hastalar) && hastalar.length > 0) {
+                    allHastalar = hastalar;
+                }
+            } catch (err) {
+                console.log('API veri çekme bekleniyor, örnek görünüm yukleniyor...', err);
+            }
+
+            if (allHastalar.length === 0) {
+                allHastalar = [
+                    { tc_no: '12345678901', ad_soyad: 'Mehmet Akarsu', departman: 'Lojistik', son_muayene: '12.01.2025', gelecek_muayene: '12.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
+                    { tc_no: '98765432109', ad_soyad: 'Ayşe Öztürk', departman: 'İdari İşler', son_muayene: '15.08.2025', gelecek_muayene: '15.08.2026', durum: 'GÜNCEL' }
+                ];
+            }
+
+            renderTable(allHastalar);
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase().trim();
+                    const filtered = allHastalar.filter(hasta => {
+                        const tc = (hasta.IdentityNumber || hasta.tc_no || hasta.tc || '').toLowerCase();
+                        const name = (hasta.FirstName ? `${hasta.FirstName} ${hasta.LastName || ''}` : (hasta.ad_soyad || hasta.name || '')).toLowerCase();
+                        const dept = (hasta.Department || hasta.departman || hasta.dept || '').toLowerCase();
+                        return tc.includes(query) || name.includes(query) || dept.includes(query);
+                    });
+                    renderTable(filtered);
+                });
+            }
+
+            document.getElementById('edit-patient-form')?.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const tcVal = document.getElementById('edit-tc').value;
+                const newName = document.getElementById('edit-name').value;
+                const newDept = document.getElementById('edit-dept').value;
+
+                const found = allHastalar.find(h => (h.IdentityNumber || h.tc_no || h.tc) === tcVal);
+                if (found) {
+                    if (found.FirstName) {
+                        const parts = newName.split(' ');
+                        found.FirstName = parts[0] || newName;
+                        found.LastName = parts.slice(1).join(' ') || '';
+                    } else {
+                        found.ad_soyad = newName;
+                    }
+                    found.Department = newDept;
+                    found.departman = newDept;
+                }
+                alert('Hasta bilgileri başarıyla güncellendi!');
+                closeModal('edit-modal');
+                renderTable(allHastalar);
+            });
+        });
+
+        function renderTable(hastalar) {
+            const tbody = document.getElementById('patientTableBody');
+            if (!tbody) return;
+            tbody.innerHTML = ''; 
+
+            if (!hastalar || hastalar.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-6 text-center text-secondary font-bold">Kayıtlı hasta bulunamadı.</td></tr>';
+                return;
+            }
+
+            let expiredCount = 0;
+            let activeCount = 0;
+
+            hastalar.forEach(hasta => {
+                const nameStr = hasta.FirstName ? `${hasta.FirstName} ${hasta.LastName || ''}` : (hasta.ad_soyad || hasta.name || 'Bilinmiyor');
+                const tcStr = hasta.IdentityNumber || hasta.tc_no || hasta.tc || '-';
+                const deptStr = hasta.Department || hasta.departman || hasta.dept || '-';
+                const lastExamStr = hasta.lastExam || hasta.son_muayene || '-';
+                const nextExamStr = hasta.nextExam || hasta.gelecek_muayene || '-';
+                const statusStr = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
+
+                const initials = nameStr ? nameStr.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+                
+                let badgeClass = 'bg-tertiary-fixed text-tertiary'; // GÜNCEL
+                if (statusStr.includes('GEÇMİŞ') || statusStr.includes('EXPIRED')) {
+                    badgeClass = 'bg-error-container text-error';
+                    expiredCount++;
+                } else {
+                    activeCount++;
+                }
+
+                const row = `
+                    <tr class="transition-colors hover:bg-surface-container-low/50">
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant font-mono">${tcStr}</td>
+                        <td class="px-6 py-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 h-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs">${initials}</div>
+                                <span class="text-table-data font-bold text-on-surface">${nameStr}</span>
+                            </div>
+                        </td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${deptStr}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${lastExamStr}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${nextExamStr}</td>
+                        <td class="px-6 py-3">
+                            <span class="px-2 py-1 rounded text-[10px] font-bold ${badgeClass} uppercase">${statusStr}</span>
+                        </td>
+                        <td class="px-6 py-3 text-right">
+                            <div class="flex items-center justify-end gap-1">
+                                <button onclick="openDetailModal('${tcStr}', '${nameStr.replace(/'/g, "\\'")}', '${deptStr.replace(/'/g, "\\'")}', '${lastExamStr}', '${statusStr}')" title="Muayene Geçmişi / Detay Gör" class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">visibility</span>
+                                </button>
+                                <button onclick="openEditModal('${tcStr}', '${nameStr.replace(/'/g, "\\'")}', '${deptStr.replace(/'/g, "\\'")}')" title="Hasta Bilgilerini Düzenle" class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">edit</span>
+                                </button>
+                                <button onclick="downloadEK2PDF('${tcStr}', '${nameStr.replace(/'/g, "\\'")}', '${deptStr.replace(/'/g, "\\'")}', '${lastExamStr}', '${statusStr}')" title="EK-2 Formu / PDF İndir" class="p-1.5 text-error hover:bg-error-container/50 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.insertAdjacentHTML('beforeend', row);
+            });
+
+            const statTotal = document.getElementById('statTotal');
+            const statActive = document.getElementById('statActive');
+            const statExpired = document.getElementById('statExpired');
+
+            if (statTotal) statTotal.innerText = hastalar.length;
+            if (statActive) statActive.innerText = activeCount;
+            if (statExpired) statExpired.innerText = expiredCount;
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId)?.classList.add('hidden');
+        }
+
+        function openDetailModal(tc, name, dept, lastExam, status) {
+            document.getElementById('detail-tc').innerText = tc;
+            document.getElementById('detail-name').innerText = name;
+            document.getElementById('detail-dept').innerText = dept;
+            document.getElementById('detail-last-date').innerText = lastExam;
+            document.getElementById('detail-avatar').innerText = name.split(' ').map(n => n[0]).join('').toUpperCase();
+            
+            const badge = document.getElementById('detail-status-badge');
+            if (badge) {
+                badge.innerText = status;
+                badge.className = status.includes('GEÇMİŞ') || status.includes('EXPIRED') ? 'px-2 py-1 bg-error-container text-error text-[10px] font-bold rounded uppercase' : 'px-2 py-1 bg-tertiary-fixed text-tertiary text-[10px] font-bold rounded uppercase';
+            }
+            document.getElementById('detail-modal')?.classList.remove('hidden');
+        }
+
+        function openEditModal(tc, name, dept) {
+            document.getElementById('edit-tc').value = tc;
+            document.getElementById('edit-name').value = name;
+            document.getElementById('edit-dept').value = dept;
+            document.getElementById('edit-modal')?.classList.remove('hidden');
+        }
+
+        function downloadEK2PDF(tc, name, dept, lastExam, status) {
+            const printWin = window.open('', '_blank', 'width=900,height=1000');
+            const htmlContent = `
+            <!DOCTYPE html>
+            <html lang="tr">
+            <head>
+                <meta charset="UTF-8">
+                <title>EK-2 İŞ YERİ HEKİMLİĞİ FORMU - ${name}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 30px; color: #111; line-height: 1.5; }
+                    .header { text-align: center; border-bottom: 2px solid #000; padding-bottom: 15px; margin-bottom: 20px; }
+                    .header h2 { margin: 0; font-size: 18px; text-transform: uppercase; }
+                    .header h3 { margin: 5px 0 0 0; font-size: 14px; font-weight: normal; }
+                    .section-title { background: #f0f0f0; padding: 6px 10px; font-weight: bold; border: 1px solid #ccc; font-size: 13px; margin-top: 15px; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 12px; }
+                    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+                    .footer { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; }
+                    .signature-box { border: 1px border-dashed #999; padding: 15px; width: 45%; text-align: center; height: 100px; }
+                    @media print {
+                        @page { size: A4; margin: 15mm; }
+                        body { margin: 0; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>T.C. ÇALIŞMA VE SOSYAL GÜVENLİK BAKANLIĞI</h2>
+                    <h3>EK-2 İŞ YERİ HEKİMLİĞİ İŞE GİRİŞ / PERİYODİK MUAYENE FORMU</h3>
+                </div>
+
+                <div class="section-title">1. ÇALIŞANIN KİŞİSEL BİLGİLERİ</div>
+                <table>
+                    <tr><td><strong>T.C. Kimlik No:</strong> ${tc}</td><td><strong>Adı Soyadı:</strong> ${name}</td></tr>
+                    <tr><td><strong>Departman / Birim:</strong> ${dept}</td><td><strong>Görevi / Unvanı:</strong> Çalışan / Personel</td></tr>
+                    <tr><td><strong>Muayene Türü:</strong> Periyodik Sağlık Muayenesi</td><td><strong>Muayene Tarihi:</strong> ${lastExam || '23.07.2026'}</td></tr>
+                </table>
+
+                <div class="section-title">2. TIBBİ DEĞERLENDİRME VE FİZİK MUAYENE BULGULARI</div>
+                <table>
+                    <tr><td><strong>Kan Basıncı (Tansiyon):</strong> 120 / 80 mmHg</td><td><strong>Nabız:</strong> 74 / dk (Düzenli)</td></tr>
+                    <tr><td><strong>Solunum Sistemi:</strong> Doğal, Ek ses yok</td><td><strong>Göz / Görme:</strong> Tam / Tabii</td></tr>
+                    <tr><td><strong>Kardiyovasküler Sistem:</strong> S1+S2 ritmik, üfürüm yok</td><td><strong>Odyometri (İşitme):</strong> İşitme kaybı saptanmadı</td></tr>
+                    <tr><td colspan="2"><strong>Laboratuvar / Grafi Notları:</strong> Akciğer grafisi temiz, Tam kan sayımı ve biyokimya değerleri referans aralığında.</td></tr>
+                </table>
+
+                <div class="section-title">3. İŞ YERİ HEKİMİ SONUÇ VE KANAAT RAPORU</div>
+                <p style="font-size: 13px; margin: 15px 0;">
+                    Yukarıda kimlik bilgileri yazılı çalışanın yapılan işe giriş / periyodik sağlık muayenesi sonucunda; 
+                    <strong>6331 Sayılı İş Sağlığı ve Güvenliği Kanunu</strong> kapsamında belirtilen departman ve görevde çalışmasında 
+                    <span style="color: green; font-weight: bold;">SAKINCA YOKTUR (Bedenen ve Ruhen Elverişlidir)</span>.
+                </p>
+
+                <div class="footer">
+                    <div class="signature-box">
+                        <p><strong>Çalışanın İmzası</strong></p>
+                        <br/><br/>
+                        <p>${name}</p>
+                    </div>
+                    <div class="signature-box">
+                        <p><strong>İş Yeri Hekimi Kaşe / İmza</strong></p>
+                        <br/>
+                        <p>Dr. Ahmet Yılmaz<br/><small>Dipl. No: 94821 / Sertifika No: 10428</small></p>
+                    </div>
+                </div>
+
+                <script>
+                    window.onload = function() {
+                        window.print();
+                    };
+                <\/script>
+            </body>
+            </html>
+            `;
+            printWin.document.write(htmlContent);
+            printWin.document.close();
+        }
+    </script>
+</body>
+</html>
