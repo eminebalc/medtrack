@@ -256,16 +256,120 @@
     </main>
   </div>
 
-  <!-- Micro-interactions Script -->
+  <!-- Micro-interactions & Search Script -->
   <script>
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
       const searchInput = document.getElementById('patient-search-input');
-      
-      // Arama kutusuna yazıldığında dinamik filtreleme mantığı ekleyebilirsiniz
-      searchInput?.addEventListener('keyup', (e) => {
-        const query = e.target.value.toLowerCase();
-        console.log("Aranan:", query);
-      });
+      const filterDept = document.getElementById('filter-dept');
+      const filterStatus = document.getElementById('filter-status');
+      const tableBody = document.getElementById('patient-table-body');
+      const totalCountElem = document.getElementById('total-patient-count');
+
+      let allPatients = [];
+
+      try {
+        const response = await fetch('/api/hastalar');
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data) && data.length > 0) {
+            allPatients = data;
+          }
+        }
+      } catch (err) {
+        console.log("API'den hasta verisi çekilirken varsayılan veriler yükleniyor:", err);
+      }
+
+      if (allPatients.length === 0) {
+        allPatients = [
+          { tc: "38429104112", name: "Mustafa Aksoy", dept: "Lojistik / Şoför", lastExam: "12.04.2025", nextExam: "12.04.2026", status: "GUNCEL" },
+          { tc: "12093485744", name: "Ayşe Yılmaz", dept: "Üretim / Montaj", lastExam: "05.01.2025", nextExam: "05.01.2026", status: "EXPIRED" },
+          { tc: "12345678901", name: "Mehmet Kaya", dept: "Üretim / Teknisyen", lastExam: "15.01.2025", nextExam: "15.01.2026", status: "EXPIRED" },
+          { tc: "98765432109", name: "Ayşe Demir", dept: "Lojistik / Sürücü", lastExam: "20.07.2025", nextExam: "30.07.2026", status: "UPCOMING" }
+        ];
+      }
+
+      function filterAndRender() {
+        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        const deptVal = filterDept ? filterDept.value.toLowerCase() : '';
+        const statusVal = filterStatus ? filterStatus.value.toUpperCase() : '';
+
+        const filtered = allPatients.filter(p => {
+          const tc = (p.IdentityNumber || p.tc_no || p.tc || '').toLowerCase();
+          const fullName = (p.FirstName ? (p.FirstName + ' ' + (p.LastName || '')) : (p.ad_soyad || p.name || '')).toLowerCase();
+          const dept = (p.Department || p.departman || p.dept || '').toLowerCase();
+          const status = (p.durum || p.status || 'GUNCEL').toUpperCase();
+
+          const matchesQuery = !query || tc.includes(query) || fullName.includes(query) || dept.includes(query);
+          const matchesDept = !deptVal || dept.includes(deptVal);
+          const matchesStatus = !statusVal || status.includes(statusVal) || (statusVal === 'GUNCEL' && (status === 'GÜNCEL' || status === 'GUNCEL')) || (statusVal === 'EXPIRED' && status.includes('GEÇMİŞ')) || (statusVal === 'UPCOMING' && status.includes('YAKLAŞ'));
+
+          return matchesQuery && matchesDept && matchesStatus;
+        });
+
+        renderTable(filtered);
+      }
+
+      function renderTable(patients) {
+        if (!tableBody) return;
+        tableBody.innerHTML = '';
+
+        if (totalCountElem) {
+          totalCountElem.textContent = `${patients.length} Kayıt`;
+        }
+
+        if (patients.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-bold">Arama kriterlerine uygun hasta bulunamadı.</td></tr>`;
+          return;
+        }
+
+        patients.forEach(p => {
+          const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
+          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
+          const dept = p.Department || p.departman || p.dept || '-';
+          const lastExam = p.lastExam || p.son_muayene || '-';
+          const nextExam = p.nextExam || p.gelecek_muayene || '-';
+          const statusRaw = (p.durum || p.status || 'GÜNCEL').toUpperCase();
+
+          let badgeClass = "bg-tertiary-fixed text-on-tertiary-fixed-variant";
+          let statusText = "GÜNCEL";
+
+          if (statusRaw.includes("EXPIRED") || statusRaw.includes("GEÇMİŞ")) {
+            badgeClass = "bg-error-container text-on-error-container";
+            statusText = "SÜRESİ GEÇMİŞ";
+          } else if (statusRaw.includes("UPCOMING") || statusRaw.includes("YAKLAŞ")) {
+            badgeClass = "bg-secondary-container text-on-secondary-container";
+            statusText = "YAKLAŞIYOR";
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-surface-container-low/50 transition-colors cursor-pointer";
+          tr.innerHTML = `
+            <td class="px-6 py-3 font-mono text-xs text-on-surface-variant">${tc}</td>
+            <td class="px-6 py-3 font-semibold text-on-surface">${name}</td>
+            <td class="px-6 py-3 text-on-surface-variant">${dept}</td>
+            <td class="px-6 py-3">${lastExam}</td>
+            <td class="px-6 py-3 font-bold ${statusText === 'SÜRESİ GEÇMİŞ' ? 'text-error' : ''}">${nextExam}</td>
+            <td class="px-6 py-3">
+              <span class="status-badge ${badgeClass}">${statusText}</span>
+            </td>
+            <td class="px-6 py-3 text-right">
+              <button title="Görüntüle" class="p-1.5 text-on-surface-variant hover:text-primary rounded-md">
+                <span class="material-symbols-outlined text-[20px]">visibility</span>
+              </button>
+              <button title="Düzenle" class="p-1.5 text-on-surface-variant hover:text-primary rounded-md">
+                <span class="material-symbols-outlined text-[20px]">edit</span>
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      }
+
+      searchInput?.addEventListener('input', filterAndRender);
+      filterDept?.addEventListener('change', filterAndRender);
+      filterStatus?.addEventListener('change', filterAndRender);
+
+      filterAndRender();
     });
   </script>
 </body>

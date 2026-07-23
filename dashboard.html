@@ -268,30 +268,52 @@
 
     <!-- Veri Çekme ve Dinamik Tablo Script'i -->
     <script>
+        let allHastalar = [];
+
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                // Azure SQL verilerini backend API endpoint'inden çek
                 const response = await fetch('/api/hastalar');
                 if (!response.ok) throw new Error('Veri çekilemedi');
                 
                 const hastalar = await response.json();
-                renderTable(hastalar);
+                if (Array.isArray(hastalar) && hastalar.length > 0) {
+                    allHastalar = hastalar;
+                }
             } catch (err) {
                 console.log('API veri çekme bekleniyor, örnek görünüm yukleniyor...', err);
-                // Eğer API henüz hazır değilse varsayılan demo veri basar
-                renderTable([
+            }
+
+            if (allHastalar.length === 0) {
+                allHastalar = [
                     { tc_no: '12345678901', ad_soyad: 'Mehmet Akarsu', departman: 'Lojistik', son_muayene: '12.01.2025', gelecek_muayene: '12.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
                     { tc_no: '98765432109', ad_soyad: 'Ayşe Öztürk', departman: 'İdari İşler', son_muayene: '15.08.2025', gelecek_muayene: '15.08.2026', durum: 'GÜNCEL' }
-                ]);
+                ];
+            }
+
+            renderTable(allHastalar);
+
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', (e) => {
+                    const query = e.target.value.toLowerCase().trim();
+                    const filtered = allHastalar.filter(hasta => {
+                        const tc = (hasta.IdentityNumber || hasta.tc_no || hasta.tc || '').toLowerCase();
+                        const name = (hasta.FirstName ? `${hasta.FirstName} ${hasta.LastName || ''}` : (hasta.ad_soyad || hasta.name || '')).toLowerCase();
+                        const dept = (hasta.Department || hasta.departman || hasta.dept || '').toLowerCase();
+                        return tc.includes(query) || name.includes(query) || dept.includes(query);
+                    });
+                    renderTable(filtered);
+                });
             }
         });
 
         function renderTable(hastalar) {
             const tbody = document.getElementById('patientTableBody');
+            if (!tbody) return;
             tbody.innerHTML = ''; 
 
             if (!hastalar || hastalar.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-6 text-center text-secondary">Kayıtlı hasta bulunamadı.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-6 text-center text-secondary font-bold">Kayıtlı hasta bulunamadı.</td></tr>';
                 return;
             }
 
@@ -299,10 +321,17 @@
             let activeCount = 0;
 
             hastalar.forEach(hasta => {
-                const initials = hasta.ad_soyad ? hasta.ad_soyad.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+                const nameStr = hasta.FirstName ? `${hasta.FirstName} ${hasta.LastName || ''}` : (hasta.ad_soyad || hasta.name || 'Bilinmiyor');
+                const tcStr = hasta.IdentityNumber || hasta.tc_no || hasta.tc || '-';
+                const deptStr = hasta.Department || hasta.departman || hasta.dept || '-';
+                const lastExamStr = hasta.lastExam || hasta.son_muayene || '-';
+                const nextExamStr = hasta.nextExam || hasta.gelecek_muayene || '-';
+                const statusStr = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
+
+                const initials = nameStr ? nameStr.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
                 
                 let badgeClass = 'bg-tertiary-fixed text-tertiary'; // GÜNCEL
-                if (hasta.durum === 'SÜRESİ GEÇMİŞ') {
+                if (statusStr.includes('GEÇMİŞ') || statusStr.includes('EXPIRED')) {
                     badgeClass = 'bg-error-container text-error';
                     expiredCount++;
                 } else {
@@ -311,28 +340,31 @@
 
                 const row = `
                     <tr class="transition-colors hover:bg-surface-container-low cursor-pointer">
-                        <td class="px-6 py-3 text-table-data text-on-surface-variant font-mono">${hasta.tc_no || '-'}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant font-mono">${tcStr}</td>
                         <td class="px-6 py-3">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs">${initials}</div>
-                                <span class="text-table-data font-bold text-on-surface">${hasta.ad_soyad}</span>
+                                <span class="text-table-data font-bold text-on-surface">${nameStr}</span>
                             </div>
                         </td>
-                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${hasta.departman || '-'}</td>
-                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${hasta.son_muayene || '-'}</td>
-                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${hasta.gelecek_muayene || '-'}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${deptStr}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${lastExamStr}</td>
+                        <td class="px-6 py-3 text-table-data text-on-surface-variant">${nextExamStr}</td>
                         <td class="px-6 py-3">
-                            <span class="px-2 py-1 rounded text-[10px] font-bold ${badgeClass} uppercase">${hasta.durum || 'GÜNCEL'}</span>
+                            <span class="px-2 py-1 rounded text-[10px] font-bold ${badgeClass} uppercase">${statusStr}</span>
                         </td>
                     </tr>
                 `;
                 tbody.insertAdjacentHTML('beforeend', row);
             });
 
-            // Üst İstatistik Kartlarını Güncelle
-            document.getElementById('statTotal').innerText = hastalar.length;
-            document.getElementById('statActive').innerText = activeCount;
-            document.getElementById('statExpired').innerText = expiredCount;
+            const statTotal = document.getElementById('statTotal');
+            const statActive = document.getElementById('statActive');
+            const statExpired = document.getElementById('statExpired');
+
+            if (statTotal) statTotal.innerText = hastalar.length;
+            if (statActive) statActive.innerText = activeCount;
+            if (statExpired) statExpired.innerText = expiredCount;
         }
     </script>
 </body>
