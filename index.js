@@ -135,11 +135,47 @@ app.get('/api/hastalar', async (req, res) => {
             return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
         }
 
-        const result = await pool.request().query('SELECT * FROM med.Patients');
+        const result = await pool.request().query('SELECT * FROM med.Patients ORDER BY PatientId DESC');
         res.json(result.recordset);
     } catch (error) {
         console.error("Hasta verileri çekilemedi:", error.message);
         res.status(500).json({ error: "Veritabanından veriler alınamadı." });
+    }
+});
+
+// 📌 Yeni Hasta Ekleme API Endpoint'i
+app.post('/api/hastalar', async (req, res) => {
+    const { IdentityNumber, FirstName, LastName, Department, JobTitle, Phone, Email } = req.body;
+
+    if (!FirstName || !LastName) {
+        return res.status(400).json({ error: "Hasta adı ve soyadı zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        const query = `
+            INSERT INTO med.Patients (IdentityNumber, FirstName, LastName, Department, JobTitle, Phone, Email)
+            VALUES (@tc, @firstName, @lastName, @dept, @jobTitle, @phone, @email)
+        `;
+
+        await pool.request()
+            .input('tc', sql.VarChar, IdentityNumber || '')
+            .input('firstName', sql.NVarChar, FirstName || '')
+            .input('lastName', sql.NVarChar, LastName || '')
+            .input('dept', sql.NVarChar, Department || '')
+            .input('jobTitle', sql.NVarChar, JobTitle || '')
+            .input('phone', sql.VarChar, Phone || '')
+            .input('email', sql.NVarChar, Email || '')
+            .query(query);
+
+        res.status(201).json({ message: "Hasta kaydı başarıyla oluşturuldu." });
+    } catch (error) {
+        console.error("Hasta ekleme hatası:", error.message);
+        res.status(500).json({ error: "Hasta kaydı oluşturulamadı: " + error.message });
     }
 });
 

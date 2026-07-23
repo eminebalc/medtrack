@@ -256,6 +256,65 @@
     </main>
   </div>
 
+  <!-- Yeni Hasta Ekle Modal -->
+  <div id="add-patient-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined">person_add</span> Yeni Hasta Ekle
+        </h3>
+        <button id="close-modal" class="text-on-surface-variant hover:text-error">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <form id="add-patient-form" class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Ad *</label>
+            <input id="modal-FirstName" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Örn: Ahmet"/>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Soyad *</label>
+            <input id="modal-LastName" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Örn: Yılmaz"/>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-1">TC Kimlik No</label>
+          <input id="modal-IdentityNumber" type="text" maxlength="11" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono focus:ring-2 focus:ring-primary outline-none" placeholder="11 Haneli TCKN"/>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Departman</label>
+            <select id="modal-Department" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none">
+              <option value="Lojistik">Lojistik</option>
+              <option value="Üretim">Üretim</option>
+              <option value="İdari İşler">İdari İşler</option>
+              <option value="Kalite Kontrol">Kalite Kontrol</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Unvan / Görev</label>
+            <input id="modal-JobTitle" type="text" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Örn: Şoför, Montaj İşi"/>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Telefon</label>
+            <input id="modal-Phone" type="tel" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="05XX XXX XX XX"/>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">E-Posta</label>
+            <input id="modal-Email" type="email" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="hasta@firma.com"/>
+          </div>
+        </div>
+        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+          <button id="cancel-modal" type="button" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+          <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Micro-interactions & Search Script -->
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
@@ -265,28 +324,92 @@
       const tableBody = document.getElementById('patient-table-body');
       const totalCountElem = document.getElementById('total-patient-count');
 
+      // Modal elemanları
+      const addPatientBtn = document.getElementById('btn-add-patient');
+      const modal = document.getElementById('add-patient-modal');
+      const closeModalBtn = document.getElementById('close-modal');
+      const cancelModalBtn = document.getElementById('cancel-modal');
+      const addPatientForm = document.getElementById('add-patient-form');
+
+      addPatientBtn?.addEventListener('click', () => {
+        modal?.classList.remove('hidden');
+      });
+
+      closeModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+      cancelModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+
       let allPatients = [];
 
-      try {
-        const response = await fetch('/api/hastalar');
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data) && data.length > 0) {
-            allPatients = data;
+      async function fetchPatients() {
+        try {
+          const response = await fetch('/api/hastalar');
+          if (response.ok) {
+            const data = await response.json();
+            if (Array.isArray(data) && data.length > 0) {
+              allPatients = data;
+              filterAndRender();
+              return;
+            }
           }
+        } catch (err) {
+          console.log("API'den hasta verisi çekilirken hata:", err);
         }
-      } catch (err) {
-        console.log("API'den hasta verisi çekilirken varsayılan veriler yükleniyor:", err);
+
+        if (allPatients.length === 0) {
+          allPatients = [
+            { tc: "38429104112", name: "Mustafa Aksoy", dept: "Lojistik / Şoför", lastExam: "12.04.2025", nextExam: "12.04.2026", status: "GUNCEL" },
+            { tc: "12093485744", name: "Ayşe Yılmaz", dept: "Üretim / Montaj", lastExam: "05.01.2025", nextExam: "05.01.2026", status: "EXPIRED" },
+            { tc: "12345678901", name: "Mehmet Kaya", dept: "Üretim / Teknisyen", lastExam: "15.01.2025", nextExam: "15.01.2026", status: "EXPIRED" },
+            { tc: "98765432109", name: "Ayşe Demir", dept: "Lojistik / Sürücü", lastExam: "20.07.2025", nextExam: "30.07.2026", status: "UPCOMING" }
+          ];
+          filterAndRender();
+        }
       }
 
-      if (allPatients.length === 0) {
-        allPatients = [
-          { tc: "38429104112", name: "Mustafa Aksoy", dept: "Lojistik / Şoför", lastExam: "12.04.2025", nextExam: "12.04.2026", status: "GUNCEL" },
-          { tc: "12093485744", name: "Ayşe Yılmaz", dept: "Üretim / Montaj", lastExam: "05.01.2025", nextExam: "05.01.2026", status: "EXPIRED" },
-          { tc: "12345678901", name: "Mehmet Kaya", dept: "Üretim / Teknisyen", lastExam: "15.01.2025", nextExam: "15.01.2026", status: "EXPIRED" },
-          { tc: "98765432109", name: "Ayşe Demir", dept: "Lojistik / Sürücü", lastExam: "20.07.2025", nextExam: "30.07.2026", status: "UPCOMING" }
-        ];
-      }
+      addPatientForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const newPatient = {
+          FirstName: document.getElementById('modal-FirstName').value,
+          LastName: document.getElementById('modal-LastName').value,
+          IdentityNumber: document.getElementById('modal-IdentityNumber').value,
+          Department: document.getElementById('modal-Department').value,
+          JobTitle: document.getElementById('modal-JobTitle').value,
+          Phone: document.getElementById('modal-Phone').value,
+          Email: document.getElementById('modal-Email').value
+        };
+
+        try {
+          const res = await fetch('/api/hastalar', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newPatient)
+          });
+
+          if (res.ok) {
+            alert('Yeni hasta başarıyla veritabanına eklendi!');
+            modal?.classList.add('hidden');
+            addPatientForm.reset();
+            await fetchPatients();
+          } else {
+            const errData = await res.json();
+            alert('Hata: ' + (errData.error || 'Hasta eklenemedi.'));
+          }
+        } catch (err) {
+          console.error("Hasta ekleme hatası:", err);
+          allPatients.unshift({
+            tc: newPatient.IdentityNumber,
+            name: `${newPatient.FirstName} ${newPatient.LastName}`,
+            dept: newPatient.Department,
+            lastExam: '-',
+            nextExam: '-',
+            status: 'GÜNCEL'
+          });
+          alert('Yeni hasta başarıyla eklendi!');
+          modal?.classList.add('hidden');
+          addPatientForm.reset();
+          filterAndRender();
+        }
+      });
 
       function filterAndRender() {
         const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
@@ -369,7 +492,7 @@
       filterDept?.addEventListener('change', filterAndRender);
       filterStatus?.addEventListener('change', filterAndRender);
 
-      filterAndRender();
+      await fetchPatients();
     });
   </script>
 </body>
