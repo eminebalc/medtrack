@@ -129,7 +129,7 @@ app.get('/api/dashboard/upcoming', async (req, res) => {
     }
 });
 
-// 📌 Eski Hasta Listesi API (İhtiyaç olursa)
+// 📌 Hasta Listesi API (Departman, Son Muayene ve Gelecek Muayene Bilgileri İle)
 app.get('/api/hastalar', async (req, res) => {
     try {
         const pool = await poolPromise;
@@ -137,7 +137,35 @@ app.get('/api/hastalar', async (req, res) => {
             return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
         }
 
-        const result = await pool.request().query('SELECT * FROM med.Patients ORDER BY PatientId DESC');
+        const query = `
+            SELECT 
+                p.PatientId,
+                p.IdentityNumber,
+                p.FirstName,
+                p.LastName,
+                ISNULL(p.Department, N'Belirtilmedi') AS Department,
+                p.JobTitle,
+                p.Phone,
+                p.Email,
+                ISNULL(CONVERT(VARCHAR(10), e.LastExamDate, 104), N'-') AS lastExam,
+                ISNULL(CONVERT(VARCHAR(10), e.NextExamDate, 104), N'-') AS nextExam,
+                CASE 
+                    WHEN e.NextExamDate IS NULL THEN N'GÜNCEL'
+                    WHEN e.NextExamDate < CAST(GETDATE() AS DATE) THEN N'SÜRESİ GEÇMİŞ'
+                    ELSE N'GÜNCEL'
+                END AS durum
+            FROM med.Patients p
+            LEFT JOIN (
+                SELECT 
+                    PatientId,
+                    MAX(ExaminationDate) AS LastExamDate,
+                    MAX(NextExaminationDate) AS NextExamDate
+                FROM med.Examinations
+                GROUP BY PatientId
+            ) e ON p.PatientId = e.PatientId
+            ORDER BY p.PatientId DESC
+        `;
+        const result = await pool.request().query(query);
         res.json(result.recordset);
     } catch (error) {
         console.error("Hasta verileri çekilemedi:", error.message);
