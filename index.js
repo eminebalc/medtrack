@@ -32,8 +32,38 @@ const dbConfig = {
 // SQL Bağlantı Havuzu
 let poolPromise = new sql.ConnectionPool(dbConfig)
     .connect()
-    .then(pool => {
+    .then(async pool => {
         console.log('⚡ [medtrack] Azure SQL Veritabanı bağlantısı başarıyla kuruldu!');
+        try {
+            await pool.request().query(`
+                IF OBJECT_ID('med.Vaccinations', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.Vaccinations (
+                        VaccinationId INT IDENTITY(1,1) PRIMARY KEY,
+                        PatientId INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
+                        VaccineName NVARCHAR(100) NOT NULL,
+                        DoseNumber INT NULL,
+                        AdministeredDate DATE NULL,
+                        NextDoseDate DATE NULL,
+                        CreatedAt DATETIME DEFAULT GETDATE()
+                    );
+                END
+            `);
+
+            const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
+            if (checkVac.recordset[0].total === 0) {
+                await pool.request().query(`
+                    INSERT INTO med.Vaccinations (PatientId, VaccineName, DoseNumber, AdministeredDate, NextDoseDate)
+                    VALUES 
+                    (1, N'Tetanos', 2, '2024-01-12', '2025-01-12'),
+                    (2, N'Hepatit B', 3, '2025-08-15', NULL),
+                    (1, N'Grip (İnfluenza)', 1, '2025-07-01', '2026-08-01');
+                `);
+                console.log('💉 [medtrack] med.Vaccinations tablosu otomatik örnek verilerle dolduruldu.');
+            }
+        } catch (e) {
+            console.log('Aşı veritabanı otomatik kurulum uyarısı:', e.message);
+        }
         return pool;
     })
     .catch(err => {

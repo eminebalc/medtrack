@@ -292,4 +292,14 @@ BEGIN
     (1, 1, '2025-01-15', '2026-01-15', N'Süresi Geçen'),
     (2, 1, '2025-07-20', '2026-07-30', N'Yaklaşan');
 END;
+
+-- 4. Örnek Aşı Kaydı (Aşı Takibi)
+IF NOT EXISTS (SELECT 1 FROM med.Vaccinations)
+BEGIN
+    INSERT INTO med.Vaccinations (PatientId, VaccineName, DoseNumber, AdministeredDate, NextDoseDate)
+    VALUES 
+    (1, N'Tetanos', 2, '2024-01-12', '2025-01-12'),
+    (2, N'Hepatit B', 3, '2025-08-15', NULL),
+    (1, N'Grip (İnfluenza)', 1, '2025-07-01', '2026-08-01');
+END;
 GO
