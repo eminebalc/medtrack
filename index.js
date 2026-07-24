@@ -106,6 +106,18 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                     EXEC('ALTER TABLE med.Referrals ADD Status NVARCHAR(50) NULL DEFAULT ''Aktif'';');
                 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'Notes')
                     EXEC('ALTER TABLE med.Referrals ADD Notes NVARCHAR(MAX) NULL;');
+
+                -- Geri Bildirim ve Evrak Takibi Sütunları
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'FeedbackDocumentStatus')
+                    EXEC('ALTER TABLE med.Referrals ADD FeedbackDocumentStatus NVARCHAR(50) NULL DEFAULT ''Evrak Bekleniyor'';');
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'HospitalDiagnosis')
+                    EXEC('ALTER TABLE med.Referrals ADD HospitalDiagnosis NVARCHAR(MAX) NULL;');
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'WorkFitnessStatus')
+                    EXEC('ALTER TABLE med.Referrals ADD WorkFitnessStatus NVARCHAR(100) NULL;');
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'DocumentFileName')
+                    EXEC('ALTER TABLE med.Referrals ADD DocumentFileName NVARCHAR(255) NULL;');
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'FeedbackDate')
+                    EXEC('ALTER TABLE med.Referrals ADD FeedbackDate DATETIME NULL;');
             `);
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
@@ -183,8 +195,9 @@ app.get('/api/dashboard/stats', async (req, res) => {
                 (SELECT COUNT(*) FROM med.Examinations WHERE ResultStatus = N'Yaklaşan' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate >= CAST(GETDATE() AS DATE) AND NextExaminationDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE)))) AS yaklasanSayisi,
                 (SELECT COUNT(*) FROM med.Examinations WHERE ResultStatus = N'Süresi Geçen' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate < CAST(GETDATE() AS DATE))) AS suresiGecenSayisi,
                 (SELECT COUNT(*) FROM med.OccupationalDiseases) AS meslekHastaligiSayisi,
-                (SELECT COUNT(*) FROM med.Referrals WHERE Status = N'Aktif' OR Status IS NULL) AS aktifSevkSayisi,
-                (SELECT COUNT(*) FROM med.Referrals WHERE MONTH(ReferralDate) = MONTH(GETDATE()) AND YEAR(ReferralDate) = YEAR(GETDATE())) AS buAykiSevkSayisi;
+                (SELECT COUNT(*) FROM med.Referrals WHERE Status = N'Aktif' OR Status IS NULL OR Status = N'BEKLİYOR') AS aktifSevkSayisi,
+                (SELECT COUNT(*) FROM med.Referrals WHERE MONTH(ReferralDate) = MONTH(GETDATE()) AND YEAR(ReferralDate) = YEAR(GETDATE())) AS buAykiSevkSayisi,
+                (SELECT COUNT(*) FROM med.Referrals WHERE FeedbackDocumentStatus = N'Evrak Bekleniyor' OR FeedbackDocumentStatus IS NULL) AS evrakBekleyenSayisi;
         `;
 
         const result = await pool.request().query(query);
@@ -328,6 +341,11 @@ app.get('/api/referrals', async (req, res) => {
                 r.Reason,
                 r.UrgencyLevel,
                 r.Status,
+                ISNULL(r.FeedbackDocumentStatus, N'Evrak Bekleniyor') AS FeedbackDocumentStatus,
+                r.HospitalDiagnosis,
+                r.WorkFitnessStatus,
+                r.DocumentFileName,
+                ISNULL(CONVERT(VARCHAR(10), r.FeedbackDate, 104), N'-') AS FeedbackDate,
                 ISNULL(CONVERT(VARCHAR(10), r.ReferralDate, 104), N'-') AS ReferralDate,
                 ISNULL(u.Title + ' ', '') + u.FirstName + ' ' + u.LastName AS DoctorName
             FROM med.Referrals r
@@ -340,6 +358,44 @@ app.get('/api/referrals', async (req, res) => {
     } catch (error) {
         console.error("Sevk verileri çekilemedi:", error.message);
         res.status(500).json({ error: "Sevk verileri alınamadı." });
+    }
+});
+
+// 📌 Sevk Geri Bildirim ve Evrak Yükleme API Endpoint'i (POST)
+app.post('/api/referrals/:id/feedback', async (req, res) => {
+    const referralId = req.params.id;
+    const { FeedbackDocumentStatus, HospitalDiagnosis, WorkFitnessStatus, DocumentFileName } = req.body;
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        const query = `
+            UPDATE med.Referrals
+            SET 
+                FeedbackDocumentStatus = @feedbackDocumentStatus,
+                HospitalDiagnosis = @hospitalDiagnosis,
+                WorkFitnessStatus = @workFitnessStatus,
+                DocumentFileName = @documentFileName,
+                FeedbackDate = GETDATE(),
+                Status = CASE WHEN @feedbackDocumentStatus = N'Evrak Yüklendi' THEN N'TAMAMLANDI' ELSE Status END
+            WHERE ReferralID = @referralId
+        `;
+
+        await pool.request()
+            .input('referralId', sql.Int, referralId)
+            .input('feedbackDocumentStatus', sql.NVarChar, FeedbackDocumentStatus || 'Evrak Yüklendi')
+            .input('hospitalDiagnosis', sql.NVarChar, HospitalDiagnosis || '')
+            .input('workFitnessStatus', sql.NVarChar, WorkFitnessStatus || 'İşe Başlayabilir')
+            .input('documentFileName', sql.NVarChar, DocumentFileName || 'sevk_sonuc_belgesi.pdf')
+            .query(query);
+
+        res.json({ message: "Sevk geri bildirim ve evrak bilgisi başarıyla kaydedildi." });
+    } catch (error) {
+        console.error("Sevk geri bildirimi kaydedilemedi:", error.message);
+        res.status(500).json({ error: "Geri bildirim kaydedilemedi: " + error.message });
     }
 });
 

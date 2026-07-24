@@ -251,7 +251,12 @@ BEGIN
         UrgencyLevel NVARCHAR(50) NULL DEFAULT 'Normal',
         Status NVARCHAR(50) NULL DEFAULT 'Aktif',
         ReferralDate DATETIME DEFAULT GETDATE(),
-        Notes NVARCHAR(MAX) NULL
+        Notes NVARCHAR(MAX) NULL,
+        FeedbackDocumentStatus NVARCHAR(50) NULL DEFAULT 'Evrak Bekleniyor',
+        HospitalDiagnosis NVARCHAR(MAX) NULL,
+        WorkFitnessStatus NVARCHAR(100) NULL,
+        DocumentFileName NVARCHAR(255) NULL,
+        FeedbackDate DATETIME NULL
     );
 END
 GO

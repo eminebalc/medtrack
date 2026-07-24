@@ -205,7 +205,7 @@
                     <span>/</span>
                     <span class="text-on-surface">Sevk İşlemleri</span>
                 </nav>
-                <h2 class="text-headline-lg font-bold text-on-surface">Sevk İşlemleri</h2>
+                <h2 class="text-headline-lg font-bold text-on-surface">Sevk İşlemleri & Evrak Takibi</h2>
             </div>
             <button onclick="document.getElementById('patient-search-input').focus()" class="flex items-center gap-2 bg-primary text-on-primary px-6 py-2.5 rounded-lg font-semibold hover:shadow-lg transition-all active:scale-95">
                 <span class="material-symbols-outlined">add</span>
@@ -293,7 +293,7 @@
 
                     <div class="space-y-2">
                         <label class="text-label-md font-bold text-on-surface-variant">Klinik Notlar</label>
-                        <textarea id="referral-reason" class="w-full px-4 py-3 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary text-body-md resize-none" placeholder="Hastanın şikayetleri ve sevk gerekçesi hakkında detaylı notlar..." rows="4"></textarea>
+                        <textarea id="referral-reason" class="w-full px-4 py-3 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary focus:border-primary text-body-md resize-none" placeholder="Hastanın şikayetleri ve sevk gerekçesi hakkında detaylı notlar..." rows="3"></textarea>
                     </div>
 
                     <div class="flex items-center gap-2 text-label-md text-on-surface-variant bg-surface-container-low p-3 rounded-lg border border-dashed border-outline-variant">
@@ -301,7 +301,7 @@
                         Bu sevk işlemi otomatik olarak ilgili birime iletilecek ve çalışanın dosyasına kaydedilecektir.
                     </div>
 
-                    <div class="pt-4 flex gap-4">
+                    <div class="pt-2 flex gap-4">
                         <button type="button" onclick="resetReferralForm()" class="flex-1 border border-primary text-primary font-bold py-3 rounded-lg hover:bg-primary-container/10 transition-colors">Vazgeç</button>
                         <button type="submit" class="flex-1 bg-primary text-on-primary font-bold py-3 rounded-lg hover:shadow-md active:scale-[0.98] transition-all">Sevki Kaydet</button>
                     </div>
@@ -327,12 +327,13 @@
                                     <th class="px-6 py-4 text-left text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Sevk Birimi</th>
                                     <th class="px-6 py-4 text-left text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Tarih</th>
                                     <th class="px-6 py-4 text-left text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Durum</th>
+                                    <th class="px-6 py-4 text-left text-label-md font-bold text-on-surface-variant uppercase tracking-wider">Geri Bildirim Evrakı</th>
                                     <th class="px-6 py-4 text-center text-label-md font-bold text-on-surface-variant uppercase tracking-wider">İşlemler</th>
                                 </tr>
                             </thead>
                             <tbody id="referrals-table-body" class="divide-y divide-outline-variant">
                                 <tr>
-                                    <td colspan="5" class="px-6 py-8 text-center text-on-surface-variant text-sm">Sevk verileri yükleniyor...</td>
+                                    <td colspan="6" class="px-6 py-8 text-center text-on-surface-variant text-sm">Sevk verileri yükleniyor...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -348,10 +349,11 @@
                     </div>
                 </div>
 
-                <!-- Statistics / Info Cards -->
-                <div class="grid grid-cols-2 gap-4">
+                <!-- Statistics / Info Cards (3 Cards Layout) -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Card 1: Bekleyen Sevkler -->
                     <div class="p-4 bg-primary-fixed border border-primary/20 rounded-xl flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-primary">hourglass_empty</span>
                         </div>
                         <div>
@@ -360,8 +362,20 @@
                         </div>
                     </div>
 
+                    <!-- Card 2: Evrakı Beklenen Sevkler (YENİ) -->
+                    <div class="p-4 bg-amber-100 border border-amber-300 rounded-xl flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+                            <span class="material-symbols-outlined text-amber-800">pending_actions</span>
+                        </div>
+                        <div>
+                            <p class="text-label-md text-amber-900 uppercase font-bold">Evrakı Beklenen</p>
+                            <p id="card-pending-doc-count" class="text-headline-md font-bold text-amber-950">0 Adet</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Bu Ay Tamamlanan -->
                     <div class="p-4 bg-tertiary-fixed border border-tertiary/20 rounded-xl flex items-center gap-4">
-                        <div class="w-12 h-12 rounded-full bg-tertiary/10 flex items-center justify-center">
+                        <div class="w-12 h-12 rounded-full bg-tertiary/10 flex items-center justify-center shrink-0">
                             <span class="material-symbols-outlined text-tertiary">check_circle</span>
                         </div>
                         <div>
@@ -385,6 +399,81 @@
     <span class="material-symbols-outlined text-3xl">medical_services</span>
 </button>
 
+<!-- Geri Bildirim Evrak Yükleme ve Detay Modalı (Pop-up) -->
+<div id="feedback-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+            <h3 class="text-headline-md font-bold text-primary flex items-center gap-2">
+                <span class="material-symbols-outlined">upload_file</span> Sevk Geri Bildirim & Evrak Yükle
+            </h3>
+            <button type="button" onclick="closeModal('feedback-modal')" class="text-on-surface-variant hover:text-error">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        
+        <!-- Patient Info Summary Card -->
+        <div class="p-3 bg-surface-container-low rounded-xl mb-4 border border-outline-variant/40 flex items-center gap-3">
+            <div id="feedback-avatar" class="w-9 h-9 rounded-full bg-primary text-white font-bold text-xs flex items-center justify-center shrink-0">??</div>
+            <div class="overflow-hidden">
+                <p id="feedback-patient-name" class="text-sm font-bold text-on-surface truncate">-</p>
+                <p id="feedback-patient-meta" class="text-xs text-on-surface-variant truncate">-</p>
+            </div>
+        </div>
+
+        <form id="feedback-form" class="space-y-4">
+            <input type="hidden" id="feedback-referral-id" />
+
+            <div class="space-y-1.5">
+                <label class="text-label-md font-bold text-on-surface-variant">Geri Bildirim Evrak Durumu *</label>
+                <select id="feedback-doc-status" required class="w-full px-4 py-2.5 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary text-body-md bg-surface-container-lowest">
+                    <option value="Evrak Yüklendi">Evrak Yüklendi (Tamamlandı)</option>
+                    <option value="Evrak Bekleniyor">Evrak Bekleniyor</option>
+                    <option value="Gerekli Değil">Gerekli Değil</option>
+                </select>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-label-md font-bold text-on-surface-variant">Hastane Teşhis / Muayene Sonuç Notu</label>
+                <textarea id="feedback-diagnosis" class="w-full px-4 py-2.5 rounded-lg border border-outline-variant focus:ring-2 focus:ring-primary text-body-md resize-none" placeholder="Hastaneden getirilen belgedeki kesin teşhis, tedavi veya tetkik notları..." rows="3"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+                <label class="text-label-md font-bold text-on-surface-variant">Çalışanın İşe Başlama / Rapor Durumu</label>
+                <div class="grid grid-cols-3 gap-2">
+                    <label class="flex-1">
+                        <input checked class="sr-only peer" name="workFitness" type="radio" value="İşe Başlayabilir"/>
+                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-tertiary-fixed peer-checked:border-tertiary peer-checked:text-on-tertiary-fixed cursor-pointer transition-all">İşe Başlayabilir</div>
+                    </label>
+                    <label class="flex-1">
+                        <input class="sr-only peer" name="workFitness" type="radio" value="İstirahatli/Raporlu"/>
+                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-error-container peer-checked:border-error peer-checked:text-on-error-container cursor-pointer transition-all">Raporlu</div>
+                    </label>
+                    <label class="flex-1">
+                        <input class="sr-only peer" name="workFitness" type="radio" value="Kontrol Önerildi"/>
+                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-secondary-fixed peer-checked:border-secondary peer-checked:text-on-secondary-fixed cursor-pointer transition-all">Kontrol</div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Drag & Drop File Upload Area -->
+            <div class="space-y-1.5">
+                <label class="text-label-md font-bold text-on-surface-variant">Evrak Dosyası Yükle (PDF / Görsel)</label>
+                <div id="drop-zone" onclick="document.getElementById('feedback-file-input').click()" class="border-2 border-dashed border-outline-variant hover:border-primary rounded-xl p-4 text-center bg-surface-container-low cursor-pointer transition-colors">
+                    <span class="material-symbols-outlined text-primary text-3xl mb-1">cloud_upload</span>
+                    <p class="text-xs font-bold text-on-surface">Dosya sürükleyin veya <span class="text-primary underline">seçin</span></p>
+                    <p id="file-name-display" class="text-[11px] text-on-surface-variant mt-1">PDF, PNG, JPG (Maks. 10MB)</p>
+                    <input type="file" id="feedback-file-input" class="hidden" accept=".pdf,.png,.jpg,.jpeg" />
+                </div>
+            </div>
+
+            <div class="pt-3 flex gap-3 border-t border-outline-variant">
+                <button type="button" onclick="closeModal('feedback-modal')" class="flex-1 border border-outline-variant text-on-surface font-bold py-2.5 rounded-lg hover:bg-surface-container-high transition-colors">İptal</button>
+                <button type="submit" class="flex-1 bg-primary text-white font-bold py-2.5 rounded-lg hover:opacity-90 transition-opacity shadow-sm">Geri Bildirimi Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     let allPatientsList = [];
     let allReferralsList = [];
@@ -395,6 +484,7 @@
         setupPatientAutocomplete();
         setupTableSearch();
         setupFormInteractions();
+        setupFileUpload();
     });
 
     function setupFormInteractions() {
@@ -406,6 +496,38 @@
             input.addEventListener('blur', () => {
                 input.parentElement.classList.remove('scale-[1.01]');
             });
+        });
+    }
+
+    function setupFileUpload() {
+        const fileInput = document.getElementById('feedback-file-input');
+        const display = document.getElementById('file-name-display');
+        const dropZone = document.getElementById('drop-zone');
+
+        fileInput?.addEventListener('change', () => {
+            if (fileInput.files && fileInput.files[0]) {
+                display.innerText = `Seçilen: ${fileInput.files[0].name}`;
+                display.className = 'text-xs font-bold text-primary mt-1';
+            }
+        });
+
+        dropZone?.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('border-primary', 'bg-primary/5');
+        });
+
+        dropZone?.addEventListener('dragleave', () => {
+            dropZone.classList.remove('border-primary', 'bg-primary/5');
+        });
+
+        dropZone?.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('border-primary', 'bg-primary/5');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                fileInput.files = e.dataTransfer.files;
+                display.innerText = `Seçilen: ${e.dataTransfer.files[0].name}`;
+                display.className = 'text-xs font-bold text-primary mt-1';
+            }
         });
     }
 
@@ -424,7 +546,7 @@
         const input = document.getElementById('patient-search-input');
         const dropdown = document.getElementById('patient-dropdown');
 
-        input.addEventListener('input', () => {
+        input?.addEventListener('input', () => {
             const q = input.value.trim().toLowerCase();
             if (q.length === 0) {
                 dropdown.classList.add('hidden');
@@ -497,7 +619,7 @@
         if (defaultRadio) defaultRadio.checked = true;
     }
 
-    document.getElementById('referral-form').addEventListener('submit', async (e) => {
+    document.getElementById('referral-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const patientId = document.getElementById('selected-patient-id').value;
@@ -562,25 +684,31 @@
             }
         } catch (e) {
             console.error('Sevk verileri yüklenemedi:', e);
-            tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-6 text-center text-error">Sevk verileri yüklenemedi.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-6 text-center text-error">Sevk verileri yüklenemedi.</td></tr>';
         }
     }
 
     function renderReferralsTable(list) {
         const tbody = document.getElementById('referrals-table-body');
         const activeCard = document.getElementById('card-active-count');
+        const pendingDocCard = document.getElementById('card-pending-doc-count');
         const monthlyCard = document.getElementById('card-monthly-count');
         const pagInfo = document.getElementById('table-pagination-info');
 
         if (!list || list.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="px-6 py-8 text-center text-on-surface-variant font-medium">Henüz kayıtlı sevk bulunmamaktadır.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-on-surface-variant font-medium">Henüz kayıtlı sevk bulunmamaktadır.</td></tr>';
             if (activeCard) activeCard.innerText = '0 Adet';
+            if (pendingDocCard) pendingDocCard.innerText = '0 Adet';
             if (monthlyCard) monthlyCard.innerText = '0 Adet';
             if (pagInfo) pagInfo.innerText = '0 kayıt gösteriliyor';
             return;
         }
 
-        if (activeCard) activeCard.innerText = `${list.filter(r => (r.Status || 'BEKLİYOR') !== 'TAMAMLANDI' && (r.Status || 'BEKLİYOR') !== 'İPTAL').length} Adet`;
+        const activeCount = list.filter(r => (r.Status || 'BEKLİYOR') !== 'TAMAMLANDI' && (r.Status || 'BEKLİYOR') !== 'İPTAL').length;
+        const pendingDocCount = list.filter(r => (r.FeedbackDocumentStatus || 'Evrak Bekleniyor') === 'Evrak Bekleniyor').length;
+
+        if (activeCard) activeCard.innerText = `${activeCount} Adet`;
+        if (pendingDocCard) pendingDocCard.innerText = `${pendingDocCount} Adet`;
         if (monthlyCard) monthlyCard.innerText = `${list.length} Adet`;
         if (pagInfo) pagInfo.innerText = `Toplam ${list.length} kayıttan 1-${list.length} arası gösteriliyor`;
 
@@ -596,11 +724,23 @@
             let status = (r.Status || 'BEKLİYOR').toUpperCase();
             if (status === 'AKTİF') status = 'BEKLİYOR';
 
+            const feedbackStatus = r.FeedbackDocumentStatus || 'Evrak Bekleniyor';
+
             const initials = name.split(' ').map(n => n[0]).join('').toUpperCase();
 
             let statusClass = 'bg-secondary-fixed text-on-secondary-fixed-variant border-secondary-fixed-dim';
             if (status === 'TAMAMLANDI') statusClass = 'bg-tertiary-fixed text-on-tertiary-fixed-variant border-tertiary-fixed-dim';
             if (status === 'İPTAL') statusClass = 'bg-error-container text-on-error-container border-error/20';
+
+            let docBadgeClass = 'bg-amber-100 text-amber-800 border-amber-300';
+            let docIcon = 'pending';
+            if (feedbackStatus === 'Evrak Yüklendi') {
+                docBadgeClass = 'bg-tertiary-fixed text-on-tertiary-fixed-variant border-tertiary-fixed-dim';
+                docIcon = 'task_alt';
+            } else if (feedbackStatus === 'Gerekli Değil') {
+                docBadgeClass = 'bg-surface-dim text-on-surface-variant border-outline-variant';
+                docIcon = 'do_not_disturb_on';
+            }
 
             let dotClass = 'bg-tertiary';
             if (specialty.includes('Kardiyoloji') || urgency.includes('Acil') || urgency.includes('Yüksek')) dotClass = 'bg-error';
@@ -629,11 +769,17 @@
                         <span class="px-3 py-1 rounded-full text-[11px] font-bold border ${statusClass}">${status}</span>
                     </td>
                     <td class="px-6 py-4">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold border flex items-center gap-1 w-fit ${docBadgeClass}">
+                            <span class="material-symbols-outlined text-[13px]">${docIcon}</span>
+                            ${feedbackStatus}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4">
                         <div class="flex justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                            <button onclick="downloadSevkPDF('${tc}', '${name.replace(/'/g, "\\'")}', '${dept.replace(/'/g, "\\'")}', '${hospital.replace(/'/g, "\\'")}', '${specialty.replace(/'/g, "\\'")}', '${(r.Reason || '').replace(/'/g, "\\'")}', '${urgency}', '${date}')" class="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors" title="Düzenle / PDF Yazdır">
-                                <span class="material-symbols-outlined text-sm">edit</span>
+                            <button onclick="openFeedbackModal('${r.ReferralID}', '${name.replace(/'/g, "\\'")}', '${tc}', '${hospital.replace(/'/g, "\\'")}', '${specialty.replace(/'/g, "\\'")}', '${feedbackStatus}', '${(r.HospitalDiagnosis || '').replace(/'/g, "\\'")}', '${r.WorkFitnessStatus || 'İşe Başlayabilir'}')" class="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors" title="Evrak Yükle / Sonuç Gir">
+                                <span class="material-symbols-outlined text-sm">upload_file</span>
                             </button>
-                            <button onclick="downloadSevkPDF('${tc}', '${name.replace(/'/g, "\\'")}', '${dept.replace(/'/g, "\\'")}', '${hospital.replace(/'/g, "\\'")}', '${specialty.replace(/'/g, "\\'")}', '${(r.Reason || '').replace(/'/g, "\\'")}', '${urgency}', '${date}')" class="p-1.5 text-secondary hover:bg-secondary/10 rounded-lg transition-colors" title="Görüntüle">
+                            <button onclick="downloadSevkPDF('${tc}', '${name.replace(/'/g, "\\'")}', '${dept.replace(/'/g, "\\'")}', '${hospital.replace(/'/g, "\\'")}', '${specialty.replace(/'/g, "\\'")}', '${(r.Reason || '').replace(/'/g, "\\'")}', '${urgency}', '${date}')" class="p-1.5 text-secondary hover:bg-secondary/10 rounded-lg transition-colors" title="Görüntüle / PDF İndir">
                                 <span class="material-symbols-outlined text-sm">visibility</span>
                             </button>
                         </div>
@@ -656,6 +802,62 @@
         });
     }
 
+    function openFeedbackModal(referralId, name, tc, hospital, specialty, docStatus, diagnosis, fitness) {
+        document.getElementById('feedback-referral-id').value = referralId;
+        document.getElementById('feedback-patient-name').innerText = name;
+        document.getElementById('feedback-patient-meta').innerText = `TC: ${tc} | ${hospital} (${specialty})`;
+        document.getElementById('feedback-avatar').innerText = name.split(' ').map(n => n[0]).join('').toUpperCase();
+
+        document.getElementById('feedback-doc-status').value = docStatus || 'Evrak Yüklendi';
+        document.getElementById('feedback-diagnosis').value = diagnosis || '';
+
+        const fitnessRadio = document.querySelector(`input[name="workFitness"][value="${fitness || 'İşe Başlayabilir'}"]`);
+        if (fitnessRadio) fitnessRadio.checked = true;
+
+        document.getElementById('feedback-modal')?.classList.remove('hidden');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId)?.classList.add('hidden');
+    }
+
+    document.getElementById('feedback-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const referralId = document.getElementById('feedback-referral-id').value;
+        const docStatus = document.getElementById('feedback-doc-status').value;
+        const diagnosis = document.getElementById('feedback-diagnosis').value.trim();
+        const fitness = document.querySelector('input[name="workFitness"]:checked')?.value || 'İşe Başlayabilir';
+        
+        const fileInput = document.getElementById('feedback-file-input');
+        const fileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : 'sevk_geri_bildirim_belgesi.pdf';
+
+        try {
+            const res = await fetch(`/api/referrals/${referralId}/feedback`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    FeedbackDocumentStatus: docStatus,
+                    HospitalDiagnosis: diagnosis,
+                    WorkFitnessStatus: fitness,
+                    DocumentFileName: fileName
+                })
+            });
+
+            if (res.ok) {
+                alert('Sevk geri bildirimi ve evrak bilgisi başarıyla güncellendi!');
+                closeModal('feedback-modal');
+                await loadReferralsList();
+            } else {
+                const err = await res.json();
+                alert('Hata: ' + (err.error || 'Geri bildirim kaydedilemedi.'));
+            }
+        } catch (err) {
+            console.error('Feedback API hatası:', err);
+            alert('Geri bildirim kaydedilirken bağlantı hatası oluştu.');
+        }
+    });
+
     function setupTableSearch() {
         const input = document.getElementById('table-search-input');
         input?.addEventListener('input', () => {
@@ -669,7 +871,8 @@
                 const tc = String(r.IdentityNumber || r.tc || '');
                 const hospital = String(r.ReferredHospital || '').toLowerCase();
                 const spec = String(r.DepartmentSpecialty || '').toLowerCase();
-                return name.includes(q) || tc.includes(q) || hospital.includes(q) || spec.includes(q);
+                const docStat = String(r.FeedbackDocumentStatus || '').toLowerCase();
+                return name.includes(q) || tc.includes(q) || hospital.includes(q) || spec.includes(q) || docStat.includes(q);
             });
             renderReferralsTable(filtered);
         });
