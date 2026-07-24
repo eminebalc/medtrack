@@ -188,7 +188,7 @@
             <option value="EXPIRED">Süresi Geçmiş</option>
             <option value="UPCOMING">Yaklaşıyor</option>
           </select>
-          <button class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-colors">
+          <button id="btn-reset-filters" title="Filtreleri ve Arayı Sıfırla" class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-all active:scale-95 flex items-center justify-center">
             <span class="material-symbols-outlined">filter_list</span>
           </button>
         </div>
@@ -444,6 +444,7 @@
         });
 
         currentlyRenderedPatients = filtered;
+        if (typeof updateFilterBtnState === 'function') updateFilterBtnState();
         renderTable(filtered);
       }
 
@@ -682,6 +683,33 @@
           tableBody.appendChild(tr);
         });
       }
+
+      const btnResetFilters = document.getElementById('btn-reset-filters');
+
+      function updateFilterBtnState() {
+        const hasQuery = searchInput && searchInput.value.trim() !== '';
+        const hasDept = filterDept && filterDept.value !== '';
+        const hasStatus = filterStatus && filterStatus.value !== '';
+
+        if (btnResetFilters) {
+          if (hasQuery || hasDept || hasStatus) {
+            btnResetFilters.classList.add('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
+            btnResetFilters.classList.remove('text-primary', 'hover:bg-primary-fixed');
+            btnResetFilters.title = "Filtreleri Temizle / Sıfırla (Filtre Aktif)";
+          } else {
+            btnResetFilters.classList.remove('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
+            btnResetFilters.classList.add('text-primary', 'hover:bg-primary-fixed');
+            btnResetFilters.title = "Filtreleri Sıfırla";
+          }
+        }
+      }
+
+      btnResetFilters?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        if (filterDept) filterDept.value = '';
+        if (filterStatus) filterStatus.value = '';
+        filterAndRender();
+      });
 
       searchInput?.addEventListener('input', filterAndRender);
       filterDept?.addEventListener('change', filterAndRender);
