@@ -187,41 +187,67 @@
             <!-- Sol Kolon: İstatistikler ve Tablo -->
             <div class="col-span-9 space-y-gutter">
                 <!-- İstatistik Kartları -->
+                <!-- İstatistik Kartları (Filtreleme Butonları) -->
                 <div class="grid grid-cols-4 gap-4">
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
-                        <div class="w-10 h-10 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
-                            <span class="material-symbols-outlined">group</span>
+                    <div id="card-all" onclick="filterCategory('all')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group">
+                        <div class="flex justify-between items-center">
+                            <div class="w-10 h-10 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined">group</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-sm">arrow_forward_ios</span>
                         </div>
                         <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Toplam Kayıt</p>
-                        <h3 id="statTotal" class="text-headline-lg font-bold">0</h3>
+                        <h3 id="statTotal" class="text-headline-lg font-bold text-on-surface">0</h3>
+                        <span class="text-[11px] text-primary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
                     </div>
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
-                        <div class="w-10 h-10 bg-tertiary-fixed rounded-lg flex items-center justify-center text-tertiary">
-                            <span class="material-symbols-outlined">check_circle</span>
+
+                    <div id="card-active" onclick="filterCategory('active')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group hover:border-tertiary">
+                        <div class="flex justify-between items-center">
+                            <div class="w-10 h-10 bg-tertiary-fixed rounded-lg flex items-center justify-center text-tertiary">
+                                <span class="material-symbols-outlined">check_circle</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-sm">arrow_forward_ios</span>
                         </div>
                         <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Güncel Muayene</p>
-                        <h3 id="statActive" class="text-headline-lg font-bold">0</h3>
+                        <h3 id="statActive" class="text-headline-lg font-bold text-on-surface">0</h3>
+                        <span class="text-[11px] text-tertiary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
                     </div>
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
-                        <div class="w-10 h-10 bg-error-container rounded-lg flex items-center justify-center text-error">
-                            <span class="material-symbols-outlined">error</span>
+
+                    <div id="card-expired" onclick="filterCategory('expired')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group hover:border-error">
+                        <div class="flex justify-between items-center">
+                            <div class="w-10 h-10 bg-error-container rounded-lg flex items-center justify-center text-error">
+                                <span class="material-symbols-outlined">error</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline group-hover:text-error transition-colors text-sm">arrow_forward_ios</span>
                         </div>
                         <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Süresi Geçen</p>
-                        <h3 id="statExpired" class="text-headline-lg font-bold">0</h3>
+                        <h3 id="statExpired" class="text-headline-lg font-bold text-on-surface">0</h3>
+                        <span class="text-[11px] text-error font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
                     </div>
-                    <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2">
-                        <div class="w-10 h-10 bg-secondary-fixed rounded-lg flex items-center justify-center text-secondary">
-                            <span class="material-symbols-outlined">event_upcoming</span>
+
+                    <div id="card-upcoming" onclick="filterCategory('upcoming')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group hover:border-secondary">
+                        <div class="flex justify-between items-center">
+                            <div class="w-10 h-10 bg-secondary-fixed rounded-lg flex items-center justify-center text-secondary">
+                                <span class="material-symbols-outlined">event_upcoming</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors text-sm">arrow_forward_ios</span>
                         </div>
                         <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Yaklaşan Kontrol</p>
-                        <h3 id="statUpcoming" class="text-headline-lg font-bold">0</h3>
+                        <h3 id="statUpcoming" class="text-headline-lg font-bold text-on-surface">0</h3>
+                        <span class="text-[11px] text-secondary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
                     </div>
                 </div>
 
                 <!-- Hasta Takip Tablosu -->
                 <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm overflow-hidden">
-                    <div class="px-6 py-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
-                        <h4 class="font-headline-md font-bold text-on-surface">Hasta Muayene Listesi</h4>
+                    <div class="px-6 py-4 border-b border-outline-variant flex flex-wrap justify-between items-center bg-surface-container-lowest gap-3">
+                        <div class="flex items-center gap-3">
+                            <h4 id="tableTitle" class="font-headline-md font-bold text-on-surface">Hasta Muayene Listesi</h4>
+                            <span id="activeFilterBadge" class="px-3 py-1 text-xs font-bold rounded-full bg-primary/10 text-primary border border-primary/20">Tüm Kayıtlar</span>
+                        </div>
+                        <button id="clearFilterBtn" onclick="filterCategory('all')" class="hidden text-xs text-primary font-bold hover:underline flex items-center gap-1 bg-surface-container-low px-3 py-1.5 rounded-lg border border-outline-variant">
+                            <span class="material-symbols-outlined text-sm">filter_alt_off</span> Tümünü Göster
+                        </button>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full border-collapse">
@@ -237,7 +263,6 @@
                                 </tr>
                             </thead>
                             <tbody id="patientTableBody" class="divide-y divide-outline-variant">
-                                <!-- Veriler Azure SQL'den JS ile çekilip buraya eklenecektir -->
                                 <tr>
                                     <td colspan="7" class="px-6 py-8 text-center text-secondary font-bold">Veriler yükleniyor...</td>
                                 </tr>
@@ -349,6 +374,7 @@
     <!-- Veri Çekme ve Dinamik Tablo Script'i -->
     <script>
         let allHastalar = [];
+        let currentFilter = 'all';
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
@@ -366,23 +392,27 @@
             if (allHastalar.length === 0) {
                 allHastalar = [
                     { tc_no: '12345678901', ad_soyad: 'Mehmet Akarsu', departman: 'Lojistik', son_muayene: '12.01.2025', gelecek_muayene: '12.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
-                    { tc_no: '98765432109', ad_soyad: 'Ayşe Öztürk', departman: 'İdari İşler', son_muayene: '15.08.2025', gelecek_muayene: '15.08.2026', durum: 'GÜNCEL' }
+                    { tc_no: '98765432109', ad_soyad: 'Ayşe Öztürk', departman: 'İdari İşler', son_muayene: '15.08.2025', gelecek_muayene: '15.08.2026', durum: 'GÜNCEL' },
+                    { tc_no: '45678901234', ad_soyad: 'Ali Can', departman: 'Üretim', son_muayene: '01.07.2025', gelecek_muayene: '30.07.2026', durum: 'YAKLAŞAN' },
+                    { tc_no: '56789012345', ad_soyad: 'Zeynep Yılmaz', departman: 'İnsan Kaynakları', son_muayene: '20.02.2026', gelecek_muayene: '20.02.2027', durum: 'GÜNCEL' }
                 ];
             }
 
-            renderTable(allHastalar);
+            updateStatCounts();
+            filterCategory('all');
 
             const searchInput = document.getElementById('searchInput');
             if (searchInput) {
                 searchInput.addEventListener('input', (e) => {
                     const query = e.target.value.toLowerCase().trim();
-                    const filtered = allHastalar.filter(hasta => {
+                    const baseList = getFilteredByCategory(currentFilter);
+                    const filtered = baseList.filter(hasta => {
                         const tc = (hasta.IdentityNumber || hasta.tc_no || hasta.tc || '').toLowerCase();
                         const name = (hasta.FirstName ? `${hasta.FirstName} ${hasta.LastName || ''}` : (hasta.ad_soyad || hasta.name || '')).toLowerCase();
                         const dept = (hasta.Department || hasta.departman || hasta.dept || '').toLowerCase();
                         return tc.includes(query) || name.includes(query) || dept.includes(query);
                     });
-                    renderTable(filtered);
+                    renderTableRows(filtered);
                 });
             }
 
@@ -406,22 +436,123 @@
                 }
                 alert('Hasta bilgileri başarıyla güncellendi!');
                 closeModal('edit-modal');
-                renderTable(allHastalar);
+                updateStatCounts();
+                filterCategory(currentFilter);
             });
         });
 
-        function renderTable(hastalar) {
+        function updateStatCounts() {
+            let expiredCount = 0;
+            let activeCount = 0;
+            let upcomingCount = 0;
+
+            allHastalar.forEach(hasta => {
+                const s = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
+                if (s.includes('GEÇMİŞ') || s.includes('EXPIRED')) {
+                    expiredCount++;
+                } else if (s.includes('YAKLAŞAN') || s.includes('UPCOMING')) {
+                    upcomingCount++;
+                } else {
+                    activeCount++;
+                }
+            });
+
+            const statTotal = document.getElementById('statTotal');
+            const statActive = document.getElementById('statActive');
+            const statExpired = document.getElementById('statExpired');
+            const statUpcoming = document.getElementById('statUpcoming');
+
+            if (statTotal) statTotal.innerText = allHastalar.length;
+            if (statActive) statActive.innerText = activeCount;
+            if (statExpired) statExpired.innerText = expiredCount;
+            if (statUpcoming) statUpcoming.innerText = upcomingCount;
+        }
+
+        function getFilteredByCategory(category) {
+            if (category === 'active') {
+                return allHastalar.filter(h => {
+                    const s = (h.durum || h.status || '').toUpperCase();
+                    return s.includes('GÜNCEL') && !s.includes('GEÇMİŞ') && !s.includes('YAKLAŞAN');
+                });
+            } else if (category === 'expired') {
+                return allHastalar.filter(h => {
+                    const s = (h.durum || h.status || '').toUpperCase();
+                    return s.includes('GEÇMİŞ') || s.includes('EXPIRED');
+                });
+            } else if (category === 'upcoming') {
+                return allHastalar.filter(h => {
+                    const s = (h.durum || h.status || '').toUpperCase();
+                    return s.includes('YAKLAŞAN') || s.includes('UPCOMING');
+                });
+            }
+            return [...allHastalar];
+        }
+
+        function filterCategory(category) {
+            currentFilter = category;
+
+            const cards = ['all', 'active', 'expired', 'upcoming'];
+            cards.forEach(c => {
+                const el = document.getElementById(`card-${c}`);
+                if (el) {
+                    el.classList.remove('ring-2', 'ring-primary', 'ring-tertiary', 'ring-error', 'ring-secondary', 'border-primary', 'border-tertiary', 'border-error', 'border-secondary');
+                    el.classList.add('border-outline-variant');
+                }
+            });
+
+            const targetCard = document.getElementById(`card-${category}`);
+            const tableTitle = document.getElementById('tableTitle');
+            const filterBadge = document.getElementById('activeFilterBadge');
+            const clearBtn = document.getElementById('clearFilterBtn');
+
+            const filtered = getFilteredByCategory(category);
+
+            if (category === 'all') {
+                if (targetCard) targetCard.classList.add('ring-2', 'ring-primary', 'border-primary');
+                if (tableTitle) tableTitle.innerText = 'Hasta Muayene Listesi';
+                if (filterBadge) {
+                    filterBadge.innerText = `Tüm Kayıtlar (${allHastalar.length} Personel)`;
+                    filterBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-primary/10 text-primary border border-primary/20';
+                }
+                if (clearBtn) clearBtn.classList.add('hidden');
+            } else if (category === 'active') {
+                if (targetCard) targetCard.classList.add('ring-2', 'ring-tertiary', 'border-tertiary');
+                if (tableTitle) tableTitle.innerText = 'Güncel Muayene Listesi';
+                if (filterBadge) {
+                    filterBadge.innerText = `Güncel Muayenesi Olanlar (${filtered.length} Personel)`;
+                    filterBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-tertiary-fixed text-tertiary border border-tertiary/20';
+                }
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else if (category === 'expired') {
+                if (targetCard) targetCard.classList.add('ring-2', 'ring-error', 'border-error');
+                if (tableTitle) tableTitle.innerText = 'Süresi Geçen Muayene Listesi';
+                if (filterBadge) {
+                    filterBadge.innerText = `Muayene Süresi Geçenler (${filtered.length} Personel)`;
+                    filterBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-error-container text-error border border-error/20';
+                }
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            } else if (category === 'upcoming') {
+                if (targetCard) targetCard.classList.add('ring-2', 'ring-secondary', 'border-secondary');
+                if (tableTitle) tableTitle.innerText = 'Yaklaşan Kontrol Listesi';
+                if (filterBadge) {
+                    filterBadge.innerText = `Yaklaşan Kontrolü Olanlar (${filtered.length} Personel)`;
+                    filterBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-secondary-fixed text-secondary border border-secondary/20';
+                }
+                if (clearBtn) clearBtn.classList.remove('hidden');
+            }
+
+            renderTableRows(filtered);
+        }
+
+        function renderTableRows(hastalar) {
             const tbody = document.getElementById('patientTableBody');
             if (!tbody) return;
             tbody.innerHTML = ''; 
 
             if (!hastalar || hastalar.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-6 text-center text-secondary font-bold">Kayıtlı hasta bulunamadı.</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-secondary font-bold">Bu kategoride kayıtlı hasta bulunamadı.</td></tr>';
                 return;
             }
-
-            let expiredCount = 0;
-            let activeCount = 0;
 
             hastalar.forEach(hasta => {
                 const nameStr = hasta.FirstName ? `${hasta.FirstName} ${hasta.LastName || ''}` : (hasta.ad_soyad || hasta.name || 'Bilinmiyor');
@@ -436,9 +567,8 @@
                 let badgeClass = 'bg-tertiary-fixed text-tertiary'; // GÜNCEL
                 if (statusStr.includes('GEÇMİŞ') || statusStr.includes('EXPIRED')) {
                     badgeClass = 'bg-error-container text-error';
-                    expiredCount++;
-                } else {
-                    activeCount++;
+                } else if (statusStr.includes('YAKLAŞAN') || statusStr.includes('UPCOMING')) {
+                    badgeClass = 'bg-secondary-fixed text-secondary';
                 }
 
                 const row = `
@@ -473,14 +603,6 @@
                 `;
                 tbody.insertAdjacentHTML('beforeend', row);
             });
-
-            const statTotal = document.getElementById('statTotal');
-            const statActive = document.getElementById('statActive');
-            const statExpired = document.getElementById('statExpired');
-
-            if (statTotal) statTotal.innerText = hastalar.length;
-            if (statActive) statActive.innerText = activeCount;
-            if (statExpired) statExpired.innerText = expiredCount;
         }
 
         function closeModal(modalId) {

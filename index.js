@@ -152,6 +152,7 @@ app.get('/api/hastalar', async (req, res) => {
                 CASE 
                     WHEN e.NextExamDate IS NULL THEN N'GÜNCEL'
                     WHEN e.NextExamDate < CAST(GETDATE() AS DATE) THEN N'SÜRESİ GEÇMİŞ'
+                    WHEN e.NextExamDate >= CAST(GETDATE() AS DATE) AND e.NextExamDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE)) THEN N'YAKLAŞAN'
                     ELSE N'GÜNCEL'
                 END AS durum
             FROM med.Patients p
