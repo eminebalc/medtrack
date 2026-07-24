@@ -378,18 +378,23 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             try {
-                const response = await fetch('/api/hastalar');
-                if (!response.ok) throw new Error('Veri çekilemedi');
-                
-                const hastalar = await response.json();
-                if (Array.isArray(hastalar) && hastalar.length > 0) {
-                    allHastalar = hastalar;
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3000);
+
+                const response = await fetch('/api/hastalar', { signal: controller.signal });
+                clearTimeout(timeoutId);
+
+                if (response.ok) {
+                    const hastalar = await response.json();
+                    if (Array.isArray(hastalar) && hastalar.length > 0) {
+                        allHastalar = hastalar;
+                    }
                 }
             } catch (err) {
-                console.log('API veri çekme bekleniyor, örnek görünüm yukleniyor...', err);
+                console.log('API veri çekme bekleniyor, örnek veriler yükleniyor...', err);
             }
 
-            if (allHastalar.length === 0) {
+            if (!allHastalar || allHastalar.length === 0) {
                 allHastalar = [
                     { tc_no: '12345678901', ad_soyad: 'Mehmet Akarsu', departman: 'Lojistik', son_muayene: '12.01.2025', gelecek_muayene: '12.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
                     { tc_no: '98765432109', ad_soyad: 'Ayşe Öztürk', departman: 'İdari İşler', son_muayene: '15.08.2025', gelecek_muayene: '15.08.2026', durum: 'GÜNCEL' },
