@@ -143,7 +143,7 @@
                     </div>
                     <!-- Remember Me -->
                     <div class="flex items-center space-x-2">
-                        <input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary" id="remember" type="checkbox"/>
+                        <input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary" id="remember" name="remember" type="checkbox"/>
                         <label class="font-body-md text-body-md text-on-surface-variant" for="remember">Beni hatırla</label>
                     </div>
                     <!-- Submit Button -->
@@ -212,11 +212,36 @@
         let isVisible = false;
 
         // Şifre görünürlüğü buton etkileşimi
-        passToggle.addEventListener('click', () => {
-            isVisible = !isVisible;
-            passInput.type = isVisible ? 'text' : 'password';
-            passToggle.innerHTML = `<span class="material-symbols-outlined" data-icon="${isVisible ? 'visibility_off' : 'visibility'}">${isVisible ? 'visibility_off' : 'visibility'}</span>`;
-        });
+        if (passToggle && passInput) {
+            passToggle.addEventListener('click', () => {
+                isVisible = !isVisible;
+                passInput.type = isVisible ? 'text' : 'password';
+                passToggle.innerHTML = `<span class="material-symbols-outlined" data-icon="${isVisible ? 'visibility_off' : 'visibility'}">${isVisible ? 'visibility_off' : 'visibility'}</span>`;
+            });
+        }
+
+        // Beni Hatırla Mantığı
+        const rememberCheckbox = document.getElementById('remember');
+        const emailInput = document.getElementById('email');
+        const loginForm = document.getElementById('loginForm');
+
+        if (rememberCheckbox && emailInput) {
+            const savedEmail = localStorage.getItem('rememberedEmail');
+            if (savedEmail) {
+                emailInput.value = savedEmail;
+                rememberCheckbox.checked = true;
+            }
+
+            if (loginForm) {
+                loginForm.addEventListener('submit', () => {
+                    if (rememberCheckbox.checked) {
+                        localStorage.setItem('rememberedEmail', emailInput.value);
+                    } else {
+                        localStorage.removeItem('rememberedEmail');
+                    }
+                });
+            }
+        }
     });
 </script>
 </body>
