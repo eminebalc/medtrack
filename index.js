@@ -2,6 +2,7 @@
 // Deployment trigger for Azure Web App
 const express = require('express');
 const path = require('path');
+const fs = require('fs');
 const sql = require('mssql');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
