@@ -129,7 +129,17 @@ app.get('/api/dashboard/upcoming', async (req, res) => {
     }
 });
 
-// 📌 Hasta Listesi API (Departman, Son Muayene ve Gelecek Muayene Bilgileri İle)
+// Aşı Takibi Sayfası Rotası
+app.get('/vaccinations', (req, res) => {
+    const pagePath = path.join(__dirname, 'public', 'vaccinations.html');
+    if (fs.existsSync(pagePath)) {
+        res.sendFile(pagePath);
+    } else {
+        res.sendFile(path.join(__dirname, 'vaccinations.html'));
+    }
+});
+
+// 📌 Hasta Listesi API (Departman, Son Muayene, Gelecek Muayene ve Aşı Durumu Bilgileri İle)
 app.get('/api/hastalar', async (req, res) => {
     try {
         const pool = await poolPromise;
@@ -154,7 +164,8 @@ app.get('/api/hastalar', async (req, res) => {
                     WHEN e.NextExamDate < CAST(GETDATE() AS DATE) THEN N'SÜRESİ GEÇMİŞ'
                     WHEN e.NextExamDate >= CAST(GETDATE() AS DATE) AND e.NextExamDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE)) THEN N'YAKLAŞAN'
                     ELSE N'GÜNCEL'
-                END AS durum
+                END AS durum,
+                CASE WHEN v.PendingCount > 0 THEN 1 ELSE 0 END AS hasPendingVaccine
             FROM med.Patients p
             LEFT JOIN (
                 SELECT 
@@ -164,6 +175,12 @@ app.get('/api/hastalar', async (req, res) => {
                 FROM med.Examinations
                 GROUP BY PatientId
             ) e ON p.PatientId = e.PatientId
+            LEFT JOIN (
+                SELECT PatientId, COUNT(*) AS PendingCount
+                FROM med.Vaccinations
+                WHERE NextDoseDate IS NOT NULL AND NextDoseDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE))
+                GROUP BY PatientId
+            ) v ON p.PatientId = v.PatientId
             ORDER BY p.PatientId DESC
         `;
         const result = await pool.request().query(query);
@@ -171,6 +188,79 @@ app.get('/api/hastalar', async (req, res) => {
     } catch (error) {
         console.error("Hasta verileri çekilemedi:", error.message);
         res.status(500).json({ error: "Veritabanından veriler alınamadı." });
+    }
+});
+
+// 📌 Aşı Listesi API Endpoint'i (GET)
+app.get('/api/vaccinations', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        const query = `
+            SELECT 
+                v.VaccinationId,
+                v.PatientId,
+                p.IdentityNumber,
+                p.FirstName,
+                p.LastName,
+                ISNULL(p.Department, N'Belirtilmedi') AS Department,
+                p.JobTitle,
+                v.VaccineName,
+                v.DoseNumber,
+                ISNULL(CONVERT(VARCHAR(10), v.AdministeredDate, 104), N'-') AS AdministeredDate,
+                ISNULL(CONVERT(VARCHAR(10), v.NextDoseDate, 104), N'-') AS NextDoseDate,
+                CASE 
+                    WHEN v.NextDoseDate IS NULL THEN N'TAMAMLANDI'
+                    WHEN v.NextDoseDate < CAST(GETDATE() AS DATE) THEN N'SÜRESİ GEÇMİŞ DOZ'
+                    WHEN v.NextDoseDate >= CAST(GETDATE() AS DATE) AND v.NextDoseDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE)) THEN N'YAKLAŞAN DOZ'
+                    ELSE N'TAMAMLANDI'
+                END AS durum
+            FROM med.Vaccinations v
+            INNER JOIN med.Patients p ON v.PatientId = p.PatientId
+            ORDER BY v.VaccinationId DESC
+        `;
+        const result = await pool.request().query(query);
+        res.json(result.recordset);
+    } catch (error) {
+        console.error("Aşı verileri çekilemedi:", error.message);
+        res.status(500).json({ error: "Aşı verileri alınamadı." });
+    }
+});
+
+// 📌 Yeni Aşı Kaydı Ekleme API Endpoint'i (POST)
+app.post('/api/vaccinations', async (req, res) => {
+    const { PatientId, VaccineName, DoseNumber, AdministeredDate, NextDoseDate } = req.body;
+
+    if (!PatientId || !VaccineName) {
+        return res.status(400).json({ error: "Hasta seçimi ve Aşı Adı zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        const query = `
+            INSERT INTO med.Vaccinations (PatientId, VaccineName, DoseNumber, AdministeredDate, NextDoseDate)
+            VALUES (@patientId, @vaccineName, @doseNumber, @administeredDate, @nextDoseDate)
+        `;
+
+        await pool.request()
+            .input('patientId', sql.Int, PatientId)
+            .input('vaccineName', sql.NVarChar, VaccineName)
+            .input('doseNumber', sql.Int, DoseNumber || 1)
+            .input('administeredDate', sql.Date, AdministeredDate || null)
+            .input('nextDoseDate', sql.Date, NextDoseDate || null)
+            .query(query);
+
+        res.status(201).json({ message: "Aşı kaydı başarıyla eklendi." });
+    } catch (error) {
+        console.error("Aşı kaydı eklenirken hata oluştu:", error.message);
+        res.status(500).json({ error: "Aşı kaydı eklenemedi." });
     }
 });
 

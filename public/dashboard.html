@@ -138,6 +138,10 @@
                 <span class="material-symbols-outlined">calendar_month</span>
                 <span>Muayene Takvimi</span>
             </a>
+            <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/vaccinations">
+                <span class="material-symbols-outlined">vaccines</span>
+                <span>Aşı Takibi</span>
+            </a>
             <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
                 <span class="material-symbols-outlined">analytics</span>
                 <span>Analizler</span>
@@ -160,29 +164,26 @@
         </div>
     </aside>
 
-    <!-- Üst Menü (Header) -->
-    <header class="h-row-height-default sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center pl-72 pr-6">
-        <div class="flex items-center flex-1">
-            <div class="relative w-full max-w-md">
-                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl">search</span>
-                <input id="searchInput" class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-lg focus:ring-2 focus:ring-primary-container text-body-md" placeholder="TC Kimlik No veya İsim ile Ara" type="text"/>
-            </div>
+    <!-- Üst Bar (Header) -->
+    <header class="h-14 fixed left-64 right-0 top-0 bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between z-40">
+        <div class="flex items-center gap-4">
+            <span class="text-body-md font-bold text-on-surface">Kontrol Paneli</span>
         </div>
         <div class="flex items-center gap-4">
             <div class="flex items-center gap-2 relative">
-              <!-- Notification Bell -->
+              <!-- Bildirim Butonu -->
               <div class="relative">
                 <button id="btn-notification-toggle" class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full relative transition-colors" title="Bildirimler">
                   <span class="material-symbols-outlined">notifications</span>
                   <span id="notification-badge" class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
                 </button>
 
-                <!-- Notification Dropdown -->
+                <!-- Bildirim Dropdown Paneli -->
                 <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-outline-variant">
                   <div class="p-4 bg-surface-container-low flex justify-between items-center">
                     <div class="flex items-center gap-2">
                       <span class="material-symbols-outlined text-primary text-sm">notifications</span>
-                      <h4 class="font-bold text-sm text-on-surface">Bildirimler</h4>
+                      <h4 class="font-bold text-sm text-on-surface">Sistem Bildirimleri</h4>
                       <span id="notif-count-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-error-container text-error">3 Yeni</span>
                     </div>
                     <button id="btn-mark-all-read" class="text-[11px] font-bold text-primary hover:underline">Tümünü Okundu Say</button>
@@ -236,7 +237,7 @@
     </header>
 
     <!-- Ana İçerik Alanı -->
-    <main class="ml-64 pt-4 px-8 pb-8 h-[calc(100vh-56px)] overflow-y-auto">
+    <main class="ml-64 pt-20 px-8 pb-8 h-screen overflow-y-auto">
         <div class="mb-8">
             <h2 class="text-headline-lg font-headline-lg text-on-surface">Hoş Geldiniz</h2>
             <p class="text-on-surface-variant font-body-md">Sistem genelindeki güncel hasta durumları ve periyodik muayene takipleri.</p>
@@ -245,55 +246,66 @@
         <div class="grid grid-cols-12 gap-gutter">
             <!-- Sol Kolon: İstatistikler ve Tablo -->
             <div class="col-span-9 space-y-gutter">
-                <!-- İstatistik Kartları -->
                 <!-- İstatistik Kartları (Filtreleme Butonları) -->
-                <div class="grid grid-cols-4 gap-4">
-                    <div id="card-all" onclick="filterCategory('all')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group">
+                <div class="grid grid-cols-5 gap-3">
+                    <div id="card-all" onclick="filterCategory('all')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group">
                         <div class="flex justify-between items-center">
-                            <div class="w-10 h-10 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
-                                <span class="material-symbols-outlined">group</span>
+                            <div class="w-9 h-9 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-lg">group</span>
                             </div>
-                            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-sm">arrow_forward_ios</span>
+                            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-xs">arrow_forward_ios</span>
                         </div>
-                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Toplam Kayıt</p>
-                        <h3 id="statTotal" class="text-headline-lg font-bold text-on-surface">0</h3>
-                        <span class="text-[11px] text-primary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
+                        <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Toplam Kayıt</p>
+                        <h3 id="statTotal" class="text-2xl font-bold text-on-surface">0</h3>
+                        <span class="text-[10px] text-primary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
                     </div>
 
-                    <div id="card-active" onclick="filterCategory('active')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group hover:border-tertiary">
+                    <div id="card-active" onclick="filterCategory('active')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-tertiary">
                         <div class="flex justify-between items-center">
-                            <div class="w-10 h-10 bg-tertiary-fixed rounded-lg flex items-center justify-center text-tertiary">
-                                <span class="material-symbols-outlined">check_circle</span>
+                            <div class="w-9 h-9 bg-tertiary-fixed rounded-lg flex items-center justify-center text-tertiary">
+                                <span class="material-symbols-outlined text-lg">check_circle</span>
                             </div>
-                            <span class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-sm">arrow_forward_ios</span>
+                            <span class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-xs">arrow_forward_ios</span>
                         </div>
-                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Güncel Muayene</p>
-                        <h3 id="statActive" class="text-headline-lg font-bold text-on-surface">0</h3>
-                        <span class="text-[11px] text-tertiary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
+                        <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Güncel Muayene</p>
+                        <h3 id="statActive" class="text-2xl font-bold text-on-surface">0</h3>
+                        <span class="text-[10px] text-tertiary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
                     </div>
 
-                    <div id="card-expired" onclick="filterCategory('expired')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group hover:border-error">
+                    <div id="card-expired" onclick="filterCategory('expired')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-error">
                         <div class="flex justify-between items-center">
-                            <div class="w-10 h-10 bg-error-container rounded-lg flex items-center justify-center text-error">
-                                <span class="material-symbols-outlined">error</span>
+                            <div class="w-9 h-9 bg-error-container rounded-lg flex items-center justify-center text-error">
+                                <span class="material-symbols-outlined text-lg">error</span>
                             </div>
-                            <span class="material-symbols-outlined text-outline group-hover:text-error transition-colors text-sm">arrow_forward_ios</span>
+                            <span class="material-symbols-outlined text-outline group-hover:text-error transition-colors text-xs">arrow_forward_ios</span>
                         </div>
-                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Süresi Geçen</p>
-                        <h3 id="statExpired" class="text-headline-lg font-bold text-on-surface">0</h3>
-                        <span class="text-[11px] text-error font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
+                        <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Süresi Geçen</p>
+                        <h3 id="statExpired" class="text-2xl font-bold text-on-surface">0</h3>
+                        <span class="text-[10px] text-error font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
                     </div>
 
-                    <div id="card-upcoming" onclick="filterCategory('upcoming')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-5 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-2 relative overflow-hidden group hover:border-secondary">
+                    <div id="card-upcoming" onclick="filterCategory('upcoming')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-secondary">
                         <div class="flex justify-between items-center">
-                            <div class="w-10 h-10 bg-secondary-fixed rounded-lg flex items-center justify-center text-secondary">
-                                <span class="material-symbols-outlined">event_upcoming</span>
+                            <div class="w-9 h-9 bg-secondary-fixed rounded-lg flex items-center justify-center text-secondary">
+                                <span class="material-symbols-outlined text-lg">event_upcoming</span>
                             </div>
-                            <span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors text-sm">arrow_forward_ios</span>
+                            <span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors text-xs">arrow_forward_ios</span>
                         </div>
-                        <p class="text-label-md text-secondary uppercase font-bold tracking-wider">Yaklaşan Kontrol</p>
-                        <h3 id="statUpcoming" class="text-headline-lg font-bold text-on-surface">0</h3>
-                        <span class="text-[11px] text-secondary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[12px]">visibility</span></span>
+                        <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Yaklaşan Kontrol</p>
+                        <h3 id="statUpcoming" class="text-2xl font-bold text-on-surface">0</h3>
+                        <span class="text-[10px] text-secondary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+                    </div>
+
+                    <div id="card-vaccine-upcoming" onclick="window.location.href='/vaccinations'" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-primary">
+                        <div class="flex justify-between items-center">
+                            <div class="w-9 h-9 bg-primary-container rounded-lg flex items-center justify-center text-primary">
+                                <span class="material-symbols-outlined text-lg">vaccines</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-xs">arrow_forward_ios</span>
+                        </div>
+                        <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Aşı Dozu Yaklaşan</p>
+                        <h3 id="statVaccineUpcoming" class="text-2xl font-bold text-primary">0</h3>
+                        <span class="text-[10px] text-primary font-semibold flex items-center gap-1">Aşı Takibine Git <span class="material-symbols-outlined text-[10px]">visibility</span></span>
                     </div>
                 </div>
 
@@ -509,6 +521,7 @@
             let expiredCount = 0;
             let activeCount = 0;
             let upcomingCount = 0;
+            let vaccineUpcomingCount = 0;
 
             allHastalar.forEach(hasta => {
                 const s = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
@@ -519,17 +532,22 @@
                 } else {
                     activeCount++;
                 }
+                if (hasta.hasPendingVaccine === 1 || hasta.hasPendingVaccine === true || hasta.hasPendingVaccine === '1') {
+                    vaccineUpcomingCount++;
+                }
             });
 
             const statTotal = document.getElementById('statTotal');
             const statActive = document.getElementById('statActive');
             const statExpired = document.getElementById('statExpired');
             const statUpcoming = document.getElementById('statUpcoming');
+            const statVaccineUpcoming = document.getElementById('statVaccineUpcoming');
 
             if (statTotal) statTotal.innerText = allHastalar.length;
             if (statActive) statActive.innerText = activeCount;
             if (statExpired) statExpired.innerText = expiredCount;
             if (statUpcoming) statUpcoming.innerText = upcomingCount;
+            if (statVaccineUpcoming) statVaccineUpcoming.innerText = vaccineUpcomingCount;
         }
 
         function getFilteredByCategory(category) {
@@ -625,6 +643,7 @@
                 const lastExamStr = hasta.lastExam || hasta.son_muayene || '-';
                 const nextExamStr = hasta.nextExam || hasta.gelecek_muayene || '-';
                 const statusStr = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
+                const hasVac = hasta.hasPendingVaccine === 1 || hasta.hasPendingVaccine === true || hasta.hasPendingVaccine === '1';
 
                 const initials = nameStr ? nameStr.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
                 
@@ -635,13 +654,22 @@
                     badgeClass = 'bg-secondary-fixed text-secondary';
                 }
 
+                const vacBadgeHtml = hasVac ? `
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error-container text-error text-[10px] font-bold shadow-xs cursor-pointer hover:opacity-80" onclick="window.location.href='/vaccinations'" title="Aşı dozu yaklaşan / geciken personel">
+                        <span class="material-symbols-outlined text-[13px]">vaccines</span> Aşı Uyarısı
+                    </span>
+                ` : '';
+
                 const row = `
                     <tr class="transition-colors hover:bg-surface-container-low/50">
                         <td class="px-6 py-3 text-table-data text-on-surface-variant font-mono">${tcStr}</td>
                         <td class="px-6 py-3">
                             <div class="flex items-center gap-3">
                                 <div class="w-8 h-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs">${initials}</div>
-                                <span class="text-table-data font-bold text-on-surface">${nameStr}</span>
+                                <div class="flex items-center gap-2">
+                                    <span class="text-table-data font-bold text-on-surface">${nameStr}</span>
+                                    ${vacBadgeHtml}
+                                </div>
                             </div>
                         </td>
                         <td class="px-6 py-3 text-table-data text-on-surface-variant">${deptStr}</td>

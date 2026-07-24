@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedTrack - Aşı Takibi ve Periyodik Doz Yönetimi</title>
+  <!-- Google Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#104c89',
+            'primary-container': '#d7e3ff',
+            'on-primary': '#ffffff',
+            'primary-fixed': '#d7e3ff',
+            secondary: '#535f70',
+            'secondary-container': '#d7e3f7',
+            'secondary-fixed': '#d7e3f7',
+            tertiary: '#006a60',
+            'tertiary-fixed': '#9ef2e4',
+            surface: '#f7f9fb',
+            'surface-container-lowest': '#ffffff',
+            'surface-container-low': '#f1f4f8',
+            'surface-container-high': '#e6e9ee',
+            'on-surface': '#191c1e',
+            'on-surface-variant': '#42474e',
+            'outline-variant': '#c2c6d4',
+            error: '#ba1a1a',
+            'error-container': '#ffdad6',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface font-['Inter',sans-serif] text-on-surface flex min-h-screen overflow-x-hidden">
+
+  <!-- Sol Yan Menü (Sidebar) -->
+  <aside class="w-64 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 fixed h-full z-40">
+    <div class="px-6 mb-8 flex items-center gap-3">
+      <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-primary font-bold">
+        <span class="material-symbols-outlined">medical_services</span>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-primary tracking-tight">MedTrack</h1>
+        <p class="text-[10px] uppercase tracking-widest text-secondary font-bold">OHS Compliance</p>
+      </div>
+    </div>
+    <nav class="flex-1 px-4 space-y-1">
+      <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium">
+        <span class="material-symbols-outlined">dashboard</span>
+        <span>Dashboard</span>
+      </a>
+      <a href="/patients" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium">
+        <span class="material-symbols-outlined">group</span>
+        <span>Hastalar</span>
+      </a>
+      <a href="/examinations" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium">
+        <span class="material-symbols-outlined">calendar_month</span>
+        <span>Muayene Takvimi</span>
+      </a>
+      <a href="/vaccinations" class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container rounded-r-lg transition-transform active:scale-[0.99]">
+        <span class="material-symbols-outlined">vaccines</span>
+        <span>Aşı Takibi</span>
+      </a>
+    </nav>
+    <div class="px-4 mt-auto pt-4 border-t border-outline-variant">
+      <div class="p-3 bg-surface-container-low rounded-xl flex items-center gap-3">
+        <div class="w-8 h-8 rounded-full bg-primary-container text-primary flex items-center justify-center font-bold text-xs">
+          AY
+        </div>
+        <div class="overflow-hidden text-xs">
+          <p class="font-bold truncate text-on-surface">Dr. Ahmet Yılmaz</p>
+          <p class="text-[10px] text-secondary truncate">İş Yeri Hekimi</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Ana İçerik Alanı -->
+  <main class="flex-1 ml-64 min-h-screen flex flex-col">
+
+    <!-- Üst Bar (Header) -->
+    <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <span class="material-symbols-outlined text-primary">vaccines</span>
+        <h2 class="text-lg font-bold text-on-surface">Aşı Takibi ve Periyodik Doz Yönetimi</h2>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2 relative">
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="btn-notification-toggle" class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full relative transition-colors" title="Bildirimler">
+              <span class="material-symbols-outlined">notifications</span>
+              <span id="notification-badge" class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
+            </button>
+            <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-outline-variant">
+              <div class="p-4 bg-surface-container-low flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-sm">notifications</span>
+                  <h4 class="font-bold text-sm text-on-surface">Bildirimler</h4>
+                  <span id="notif-count-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-error-container text-error">3 Yeni</span>
+                </div>
+                <button id="btn-mark-all-read" class="text-[11px] font-bold text-primary hover:underline">Tümünü Okundu Say</button>
+              </div>
+              <div class="max-h-72 overflow-y-auto divide-y divide-outline-variant/50 text-xs">
+                <div class="p-3 hover:bg-surface-container-low transition-colors flex gap-2.5 items-start">
+                  <span class="material-symbols-outlined text-error text-base">warning</span>
+                  <div>
+                    <p class="font-bold text-on-surface">Süresi Geçen Aşı Dozu</p>
+                    <p class="text-on-surface-variant text-[11px]">Mehmet Akarsu için Tetanos aşısı 2. dozu gecikti.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Help Button -->
+          <button id="btn-help-toggle" class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors" title="Yardım ve Destek">
+            <span class="material-symbols-outlined">help_outline</span>
+          </button>
+        </div>
+
+        <div class="h-6 w-[1px] bg-outline-variant"></div>
+
+        <button id="btn-add-vaccination" class="px-4 py-2 bg-primary text-white rounded-lg font-bold text-sm shadow-sm hover:opacity-90 transition-all flex items-center gap-2">
+          <span class="material-symbols-outlined text-lg">add</span>
+          Yeni Aşı Kaydı Ekle
+        </button>
+      </div>
+    </header>
+
+    <!-- Sayfa Gövdesi -->
+    <div class="p-8 space-y-6">
+
+      <!-- İstatistik Kartları -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div id="card-vac-all" onclick="filterCategory('all')" class="bg-surface-container-lowest border border-primary ring-2 ring-primary p-5 rounded-2xl shadow-sm cursor-pointer hover:shadow-md transition-all">
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-bold text-secondary uppercase tracking-wider">Toplam Aşı Kaydı</span>
+            <div class="w-8 h-8 rounded-lg bg-primary-container text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg">vaccines</span>
+            </div>
+          </div>
+          <p id="stat-vac-total" class="text-3xl font-bold text-on-surface">0</p>
+          <span class="text-[11px] text-primary font-semibold hover:underline mt-2 inline-block">Tümünü Listele &rarr;</span>
+        </div>
+
+        <div id="card-vac-completed" onclick="filterCategory('completed')" class="bg-surface-container-lowest border border-outline-variant p-5 rounded-2xl shadow-sm cursor-pointer hover:shadow-md transition-all">
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-bold text-secondary uppercase tracking-wider">Tamamlanan Dozlar</span>
+            <div class="w-8 h-8 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg">check_circle</span>
+            </div>
+          </div>
+          <p id="stat-vac-completed" class="text-3xl font-bold text-on-surface">0</p>
+          <span class="text-[11px] text-tertiary font-semibold hover:underline mt-2 inline-block">Tamamlananları Gör &rarr;</span>
+        </div>
+
+        <div id="card-vac-upcoming" onclick="filterCategory('upcoming')" class="bg-surface-container-lowest border border-outline-variant p-5 rounded-2xl shadow-sm cursor-pointer hover:shadow-md transition-all">
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-bold text-secondary uppercase tracking-wider">Yaklaşan Dozlar (30 Gün)</span>
+            <div class="w-8 h-8 rounded-lg bg-secondary-fixed text-secondary flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg">event_upcoming</span>
+            </div>
+          </div>
+          <p id="stat-vac-upcoming" class="text-3xl font-bold text-on-surface">0</p>
+          <span class="text-[11px] text-secondary font-semibold hover:underline mt-2 inline-block">Yaklaşanları Filtrele &rarr;</span>
+        </div>
+
+        <div id="card-vac-expired" onclick="filterCategory('expired')" class="bg-surface-container-lowest border border-outline-variant p-5 rounded-2xl shadow-sm cursor-pointer hover:shadow-md transition-all">
+          <div class="flex justify-between items-start mb-3">
+            <span class="text-xs font-bold text-secondary uppercase tracking-wider">Süresi Geçmiş Dozlar</span>
+            <div class="w-8 h-8 rounded-lg bg-error-container text-error flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg">warning</span>
+            </div>
+          </div>
+          <p id="stat-vac-expired" class="text-3xl font-bold text-error">0</p>
+          <span class="text-[11px] text-error font-semibold hover:underline mt-2 inline-block">Gecikenleri İncele &rarr;</span>
+        </div>
+      </div>
+
+      <!-- Filtreleme & Arama Çubuğu -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-4 shadow-sm flex flex-wrap items-center gap-4">
+        <!-- Arama Girdisi -->
+        <div class="flex-1 min-w-[280px] relative">
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant">search</span>
+          <input id="vac-search-input" type="text" class="w-full pl-10 pr-10 py-2.5 bg-surface-container-low border border-outline-variant rounded-xl focus:ring-2 focus:ring-primary text-sm outline-none" placeholder="Personel Adı, TCKN, Aşı Adı veya Departman ara..."/>
+          <button id="btn-clear-vac-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant hover:text-error">
+            <span class="material-symbols-outlined text-[18px]">cancel</span>
+          </button>
+        </div>
+
+        <!-- Aşı Türü Seçimi -->
+        <select id="filter-vaccine-name" class="bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm font-medium text-on-surface-variant outline-none">
+          <option value="">Tüm Aşı Türleri</option>
+          <option value="Tetanos">Tetanos</option>
+          <option value="Hepatit B">Hepatit B</option>
+          <option value="Grip (İnfluenza)">Grip (İnfluenza)</option>
+          <option value="Covid-19">Covid-19</option>
+          <option value="Kızamık / MM-R">Kızamık / MM-R</option>
+        </select>
+
+        <!-- Durum Filtresi -->
+        <select id="filter-vaccine-status" class="bg-surface-container-low border border-outline-variant rounded-xl px-4 py-2.5 text-sm font-medium text-on-surface-variant outline-none">
+          <option value="">Tüm Aşı Durumları</option>
+          <option value="TAMAMLANDI">Tamamlandı</option>
+          <option value="YAKLAŞAN">Yaklaşan Doz</option>
+          <option value="GEÇMİŞ">Süresi Geçmiş Doz</option>
+        </select>
+
+        <!-- Filtre Temizleme Butonu -->
+        <button id="btn-reset-vac-filters" title="Filtreleri Sıfırla" class="p-2.5 text-primary hover:bg-primary-fixed rounded-xl transition-all flex items-center justify-center">
+          <span class="material-symbols-outlined">filter_list</span>
+        </button>
+
+        <!-- Dışa Aktar Dropdown -->
+        <div class="relative">
+          <button id="btn-export-vac-toggle" class="px-4 py-2.5 bg-surface-container-high hover:bg-outline-variant/30 text-on-surface font-bold text-sm rounded-xl transition-colors flex items-center gap-2 border border-outline-variant">
+            <span class="material-symbols-outlined text-base">download</span>
+            Dışa Aktar
+            <span class="material-symbols-outlined text-sm">expand_more</span>
+          </button>
+          <div id="export-vac-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-xl z-50 py-1 divide-y divide-outline-variant">
+            <button id="btn-export-vac-csv" class="w-full px-4 py-2.5 text-left text-xs font-bold text-on-surface hover:bg-surface-container-low flex items-center gap-2">
+              <span class="material-symbols-outlined text-emerald-600 text-base">table_view</span> Excel (.csv)
+            </button>
+            <button id="btn-export-vac-json" class="w-full px-4 py-2.5 text-left text-xs font-bold text-on-surface hover:bg-surface-container-low flex items-center gap-2">
+              <span class="material-symbols-outlined text-amber-600 text-base">code</span> JSON Verisi
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tablo Konteyneri -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low/40">
+          <div>
+            <h3 class="font-bold text-base text-on-surface">Personel Aşı Kayıt Listesi</h3>
+            <p class="text-xs text-on-surface-variant">Personellerin periyodik aşı geçmişi ve gelecek doz takipleri.</p>
+          </div>
+          <span id="vac-count-badge" class="px-3 py-1 bg-primary/10 text-primary font-bold text-xs rounded-full">0 Kayıt</span>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low text-xs font-bold text-on-surface-variant uppercase tracking-wider">
+                <th class="px-6 py-3.5">T.C. Kimlik No</th>
+                <th class="px-6 py-3.5">Personel Ad Soyad</th>
+                <th class="px-6 py-3.5">Departman / Görev</th>
+                <th class="px-6 py-3.5">Aşı Adı</th>
+                <th class="px-6 py-3.5">Doz No</th>
+                <th class="px-6 py-3.5">Uygulama Tarihi</th>
+                <th class="px-6 py-3.5">Gelecek Doz Tarihi</th>
+                <th class="px-6 py-3.5">Durum</th>
+                <th class="px-6 py-3.5 text-right">İşlemler</th>
+              </tr>
+            </thead>
+            <tbody id="vaccination-table-body" class="divide-y divide-outline-variant/60 text-sm">
+              <tr>
+                <td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-bold">Veriler yükleniyor...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Yeni Aşı Kaydı Ekleme Modalı -->
+  <div id="add-vaccination-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
+      <div class="flex justify-between items-center mb-6 pb-3 border-b border-outline-variant">
+        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined">vaccines</span> Yeni Aşı Kaydı Ekle
+        </h3>
+        <button id="close-vac-modal" class="text-on-surface-variant hover:text-error">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <form id="add-vaccination-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-1">Personel Seçimi (TCKN veya İsim)</label>
+          <input type="hidden" id="modal-PatientId" required />
+          <input id="modal-PatientSearch" list="modal-patients-list" class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="TCKN veya İsim yazarak seçiniz..." required />
+          <datalist id="modal-patients-list"></datalist>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Aşı Adı</label>
+            <select id="modal-VaccineName" class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 text-sm focus:ring-2 focus:ring-primary outline-none" required>
+              <option value="Tetanos">Tetanos</option>
+              <option value="Hepatit B">Hepatit B</option>
+              <option value="Grip (İnfluenza)">Grip (İnfluenza)</option>
+              <option value="Covid-19">Covid-19</option>
+              <option value="Kızamık / MM-R">Kızamık / MM-R</option>
+              <option value="Hepatit A">Hepatit A</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Doz Numarası</label>
+            <select id="modal-DoseNumber" class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 text-sm focus:ring-2 focus:ring-primary outline-none">
+              <option value="1">1. Doz</option>
+              <option value="2">2. Doz</option>
+              <option value="3">3. Doz</option>
+              <option value="4">Hatırlatma Dozu (Booster)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Uygulama Tarihi</label>
+            <input id="modal-AdministeredDate" type="date" class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 text-sm focus:ring-2 focus:ring-primary outline-none" required />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Gelecek Doz Tarihi (Opsiyonel)</label>
+            <input id="modal-NextDoseDate" type="date" class="w-full bg-surface-container-low border border-outline-variant rounded-xl p-3 text-sm focus:ring-2 focus:ring-primary outline-none" />
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant mt-6">
+          <button id="cancel-vac-modal" type="button" class="px-5 py-2.5 rounded-xl border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Kaydet & Ekle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Yardım & Destek Modalı -->
+  <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-xl shadow-2xl relative">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined">help</span> Aşı Takibi Yardım Rehberi
+        </h3>
+        <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="text-on-surface-variant hover:text-error">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs text-on-surface-variant">
+        <p><strong>Aşı Kaydı Ekleme:</strong> Üst menüdeki "Yeni Aşı Kaydı Ekle" butonunu kullanarak personellerin doz geçmişini ekleyebilirsiniz.</p>
+        <p><strong>Doz Tarihleri:</strong> Gelecek doz tarihi belirtildiğinde sistem periyodik olarak kalan günü hesaplar ve uyarılar üretir.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Kodları -->
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      let allVaccinations = [];
+      let allPatientsList = [];
+      let currentCategory = 'all';
+
+      const searchInput = document.getElementById('vac-search-input');
+      const btnClearSearch = document.getElementById('btn-clear-vac-search');
+      const filterVaccineName = document.getElementById('filter-vaccine-name');
+      const filterVaccineStatus = document.getElementById('filter-vaccine-status');
+      const btnResetFilters = document.getElementById('btn-reset-vac-filters');
+      const tableBody = document.getElementById('vaccination-table-body');
+      const countBadge = document.getElementById('vac-count-badge');
+
+      const modal = document.getElementById('add-vaccination-modal');
+      const btnAddVaccination = document.getElementById('btn-add-vaccination');
+      const btnCloseModal = document.getElementById('close-vac-modal');
+      const btnCancelModal = document.getElementById('cancel-vac-modal');
+      const addForm = document.getElementById('add-vaccination-form');
+
+      const modalPatientSearch = document.getElementById('modal-PatientSearch');
+      const modalPatientId = document.getElementById('modal-PatientId');
+      const modalPatientsDatalist = document.getElementById('modal-patients-list');
+
+      // Modalları Aç / Kapat
+      btnAddVaccination?.addEventListener('click', () => modal?.classList.remove('hidden'));
+      btnCloseModal?.addEventListener('click', () => modal?.classList.add('hidden'));
+      btnCancelModal?.addEventListener('click', () => modal?.classList.add('hidden'));
+
+      // Türkçe Normalize Helper
+      function trNormalize(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/İ/g, 'i').replace(/I/g, 'ı').replace(/Ğ/g, 'ğ')
+          .replace(/Ü/g, 'ü').replace(/Ş/g, 'ş').replace(/Ö/g, 'ö').replace(/Ç/g, 'ç')
+          .toLowerCase().trim();
+      }
+
+      // Verileri Çek
+      async function fetchVaccinations() {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 3000);
+          const res = await fetch('/api/vaccinations', { signal: controller.signal });
+          clearTimeout(timeoutId);
+
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data) && data.length > 0) {
+              allVaccinations = data;
+              filterAndRender();
+              updateStatCards();
+              return;
+            }
+          }
+        } catch (err) {
+          console.log('Aşı API çekilemedi, örnek görünüm yükleniyor...', err);
+        }
+
+        if (!allVaccinations || allVaccinations.length === 0) {
+          allVaccinations = [
+            { tc: '12345678901', name: 'Mehmet Akarsu', dept: 'Lojistik', vaccine: 'Tetanos', dose: 2, adminDate: '12.01.2024', nextDate: '12.01.2025', durum: 'SÜRESİ GEÇMİŞ DOZ' },
+            { tc: '98765432109', name: 'Ayşe Öztürk', dept: 'İdari İşler', vaccine: 'Hepatit B', dose: 3, adminDate: '15.08.2025', nextDate: '-', durum: 'TAMAMLANDI' },
+            { tc: '45678901234', name: 'Ali Can', dept: 'Üretim', vaccine: 'Tetanos', dose: 1, adminDate: '01.07.2025', nextDate: '01.08.2026', durum: 'YAKLAŞAN DOZ' },
+            { tc: '56789012345', name: 'Zeynep Yılmaz', dept: 'Kalite Kontrol', vaccine: 'Grip (İnfluenza)', dose: 1, adminDate: '20.10.2025', nextDate: '-', durum: 'TAMAMLANDI' }
+          ];
+          filterAndRender();
+          updateStatCards();
+        }
+      }
+
+      // Hastaları Çek (Modal Seçimi İçin)
+      async function fetchPatientsForModal() {
+        try {
+          const res = await fetch('/api/hastalar');
+          if (res.ok) {
+            allPatientsList = await res.json();
+            modalPatientsDatalist.innerHTML = '';
+            allPatientsList.forEach(p => {
+              const tc = p.IdentityNumber || p.tc_no || p.tc || '';
+              const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '');
+              const opt = document.createElement('option');
+              opt.value = `${tc} - ${name}`;
+              opt.setAttribute('data-id', p.PatientId);
+              modalPatientsDatalist.appendChild(opt);
+            });
+          }
+        } catch (e) {
+          console.log('Hastalar yüklenemedi', e);
+        }
+      }
+
+      modalPatientSearch?.addEventListener('input', () => {
+        const val = modalPatientSearch.value;
+        const found = allPatientsList.find(p => {
+          const tc = p.IdentityNumber || p.tc_no || p.tc || '';
+          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '');
+          return `${tc} - ${name}` === val;
+        });
+        if (found) {
+          modalPatientId.value = found.PatientId;
+        } else {
+          modalPatientId.value = '';
+        }
+      });
+
+      addForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const patientId = modalPatientId.value || 1;
+        const vaccineName = document.getElementById('modal-VaccineName').value;
+        const doseNumber = document.getElementById('modal-DoseNumber').value;
+        const adminDate = document.getElementById('modal-AdministeredDate').value;
+        const nextDate = document.getElementById('modal-NextDoseDate').value;
+
+        try {
+          const res = await fetch('/api/vaccinations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              PatientId: patientId,
+              VaccineName: vaccineName,
+              DoseNumber: doseNumber,
+              AdministeredDate: adminDate,
+              NextDoseDate: nextDate
+            })
+          });
+          if (res.ok) {
+            alert('Aşı kaydı başarıyla eklendi!');
+            modal.classList.add('hidden');
+            addForm.reset();
+            fetchVaccinations();
+          } else {
+            alert('Aşı kaydı eklenirken bir hata oluştu.');
+          }
+        } catch (err) {
+          alert('Sunucu hatası: ' + err.message);
+        }
+      });
+
+      function updateStatCards() {
+        let completed = 0, upcoming = 0, expired = 0;
+        allVaccinations.forEach(v => {
+          const d = (v.durum || '').toUpperCase();
+          if (d.includes('GEÇMİŞ')) expired++;
+          else if (d.includes('YAKLAŞAN')) upcoming++;
+          else completed++;
+        });
+
+        document.getElementById('stat-vac-total').innerText = allVaccinations.length;
+        document.getElementById('stat-vac-completed').innerText = completed;
+        document.getElementById('stat-vac-upcoming').innerText = upcoming;
+        document.getElementById('stat-vac-expired').innerText = expired;
+      }
+
+      window.filterCategory = function(cat) {
+        currentCategory = cat;
+        filterAndRender();
+      };
+
+      function filterAndRender() {
+        const query = searchInput ? trNormalize(searchInput.value) : '';
+        const vaccineVal = filterVaccineName ? trNormalize(filterVaccineName.value) : '';
+        const statusVal = filterVaccineStatus ? filterVaccineStatus.value.toUpperCase() : '';
+
+        const filtered = allVaccinations.filter(v => {
+          const tc = trNormalize(v.IdentityNumber || v.tc_no || v.tc);
+          const name = trNormalize(v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : (v.ad_soyad || v.name || ''));
+          const dept = trNormalize(v.Department || v.departman || v.dept);
+          const vaccine = trNormalize(v.VaccineName || v.vaccine);
+          const status = (v.durum || '').toUpperCase();
+
+          const matchesQuery = !query || tc.includes(query) || name.includes(query) || dept.includes(query) || vaccine.includes(query);
+          const matchesVaccine = !vaccineVal || vaccine.includes(vaccineVal);
+          
+          let matchesStatus = true;
+          if (statusVal === 'TAMAMLANDI') matchesStatus = status.includes('TAMAM');
+          else if (statusVal === 'YAKLAŞAN') matchesStatus = status.includes('YAKLAŞAN');
+          else if (statusVal === 'GEÇMİŞ') matchesStatus = status.includes('GEÇMİŞ');
+
+          let matchesCategory = true;
+          if (currentCategory === 'completed') matchesCategory = status.includes('TAMAM');
+          else if (currentCategory === 'upcoming') matchesCategory = status.includes('YAKLAŞAN');
+          else if (currentCategory === 'expired') matchesCategory = status.includes('GEÇMİŞ');
+
+          return matchesQuery && matchesVaccine && matchesStatus && matchesCategory;
+        });
+
+        renderTable(filtered);
+      }
+
+      function renderTable(list) {
+        if (!tableBody) return;
+        tableBody.innerHTML = '';
+        if (countBadge) countBadge.innerText = `${list.length} Kayıt`;
+
+        if (list.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-bold">Arama kriterlerine uygun aşı kaydı bulunamadı.</td></tr>`;
+          return;
+        }
+
+        list.forEach(v => {
+          const tc = v.IdentityNumber || v.tc_no || v.tc || '-';
+          const name = v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : (v.ad_soyad || v.name || '-');
+          const dept = v.Department || v.departman || v.dept || '-';
+          const vaccine = v.VaccineName || v.vaccine || '-';
+          const dose = v.DoseNumber || v.dose || 1;
+          const adminDate = v.AdministeredDate || v.adminDate || '-';
+          const nextDate = v.NextDoseDate || v.nextDate || '-';
+          const statusRaw = (v.durum || 'TAMAMLANDI').toUpperCase();
+
+          let badgeClass = "bg-tertiary-fixed text-tertiary";
+          let statusText = "TAMAMLANDI";
+
+          if (statusRaw.includes("GEÇMİŞ")) {
+            badgeClass = "bg-error-container text-error font-bold";
+            statusText = "SÜRESİ GEÇMİŞ DOZ";
+          } else if (statusRaw.includes("YAKLAŞAN")) {
+            badgeClass = "bg-secondary-fixed text-secondary font-bold";
+            statusText = "YAKLAŞAN DOZ";
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-surface-container-low/50 transition-colors";
+          tr.innerHTML = `
+            <td class="px-6 py-3.5 font-mono text-xs text-on-surface-variant">${tc}</td>
+            <td class="px-6 py-3.5 font-bold text-on-surface">${name}</td>
+            <td class="px-6 py-3.5 text-on-surface-variant text-xs">${dept}</td>
+            <td class="px-6 py-3.5 font-semibold text-primary">${vaccine}</td>
+            <td class="px-6 py-3.5 font-bold text-xs text-center"><span class="px-2 py-0.5 rounded-full bg-surface-container-high">${dose}. Doz</span></td>
+            <td class="px-6 py-3.5 text-xs">${adminDate}</td>
+            <td class="px-6 py-3.5 text-xs font-bold ${statusText.includes('GEÇMİŞ') ? 'text-error' : ''}">${nextDate}</td>
+            <td class="px-6 py-3.5">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${statusText}</span>
+            </td>
+            <td class="px-6 py-3.5 text-right">
+              <button title="Detay Gör" class="p-1.5 text-on-surface-variant hover:text-primary rounded-lg">
+                <span class="material-symbols-outlined text-[18px]">visibility</span>
+              </button>
+            </td>
+          `;
+          tableBody.appendChild(tr);
+        });
+      }
+
+      // Event Listeners
+      searchInput?.addEventListener('input', () => {
+        if (searchInput.value.trim().length > 0) btnClearSearch?.classList.remove('hidden');
+        else btnClearSearch?.classList.add('hidden');
+        filterAndRender();
+      });
+
+      btnClearSearch?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        btnClearSearch?.classList.add('hidden');
+        filterAndRender();
+      });
+
+      filterVaccineName?.addEventListener('change', filterAndRender);
+      filterVaccineStatus?.addEventListener('change', filterAndRender);
+
+      btnResetFilters?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        if (filterVaccineName) filterVaccineName.value = '';
+        if (filterVaccineStatus) filterVaccineStatus.value = '';
+        currentCategory = 'all';
+        btnClearSearch?.classList.add('hidden');
+        filterAndRender();
+      });
+
+      // Export CSV
+      document.getElementById('btn-export-vac-toggle')?.addEventListener('click', () => {
+        document.getElementById('export-vac-dropdown')?.classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-export-vac-csv')?.addEventListener('click', () => {
+        let csvContent = "\uFEFFsep=;\n";
+        csvContent += "TCKN;Personel Ad Soyad;Departman;Aşı Adı;Doz No;Uygulama Tarihi;Gelecek Doz Tarihi;Aşı Durumu\n";
+        allVaccinations.forEach(v => {
+          const tc = `="${v.IdentityNumber || v.tc_no || v.tc || ''}"`;
+          const name = v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : (v.ad_soyad || v.name || '');
+          const dept = v.Department || v.departman || v.dept || '';
+          const vaccine = v.VaccineName || v.vaccine || '';
+          const dose = v.DoseNumber || v.dose || 1;
+          const adminDate = v.AdministeredDate || v.adminDate || '';
+          const nextDate = v.NextDoseDate || v.nextDate || '';
+          const status = v.durum || 'TAMAMLANDI';
+          csvContent += `${tc};${name};${dept};${vaccine};${dose};${adminDate};${nextDate};${status}\n`;
+        });
+
+        const encodedUri = encodeURI("data:text/csv;charset=utf-8," + csvContent);
+        const link = document.createElement("a");
+        const dateStr = new Date().toISOString().slice(0, 10);
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", `MedTrack_Asi_Takip_Listesi_${dateStr}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        document.getElementById('export-vac-dropdown')?.classList.add('hidden');
+      });
+
+      // Export JSON
+      document.getElementById('btn-export-vac-json')?.addEventListener('click', () => {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(allVaccinations, null, 2));
+        const link = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        link.setAttribute('href', dataStr);
+        link.setAttribute('download', `MedTrack_Asi_Takip_Listesi_${dateStr}.json`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        document.getElementById('export-vac-dropdown')?.classList.add('hidden');
+      });
+
+      await fetchVaccinations();
+      await fetchPatientsForModal();
+    });
+  </script>
+</body>
+</html>
