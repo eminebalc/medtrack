@@ -14,7 +14,17 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 // ---------------------- ROTALAR (ROUTES) ----------------------
-app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/', (req, res) => {
+    const publicIndex = path.join(__dirname, 'public', 'index.html');
+    const rootIndex = path.join(__dirname, 'index.html');
+    if (fs.existsSync(publicIndex)) {
+        res.sendFile(publicIndex);
+    } else if (fs.existsSync(rootIndex)) {
+        res.sendFile(rootIndex);
+    } else {
+        res.redirect('/dashboard');
+    }
+});
 app.get('/register', (req, res) => res.sendFile(path.join(__dirname, 'public', 'register.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 app.get('/patients', (req, res) => res.sendFile(path.join(__dirname, 'public', 'patients.html')));
