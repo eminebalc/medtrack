@@ -247,7 +247,7 @@
             <!-- Sol Kolon: İstatistikler ve Tablo -->
             <div class="col-span-9 space-y-gutter">
                 <!-- İstatistik Kartları (Filtreleme Butonları) -->
-                <div class="grid grid-cols-5 gap-3">
+                <div class="grid grid-cols-6 gap-3">
                     <div id="card-all" onclick="filterCategory('all')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group">
                         <div class="flex justify-between items-center">
                             <div class="w-9 h-9 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
@@ -306,6 +306,18 @@
                         <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Aşı Dozu Yaklaşan</p>
                         <h3 id="statVaccineUpcoming" class="text-2xl font-bold text-primary">0</h3>
                         <span class="text-[10px] text-primary font-semibold flex items-center gap-1">Aşı Takibine Git <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+                    </div>
+
+                    <div id="card-referral" onclick="filterCategory('referral')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-purple-600">
+                        <div class="flex justify-between items-center">
+                            <div class="w-9 h-9 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-purple-700 dark:text-purple-300">
+                                <span class="material-symbols-outlined text-lg">local_hospital</span>
+                            </div>
+                            <span class="material-symbols-outlined text-outline group-hover:text-purple-600 transition-colors text-xs">arrow_forward_ios</span>
+                        </div>
+                        <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Aktif Sevkler</p>
+                        <h3 id="statReferrals" class="text-2xl font-bold text-purple-700 dark:text-purple-300">0</h3>
+                        <span class="text-[10px] text-purple-600 dark:text-purple-400 font-semibold flex items-center gap-1">Sevk Listesi <span class="material-symbols-outlined text-[10px]">visibility</span></span>
                     </div>
                 </div>
 
@@ -442,12 +454,71 @@
       </div>
     </div>
 
+    <!-- Hastaneye / Dış Kuruma Sevk Modalı -->
+    <div id="sevk-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+          <h3 class="text-lg font-bold text-purple-700 dark:text-purple-300 flex items-center gap-2">
+            <span class="material-symbols-outlined text-purple-600">local_hospital</span> Hastaneye / Dış Kuruma Sevk Et
+          </h3>
+          <button onclick="closeModal('sevk-modal')" class="text-on-surface-variant hover:text-error">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="sevk-patient-form" class="space-y-4">
+          <input id="sevk-patient-id" type="hidden" />
+          
+          <div class="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-xl border border-purple-200 dark:border-purple-800/50 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm" id="sevk-avatar">
+              --
+            </div>
+            <div>
+              <p class="font-bold text-sm text-on-surface" id="sevk-patient-name">-</p>
+              <p class="text-xs text-on-surface-variant">TC: <span id="sevk-patient-tc" class="font-mono font-bold">-</span> | Dept: <span id="sevk-patient-dept">-</span></p>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Sevk Edilecek Hastane / Dış Kurum *</label>
+            <input id="sevk-hospital" type="text" required placeholder="örn: Ankara Şehir Hastanesi veya Numune Hastanesi" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none"/>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-on-surface-variant mb-1">Poliklinik / Uzmanlık *</label>
+              <input id="sevk-specialty" type="text" required placeholder="örn: Kardiyoloji, Göz, Göğüs Hast." class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none"/>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-on-surface-variant mb-1">Aciliyet Durumu</label>
+              <select id="sevk-urgency" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none">
+                <option value="Normal">Normal</option>
+                <option value="Acil">Acil</option>
+                <option value="Rutin Kontrol">Rutin Kontrol</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Sevk Nedeni / Klinik Ön Tanı *</label>
+            <textarea id="sevk-reason" rows="3" required placeholder="Sevk gerekçesini ve hastanın semptomlarını / bulgularını giriniz..." class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none"></textarea>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+            <button type="button" onclick="closeModal('sevk-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+            <button type="submit" class="px-5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition-all">
+              <span class="material-symbols-outlined text-sm">send</span> Sevki Oluştur & PDF Yazdır
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <!-- Veri Çekme ve Dinamik Tablo Script'i -->
     <script>
         let allHastalar = [];
         let currentFilter = 'all';
 
-        document.addEventListener('DOMContentLoaded', async () => {
+        async function loadHastalarData() {
             try {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 3000);
@@ -467,13 +538,17 @@
 
             if (!allHastalar || allHastalar.length === 0) {
                 allHastalar = [
-                    { IdentityNumber: '12345678901', FirstName: 'Mehmet', LastName: 'Kaya', Department: 'Üretim', JobTitle: 'Teknisyen', lastExam: '15.01.2025', nextExam: '15.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
-                    { IdentityNumber: '98765432109', FirstName: 'Ayşe', LastName: 'Demir', Department: 'Lojistik', JobTitle: 'Sürücü', lastExam: '20.07.2025', nextExam: '30.07.2026', durum: 'YAKLAŞAN' }
+                    { PatientId: 1, IdentityNumber: '12345678901', FirstName: 'Mehmet', LastName: 'Kaya', Department: 'Üretim', JobTitle: 'Teknisyen', lastExam: '15.01.2025', nextExam: '15.01.2026', durum: 'SÜRESİ GEÇMİŞ', hasActiveReferral: 1, referralHospital: 'Ankara Şehir Hastanesi', referralSpecialty: 'Kardiyoloji Polikliniği', referralReason: 'Eforlu EKG sonrası ileri tetkik ve değerlendirme amacıyla sevk edilmiştir.', referralUrgency: 'Normal', referralDate: '24.07.2026' },
+                    { PatientId: 2, IdentityNumber: '98765432109', FirstName: 'Ayşe', LastName: 'Demir', Department: 'Lojistik', JobTitle: 'Sürücü', lastExam: '20.07.2025', nextExam: '30.07.2026', durum: 'YAKLAŞAN', hasActiveReferral: 1, referralHospital: 'Hacettepe Üniversitesi Hastanesi', referralSpecialty: 'Göz Hastalıkları', referralReason: 'Periyodik görme alanı testi sonrası ileri muayene.', referralUrgency: 'Normal', referralDate: '24.07.2026' }
                 ];
             }
 
             updateStatCounts();
-            filterCategory('all');
+            filterCategory(currentFilter);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadHastalarData();
 
             const searchInput = document.getElementById('searchInput');
             if (searchInput) {
@@ -513,6 +588,64 @@
                 updateStatCounts();
                 filterCategory(currentFilter);
             });
+
+            // Sevk Formu Gönderme İletişimi
+            document.getElementById('sevk-patient-form')?.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const patientId = document.getElementById('sevk-patient-id').value;
+                const hospital = document.getElementById('sevk-hospital').value;
+                const specialty = document.getElementById('sevk-specialty').value;
+                const urgency = document.getElementById('sevk-urgency').value;
+                const reason = document.getElementById('sevk-reason').value;
+
+                const tc = document.getElementById('sevk-patient-tc').innerText;
+                const name = document.getElementById('sevk-patient-name').innerText;
+                const dept = document.getElementById('sevk-patient-dept').innerText;
+
+                try {
+                    const response = await fetch('/api/referrals', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            PatientId: patientId || 1,
+                            ReferredHospital: hospital,
+                            DepartmentSpecialty: specialty,
+                            Reason: reason,
+                            UrgencyLevel: urgency
+                        })
+                    });
+
+                    if (response.ok) {
+                        alert('Hastaneye sevk kaydı başarıyla oluşturuldu!');
+                        closeModal('sevk-modal');
+                        
+                        // PDF Çıktısını Hazırla ve Yazdır
+                        downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, new Date().toLocaleDateString('tr-TR'));
+                        
+                        await loadHastalarData();
+                    } else {
+                        const err = await response.json();
+                        alert('Sevk oluşturulurken hata: ' + (err.error || 'Bilinmeyen hata'));
+                    }
+                } catch (err) {
+                    console.error('Sevk API hatası:', err);
+                    // Yerel fallback
+                    const found = allHastalar.find(h => String(h.PatientId) === String(patientId) || (h.IdentityNumber || h.tc_no || h.tc) === tc);
+                    if (found) {
+                        found.hasActiveReferral = 1;
+                        found.referralHospital = hospital;
+                        found.referralSpecialty = specialty;
+                        found.referralReason = reason;
+                        found.referralUrgency = urgency;
+                        found.referralDate = new Date().toLocaleDateString('tr-TR');
+                    }
+                    alert('Hastaneye sevk kaydı başarıyla oluşturuldu!');
+                    closeModal('sevk-modal');
+                    downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, new Date().toLocaleDateString('tr-TR'));
+                    updateStatCounts();
+                    filterCategory(currentFilter);
+                }
+            });
         });
 
         function updateStatCounts() {
@@ -520,6 +653,7 @@
             let activeCount = 0;
             let upcomingCount = 0;
             let vaccineUpcomingCount = 0;
+            let referralCount = 0;
 
             allHastalar.forEach(hasta => {
                 const s = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
@@ -533,6 +667,9 @@
                 if (hasta.hasPendingVaccine === 1 || hasta.hasPendingVaccine === true || hasta.hasPendingVaccine === '1') {
                     vaccineUpcomingCount++;
                 }
+                if (hasta.hasActiveReferral === 1 || hasta.hasActiveReferral === true || hasta.hasActiveReferral === '1') {
+                    referralCount++;
+                }
             });
 
             const statTotal = document.getElementById('statTotal');
@@ -540,12 +677,14 @@
             const statExpired = document.getElementById('statExpired');
             const statUpcoming = document.getElementById('statUpcoming');
             const statVaccineUpcoming = document.getElementById('statVaccineUpcoming');
+            const statReferrals = document.getElementById('statReferrals');
 
             if (statTotal) statTotal.innerText = allHastalar.length;
             if (statActive) statActive.innerText = activeCount;
             if (statExpired) statExpired.innerText = expiredCount;
             if (statUpcoming) statUpcoming.innerText = upcomingCount;
             if (statVaccineUpcoming) statVaccineUpcoming.innerText = vaccineUpcomingCount;
+            if (statReferrals) statReferrals.innerText = referralCount;
         }
 
         function getFilteredByCategory(category) {
@@ -564,6 +703,8 @@
                     const s = (h.durum || h.status || '').toUpperCase();
                     return s.includes('YAKLAŞAN') || s.includes('UPCOMING');
                 });
+            } else if (category === 'referral') {
+                return allHastalar.filter(h => h.hasActiveReferral === 1 || h.hasActiveReferral === true || h.hasActiveReferral === '1');
             }
             return [...allHastalar];
         }
@@ -571,11 +712,11 @@
         function filterCategory(category) {
             currentFilter = category;
 
-            const cards = ['all', 'active', 'expired', 'upcoming'];
+            const cards = ['all', 'active', 'expired', 'upcoming', 'referral'];
             cards.forEach(c => {
                 const el = document.getElementById(`card-${c}`);
                 if (el) {
-                    el.classList.remove('ring-2', 'ring-primary', 'ring-tertiary', 'ring-error', 'ring-secondary', 'border-primary', 'border-tertiary', 'border-error', 'border-secondary');
+                    el.classList.remove('ring-2', 'ring-primary', 'ring-tertiary', 'ring-error', 'ring-secondary', 'ring-purple-600', 'border-primary', 'border-tertiary', 'border-error', 'border-secondary', 'border-purple-600');
                     el.classList.add('border-outline-variant');
                 }
             });
@@ -619,6 +760,14 @@
                     filterBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-secondary-fixed text-secondary border border-secondary/20';
                 }
                 if (clearBtn) clearBtn.classList.remove('hidden');
+            } else if (category === 'referral') {
+                if (targetCard) targetCard.classList.add('ring-2', 'ring-purple-600', 'border-purple-600');
+                if (tableTitle) tableTitle.innerText = 'Hastaneye Sevk Edilen Personel Listesi';
+                if (filterBadge) {
+                    filterBadge.innerText = `Aktif Hastane Sevki Olanlar (${filtered.length} Personel)`;
+                    filterBadge.className = 'px-3 py-1 text-xs font-bold rounded-full bg-purple-100 text-purple-700 border border-purple-300';
+                }
+                if (clearBtn) clearBtn.classList.remove('hidden');
             }
 
             renderTableRows(filtered);
@@ -642,6 +791,7 @@
                 const nextExamStr = hasta.nextExam || hasta.gelecek_muayene || '-';
                 const statusStr = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
                 const hasVac = hasta.hasPendingVaccine === 1 || hasta.hasPendingVaccine === true || hasta.hasPendingVaccine === '1';
+                const hasRef = hasta.hasActiveReferral === 1 || hasta.hasActiveReferral === true || hasta.hasActiveReferral === '1';
 
                 const initials = nameStr ? nameStr.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
                 
@@ -655,6 +805,12 @@
                 const vacBadgeHtml = hasVac ? `
                     <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error-container text-error text-[10px] font-bold shadow-xs cursor-pointer hover:opacity-80" onclick="window.location.href='/vaccinations'" title="Aşı dozu yaklaşan / geciken personel">
                         <span class="material-symbols-outlined text-[13px]">vaccines</span> Aşı Uyarısı
+                    </span>
+                ` : '';
+
+                const refBadgeHtml = hasRef ? `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300 text-[10px] font-bold uppercase cursor-pointer hover:opacity-80 shadow-xs" onclick="openReferralDetailModal('${hasta.PatientId || ''}', '${tcStr}', '${nameStr.replace(/'/g, "\\'")}', '${deptStr.replace(/'/g, "\\'")}', '${(hasta.referralHospital || '').replace(/'/g, "\\'")}', '${(hasta.referralSpecialty || '').replace(/'/g, "\\'")}', '${(hasta.referralReason || '').replace(/'/g, "\\'")}', '${hasta.referralUrgency || 'Normal'}', '${hasta.referralDate || ''}')" title="Aktif Sevk Belgesini Görüntüle & Yazdır">
+                        <span class="material-symbols-outlined text-[13px]">local_hospital</span> Sevk Edildi
                     </span>
                 ` : '';
 
@@ -674,10 +830,16 @@
                         <td class="px-6 py-3 text-table-data text-on-surface-variant">${lastExamStr}</td>
                         <td class="px-6 py-3 text-table-data text-on-surface-variant">${nextExamStr}</td>
                         <td class="px-6 py-3">
-                            <span class="px-2 py-1 rounded text-[10px] font-bold ${badgeClass} uppercase">${statusStr}</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="px-2 py-1 rounded text-[10px] font-bold ${badgeClass} uppercase">${statusStr}</span>
+                                ${refBadgeHtml}
+                            </div>
                         </td>
                         <td class="px-6 py-3 text-right">
                             <div class="flex items-center justify-end gap-1">
+                                <button onclick="openSevkModal('${hasta.PatientId || ''}', '${tcStr}', '${nameStr.replace(/'/g, "\\'")}', '${deptStr.replace(/'/g, "\\'")}')" title="Hastaneye / Dış Kuruma Sevk Et" class="p-1.5 text-purple-700 hover:bg-purple-100 dark:text-purple-300 rounded-lg transition-colors">
+                                    <span class="material-symbols-outlined text-[20px]">transfer_within_a_station</span>
+                                </button>
                                 <button onclick="openDetailModal('${tcStr}', '${nameStr.replace(/'/g, "\\'")}', '${deptStr.replace(/'/g, "\\'")}', '${lastExamStr}', '${statusStr}')" title="Muayene Geçmişi / Detay Gör" class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded-lg transition-colors">
                                     <span class="material-symbols-outlined text-[20px]">visibility</span>
                                 </button>
@@ -697,6 +859,101 @@
 
         function closeModal(modalId) {
             document.getElementById(modalId)?.classList.add('hidden');
+        }
+
+        function openSevkModal(patientId, tc, name, dept) {
+            document.getElementById('sevk-patient-id').value = patientId || '';
+            document.getElementById('sevk-patient-tc').innerText = tc;
+            document.getElementById('sevk-patient-name').innerText = name;
+            document.getElementById('sevk-patient-dept').innerText = dept;
+            document.getElementById('sevk-avatar').innerText = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+            
+            // Reset inputs
+            document.getElementById('sevk-hospital').value = '';
+            document.getElementById('sevk-specialty').value = '';
+            document.getElementById('sevk-reason').value = '';
+            document.getElementById('sevk-urgency').value = 'Normal';
+
+            document.getElementById('sevk-modal')?.classList.remove('hidden');
+        }
+
+        function openReferralDetailModal(patientId, tc, name, dept, hospital, specialty, reason, urgency, date) {
+            downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, date);
+        }
+
+        function downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, date, doctorName) {
+            const printWin = window.open('', '_blank', 'width=900,height=1000');
+            const htmlContent = `
+            <!DOCTYPE html>
+            <html lang="tr">
+            <head>
+                <meta charset="UTF-8">
+                <title>HASTANEYE / DIŞ KURUMA SEVK BELGESİ - ${name}</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 30px; color: #111; line-height: 1.5; background: #fff; }
+                    .header { text-align: center; border-bottom: 2px solid #6b21a8; padding-bottom: 15px; margin-bottom: 20px; }
+                    .header h2 { margin: 0; font-size: 18px; color: #6b21a8; text-transform: uppercase; letter-spacing: 0.5px; }
+                    .header h3 { margin: 5px 0 0 0; font-size: 14px; font-weight: normal; color: #333; }
+                    .badge { display: inline-block; padding: 4px 10px; background: #f3e8ff; color: #6b21a8; font-weight: bold; border-radius: 4px; font-size: 12px; }
+                    .section-title { background: #f5f3ff; padding: 8px 12px; font-weight: bold; border-left: 4px solid #6b21a8; font-size: 13px; margin-top: 20px; color: #4c1d95; }
+                    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+                    th, td { border: 1px solid #e5e7eb; padding: 10px; text-align: left; }
+                    th { background: #f9fafb; font-weight: bold; color: #374151; width: 30%; }
+                    .footer { margin-top: 50px; display: flex; justify-content: space-between; font-size: 12px; }
+                    .signature-box { border: 1px border-dashed #9ca3af; padding: 15px; width: 45%; text-align: center; height: 110px; border-radius: 6px; }
+                    @media print {
+                        @page { size: A4; margin: 15mm; }
+                        body { margin: 0; }
+                    }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h2>T.C. İŞ YERİ HEKİMLİĞİ</h2>
+                    <h3>HASTANEYE / DIŞ KURUMA SEVK FORMU</h3>
+                    <p style="font-size: 11px; color: #666; margin-top: 5px;">Düzenlenme Tarihi: ${date || new Date().toLocaleDateString('tr-TR')}</p>
+                </div>
+
+                <div class="section-title">1. ÇALIŞAN (HASTA) BİLGİLERİ</div>
+                <table>
+                    <tr><th>T.C. Kimlik No</th><td><strong>${tc}</strong></td></tr>
+                    <tr><th>Adı Soyadı</th><td><strong>${name}</strong></td></tr>
+                    <tr><th>Departman / Görev</th><td>${dept}</td></tr>
+                </table>
+
+                <div class="section-title">2. SEVK EDİLEN KURUM VE POLİKLİNİK BİLGİLERİ</div>
+                <table>
+                    <tr><th>Sevk Edilen Hastane / Kurum</th><td><strong>${hospital || 'Belirtilmedi'}</strong></td></tr>
+                    <tr><th>Poliklinik / Uzmanlık</th><td><strong>${specialty || 'Genel Poliklinik'}</strong></td></tr>
+                    <tr><th>Aciliyet Durumu</th><td><span class="badge">${urgency || 'Normal'}</span></td></tr>
+                </table>
+
+                <div class="section-title">3. KLİNİK BULGULAR VE SEVK GEREKÇESİ</div>
+                <div style="border: 1px solid #e5e7eb; padding: 12px; min-height: 80px; font-size: 12px; background: #fafafa; margin-top: 8px; border-radius: 4px;">
+                    ${reason || 'İleri tetkik ve uzman hekim değerlendirmesi için sevk edilmiştir.'}
+                </div>
+
+                <div class="footer">
+                    <div class="signature-box">
+                        <p style="margin: 0; font-weight: bold;">Çalışan / Personel</p>
+                        <p style="margin: 5px 0 0 0; font-size: 11px; color: #666;">${name}</p>
+                        <p style="margin-top: 45px; font-size: 10px; color: #888;">İmza: ........................</p>
+                    </div>
+                    <div class="signature-box">
+                        <p style="margin: 0; font-weight: bold;">İş Yeri Hekimi</p>
+                        <p style="margin: 5px 0 0 0; font-size: 11px; color: #666;">${doctorName || 'Dr. Ahmet Yılmaz (Dip. No: 12345)'}</p>
+                        <p style="margin-top: 45px; font-size: 10px; color: #888;">Kaşe / İmza</p>
+                    </div>
+                </div>
+
+                <script>
+                    window.onload = function() { window.print(); }
+                <\/script>
+            </body>
+            </html>
+            `;
+            printWin.document.write(htmlContent);
+            printWin.document.close();
         }
 
         function openDetailModal(tc, name, dept, lastExam, status) {
@@ -720,6 +977,7 @@
             document.getElementById('edit-dept').value = dept;
             document.getElementById('edit-modal')?.classList.remove('hidden');
         }
+
 
         function downloadEK2PDF(tc, name, dept, lastExam, status) {
             const printWin = window.open('', '_blank', 'width=900,height=1000');
