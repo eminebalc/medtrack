@@ -466,6 +466,27 @@
         return (currentlyRenderedPatients && currentlyRenderedPatients.length > 0) ? currentlyRenderedPatients : allPatients;
       }
 
+      function formatDateForExport(val) {
+        if (!val || val === '-' || val === 'null' || val === 'undefined') return '-';
+        if (typeof val === 'string' && /^\d{2}\.\d{2}\.\d{4}$/.test(val.trim())) return val.trim();
+        const d = new Date(val);
+        if (!isNaN(d.getTime())) {
+          const day = String(d.getDate()).padStart(2, '0');
+          const month = String(d.getMonth() + 1).padStart(2, '0');
+          const year = d.getFullYear();
+          return `${day}.${month}.${year}`;
+        }
+        return String(val);
+      }
+
+      function formatStatusForExport(statusRaw) {
+        if (!statusRaw) return 'GÜNCEL';
+        const s = String(statusRaw).toUpperCase();
+        if (s.includes('GEÇMİŞ') || s.includes('EXPIRED')) return 'SÜRESİ GEÇMİŞ';
+        if (s.includes('YAKLAŞ') || s.includes('UPCOMING')) return 'YAKLAŞAN';
+        return 'GÜNCEL';
+      }
+
       document.getElementById('btn-export-excel')?.addEventListener('click', () => {
         const list = getExportPatientsList();
         if (!list || list.length === 0) {
@@ -473,16 +494,24 @@
           return;
         }
 
-        let csvContent = "\uFEFFTC Kimlik No;Adı Soyadı;Departman / Görev;Son Muayene;Gelecek Muayene;Durum\n";
+        let csvContent = "\uFEFFsep=;\n";
+        csvContent += "TC Kimlik No;Adı Soyadı;Departman;Görev / Unvan;Telefon;E-Posta;Son Muayene Tarihi;Gelecek Muayene Tarihi;Muayene Durumu\n";
+
         list.forEach(p => {
           const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
           const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
           const dept = p.Department || p.departman || p.dept || '-';
-          const lastExam = p.lastExam || p.son_muayene || '-';
-          const nextExam = p.nextExam || p.gelecek_muayene || '-';
-          const status = (p.durum || p.status || 'GÜNCEL').toUpperCase();
+          const job = p.JobTitle || p.unvan || p.gorev || '-';
+          const phone = p.Phone || p.telefon || '-';
+          const email = p.Email || p.eposta || '-';
+          const lastExam = formatDateForExport(p.lastExam || p.son_muayene || p.LastExamDate);
+          const nextExam = formatDateForExport(p.nextExam || p.gelecek_muayene || p.NextExamDate);
+          const status = formatStatusForExport(p.durum || p.status);
 
-          csvContent += `"${tc}";"${name.replace(/"/g, '""')}";"${dept.replace(/"/g, '""')}";"${lastExam}";"${nextExam}";"${status}"\n`;
+          const excelTC = tc !== '-' ? `="${tc}"` : '-';
+          const excelPhone = phone !== '-' ? `="${phone}"` : '-';
+
+          csvContent += `${excelTC};"${name.replace(/"/g, '""')}";"${dept.replace(/"/g, '""')}";"${job.replace(/"/g, '""')}";${excelPhone};"${email.replace(/"/g, '""')}";"${lastExam}";"${nextExam}";"${status}"\n`;
         });
 
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -510,15 +539,16 @@
           const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
           const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
           const dept = p.Department || p.departman || p.dept || '-';
-          const lastExam = p.lastExam || p.son_muayene || '-';
-          const nextExam = p.nextExam || p.gelecek_muayene || '-';
-          const status = (p.durum || p.status || 'GÜNCEL').toUpperCase();
+          const job = p.JobTitle || p.unvan || p.gorev || '-';
+          const lastExam = formatDateForExport(p.lastExam || p.son_muayene || p.LastExamDate);
+          const nextExam = formatDateForExport(p.nextExam || p.gelecek_muayene || p.NextExamDate);
+          const status = formatStatusForExport(p.durum || p.status);
 
           rowsHtml += `
             <tr>
               <td>${tc}</td>
               <td><strong>${name}</strong></td>
-              <td>${dept}</td>
+              <td>${dept} (${job})</td>
               <td>${lastExam}</td>
               <td>${nextExam}</td>
               <td>${status}</td>
