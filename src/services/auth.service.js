@@ -35,7 +35,7 @@ async function authenticateUser(email, password) {
     return verifyPassword(password, storedPassword);
 }
 
-async function registerUser({ fullName, email, password, role }) {
+async function registerUser({ fullName, email, password, role, title }) {
     const pool = await getPool();
 
     if (!pool) {
@@ -45,23 +45,32 @@ async function registerUser({ fullName, email, password, role }) {
     const existingUser = await pool
         .request()
         .input('eposta_input', sql.NVarChar, email)
-        .query('SELECT Eposta FROM Kullanicilar WHERE Eposta = @eposta_input');
+        .query('SELECT UserId FROM med.Users WHERE Email = @eposta_input OR Username = @eposta_input');
 
     if (existingUser.recordset.length > 0) {
         throw new EmailAlreadyExistsError();
     }
 
     const hashedPassword = await hashPassword(password);
+    const nameParts = (fullName || '').trim().split(' ');
+    const firstName = nameParts.slice(0, -1).join(' ') || nameParts[0];
+    const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+    const username = email.split('@')[0];
+    const userRole = role || title || 'İSG Uzmanı';
+    const userTitle = title || role || 'İSG Uzmanı';
 
     await pool
         .request()
-        .input('ad_soyad_input', sql.NVarChar, fullName)
-        .input('eposta_input', sql.NVarChar, email)
-        .input('sifre_input', sql.NVarChar, hashedPassword)
-        .input('rol_input', sql.NVarChar, role)
+        .input('username', sql.NVarChar, username)
+        .input('passwordHash', sql.NVarChar, hashedPassword)
+        .input('firstName', sql.NVarChar, firstName)
+        .input('lastName', sql.NVarChar, lastName)
+        .input('role', sql.NVarChar, userRole)
+        .input('title', sql.NVarChar, userTitle)
+        .input('email', sql.NVarChar, email)
         .query(`
-            INSERT INTO Kullanicilar (AdSoyad, Eposta, Sifre, Rol, OlusturmaTarihi)
-            VALUES (@ad_soyad_input, @eposta_input, @sifre_input, @rol_input, GETUTCDATE())
+            INSERT INTO med.Users (Username, PasswordHash, FirstName, LastName, Role, Title, Email, IsActive, CreatedAt)
+            VALUES (@username, @passwordHash, @firstName, @lastName, @role, @title, @email, 1, GETDATE())
         `);
 
     return true;

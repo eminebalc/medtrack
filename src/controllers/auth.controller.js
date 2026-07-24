@@ -42,11 +42,12 @@ async function login(req, res, next) {
 }
 
 async function register(req, res, next) {
-    const { fullName, email, password, passwordConfirm, role } = req.body;
+    const { fullName, email, password, passwordConfirm, title, role } = req.body;
+    const userRole = title || role;
 
     console.log('👉 Kayıt Denemesi - E-posta:', email);
 
-    if (!fullName || !email || !password || !passwordConfirm || !role) {
+    if (!fullName || !email || !password || !passwordConfirm || !userRole) {
         return res.status(400).send(REGISTER_FAILED_HTML('Lütfen tüm alanları doldurun.'));
     }
 
@@ -55,7 +56,7 @@ async function register(req, res, next) {
     }
 
     try {
-        await authService.registerUser({ fullName, email, password, role });
+        await authService.registerUser({ fullName, email, password, role: userRole, title: userRole });
         console.log('✅ Kayıt Başarılı!');
         return res.redirect('/?registered=true');
     } catch (error) {

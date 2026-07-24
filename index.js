@@ -242,6 +242,81 @@ app.post('/api/examinations', async (req, res) => {
     }
 });
 
+// 📌 Kayıt Olma Mantığı
+app.post('/register', async (req, res) => {
+    const { fullName, email, title, password, passwordConfirm } = req.body;
+
+    console.log("👉 Kayıt Denemesi - E-posta:", email);
+
+    if (!fullName || !email || !title || !password || !passwordConfirm) {
+        return res.status(400).send(`
+            <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+                <h3 style="color: #e74c3c;">Kayıt Başarısız!</h3>
+                <p>Lütfen tüm alanları doldurun.</p>
+                <a href="/register" style="color: #3498db; text-decoration: none; font-weight: bold;">Kayıt Ekranına Dön</a>
+            </div>
+        `);
+    }
+
+    if (password !== passwordConfirm) {
+        return res.status(400).send(`
+            <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+                <h3 style="color: #e74c3c;">Kayıt Başarısız!</h3>
+                <p>Şifreler eşleşmiyor.</p>
+                <a href="/register" style="color: #3498db; text-decoration: none; font-weight: bold;">Kayıt Ekranına Dön</a>
+            </div>
+        `);
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).send("Veritabanı bağlantısı şu anda hazır değil.");
+        }
+
+        // E-posta önceden kayıtlı mı kontrol et
+        const checkUser = await pool.request()
+            .input('eposta_input', sql.NVarChar, email)
+            .query('SELECT UserId FROM med.Users WHERE Email = @eposta_input OR Username = @eposta_input');
+
+        if (checkUser.recordset.length > 0) {
+            return res.status(409).send(`
+                <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+                    <h3 style="color: #e74c3c;">Kayıt Başarısız!</h3>
+                    <p>Bu e-posta adresi zaten kayıtlı.</p>
+                    <a href="/register" style="color: #3498db; text-decoration: none; font-weight: bold;">Kayıt Ekranına Dön</a>
+                </div>
+            `);
+        }
+
+        // Ad Soyad Ayrıştırma
+        const nameParts = fullName.trim().split(' ');
+        const firstName = nameParts.slice(0, -1).join(' ') || nameParts[0];
+        const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+        const username = email.split('@')[0];
+
+        await pool.request()
+            .input('username', sql.NVarChar, username)
+            .input('passwordHash', sql.NVarChar, password)
+            .input('firstName', sql.NVarChar, firstName)
+            .input('lastName', sql.NVarChar, lastName)
+            .input('role', sql.NVarChar, title)
+            .input('title', sql.NVarChar, title)
+            .input('email', sql.NVarChar, email)
+            .query(`
+                INSERT INTO med.Users (Username, PasswordHash, FirstName, LastName, Role, Title, Email, IsActive, CreatedAt)
+                VALUES (@username, @passwordHash, @firstName, @lastName, @role, @title, @email, 1, GETDATE())
+            `);
+
+        console.log(`✅ Kayıt Başarılı: ${email}`);
+        return res.redirect('/?registered=true');
+
+    } catch (error) {
+        console.error("Kayıt hatası:", error.message);
+        res.status(500).send("Veritabanı kaydı sırasında bir hata oluştu.");
+    }
+});
+
 // 📌 Giriş Doğrulama Mantığı
 app.post('/login', async (req, res) => {
     const { email, password } = req.body;
