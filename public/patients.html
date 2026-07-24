@@ -427,10 +427,8 @@
 
         if (allPatients.length === 0) {
           allPatients = [
-            { tc: "38429104112", name: "Mustafa Aksoy", dept: "Lojistik / Şoför", lastExam: "12.04.2025", nextExam: "12.04.2026", status: "GUNCEL" },
-            { tc: "12093485744", name: "Ayşe Yılmaz", dept: "Üretim / Montaj", lastExam: "05.01.2025", nextExam: "05.01.2026", status: "EXPIRED" },
-            { tc: "12345678901", name: "Mehmet Kaya", dept: "Üretim / Teknisyen", lastExam: "15.01.2025", nextExam: "15.01.2026", status: "EXPIRED" },
-            { tc: "98765432109", name: "Ayşe Demir", dept: "Lojistik / Sürücü", lastExam: "20.07.2025", nextExam: "30.07.2026", status: "UPCOMING" }
+            { IdentityNumber: '12345678901', FirstName: 'Mehmet', LastName: 'Kaya', Department: 'Üretim', JobTitle: 'Teknisyen', lastExam: '15.01.2025', nextExam: '15.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
+            { IdentityNumber: '98765432109', FirstName: 'Ayşe', LastName: 'Demir', Department: 'Lojistik', JobTitle: 'Sürücü', lastExam: '20.07.2025', nextExam: '30.07.2026', durum: 'YAKLAŞAN' }
           ];
           filterAndRender();
         }
