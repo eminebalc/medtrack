@@ -172,7 +172,10 @@
       <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 mb-6 shadow-sm flex flex-wrap items-center gap-4">
         <div class="flex-1 min-w-[280px] relative">
           <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant">search</span>
-          <input id="patient-search-input" class="w-full pl-10 pr-4 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary text-sm" placeholder="İsim, TCKN veya Departman ara..." type="text"/>
+          <input id="patient-search-input" class="w-full pl-10 pr-10 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary text-sm" placeholder="İsim, TCKN, Departman, Unvan veya Telefon ara..." type="text"/>
+          <button id="btn-clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant hover:text-error transition-colors">
+            <span class="material-symbols-outlined text-[18px]">cancel</span>
+          </button>
         </div>
         <div class="flex gap-3">
           <select id="filter-dept" class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
@@ -425,20 +428,50 @@
         }
       });
 
+      function trNormalize(str) {
+        if (!str) return '';
+        return String(str)
+          .replace(/İ/g, 'i')
+          .replace(/I/g, 'ı')
+          .replace(/Ğ/g, 'ğ')
+          .replace(/Ü/g, 'ü')
+          .replace(/Ş/g, 'ş')
+          .replace(/Ö/g, 'ö')
+          .replace(/Ç/g, 'ç')
+          .toLowerCase()
+          .trim();
+      }
+
       function filterAndRender() {
-        const query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        const deptVal = filterDept ? filterDept.value.toLowerCase() : '';
+        const query = searchInput ? trNormalize(searchInput.value) : '';
+        const deptVal = filterDept ? trNormalize(filterDept.value) : '';
         const statusVal = filterStatus ? filterStatus.value.toUpperCase() : '';
 
         const filtered = allPatients.filter(p => {
-          const tc = (p.IdentityNumber || p.tc_no || p.tc || '').toLowerCase();
-          const fullName = (p.FirstName ? (p.FirstName + ' ' + (p.LastName || '')) : (p.ad_soyad || p.name || '')).toLowerCase();
-          const dept = (p.Department || p.departman || p.dept || '').toLowerCase();
+          const tc = trNormalize(p.IdentityNumber || p.tc_no || p.tc);
+          const firstName = p.FirstName || '';
+          const lastName = p.LastName || '';
+          const fullName = trNormalize(firstName ? `${firstName} ${lastName}` : (p.ad_soyad || p.name || ''));
+          const dept = trNormalize(p.Department || p.departman || p.dept);
+          const job = trNormalize(p.JobTitle || p.unvan || p.gorev);
+          const phone = trNormalize(p.Phone || p.telefon);
+          const email = trNormalize(p.Email || p.eposta);
           const status = (p.durum || p.status || 'GUNCEL').toUpperCase();
 
-          const matchesQuery = !query || tc.includes(query) || fullName.includes(query) || dept.includes(query);
+          const matchesQuery = !query || 
+            tc.includes(query) || 
+            fullName.includes(query) || 
+            dept.includes(query) || 
+            job.includes(query) || 
+            phone.includes(query) || 
+            email.includes(query);
+
           const matchesDept = !deptVal || dept.includes(deptVal);
-          const matchesStatus = !statusVal || status.includes(statusVal) || (statusVal === 'GUNCEL' && (status === 'GÜNCEL' || status === 'GUNCEL')) || (statusVal === 'EXPIRED' && status.includes('GEÇMİŞ')) || (statusVal === 'UPCOMING' && status.includes('YAKLAŞ'));
+          const matchesStatus = !statusVal || 
+            status.includes(statusVal) || 
+            (statusVal === 'GUNCEL' && (status === 'GÜNCEL' || status === 'GUNCEL')) || 
+            (statusVal === 'EXPIRED' && status.includes('GEÇMİŞ')) || 
+            (statusVal === 'UPCOMING' && status.includes('YAKLAŞ'));
 
           return matchesQuery && matchesDept && matchesStatus;
         });
@@ -685,6 +718,7 @@
       }
 
       const btnResetFilters = document.getElementById('btn-reset-filters');
+      const btnClearSearch = document.getElementById('btn-clear-search');
 
       function updateFilterBtnState() {
         const hasQuery = searchInput && searchInput.value.trim() !== '';
@@ -704,14 +738,29 @@
         }
       }
 
+      searchInput?.addEventListener('input', () => {
+        if (searchInput.value.trim().length > 0) {
+          btnClearSearch?.classList.remove('hidden');
+        } else {
+          btnClearSearch?.classList.add('hidden');
+        }
+        filterAndRender();
+      });
+
+      btnClearSearch?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        btnClearSearch?.classList.add('hidden');
+        filterAndRender();
+      });
+
       btnResetFilters?.addEventListener('click', () => {
         if (searchInput) searchInput.value = '';
         if (filterDept) filterDept.value = '';
         if (filterStatus) filterStatus.value = '';
+        btnClearSearch?.classList.add('hidden');
         filterAndRender();
       });
 
-      searchInput?.addEventListener('input', filterAndRender);
       filterDept?.addEventListener('change', filterAndRender);
       filterStatus?.addEventListener('change', filterAndRender);
 
