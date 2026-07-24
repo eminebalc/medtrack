@@ -13,6 +13,16 @@ const PORT = process.env.PORT || 8080;
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// ---------------------- ROTALAR (ROUTES) ----------------------
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'index.html')));
+app.get('/register', (req, res) => res.sendFile(path.join(__dirname, 'public', 'register.html')));
+app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
+app.get('/patients', (req, res) => res.sendFile(path.join(__dirname, 'public', 'patients.html')));
+app.get('/examinations', (req, res) => res.sendFile(path.join(__dirname, 'public', 'new-examination.html')));
+app.get('/new-examination', (req, res) => res.sendFile(path.join(__dirname, 'public', 'new-examination.html')));
+app.get('/vaccinations', (req, res) => res.sendFile(path.join(__dirname, 'public', 'vaccinations.html')));
+app.get('/referrals', (req, res) => res.sendFile(path.join(__dirname, 'public', 'referrals.html')));
+
 // public klasöründeki statik dosyaları (HTML, CSS, JS) dışarı servis et
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -146,37 +156,6 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
         console.error('❌ Veritabanı bağlantı hatası:', err.message);
         return null;
     });
-
-// ---------------------- ROTALAR (ROUTES) ----------------------
-
-// Ana Sayfa Giriş Rotası
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
-
-// Kayıt Ol Sayfası Rotası
-app.get('/register', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'register.html'));
-});
-
-// Kontrol Paneli Rotası
-app.get('/dashboard', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
-});
-
-// Hastalar Sayfası Rotası
-app.get('/patients', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'patients.html'));
-});
-
-// Muayene Oluştur Sayfası Rotası
-app.get('/examinations', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'new-examination.html'));
-});
-
-app.get('/new-examination', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'new-examination.html'));
-});
 
 // ---------------------- API ENDPOINTS ----------------------
 
