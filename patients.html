@@ -142,11 +142,25 @@
           <h2 class="text-2xl font-bold text-primary">Hastalar</h2>
           <p class="text-sm text-on-surface-variant mt-1">Sistemde toplam <span id="total-patient-count" class="font-bold text-on-surface">1.240 Kayıt</span> bulunmaktadır.</p>
         </div>
-        <div class="flex gap-3">
-          <button class="px-4 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed transition-colors">
-            <span class="material-symbols-outlined text-[18px]">file_export</span>
-            Dışa Aktar
-          </button>
+        <div class="flex gap-3 relative">
+          <div class="relative">
+            <button id="btn-export-toggle" class="px-4 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95">
+              <span class="material-symbols-outlined text-[18px]">file_export</span>
+              Dışa Aktar
+              <span class="material-symbols-outlined text-[16px]">expand_more</span>
+            </button>
+            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-2xl z-50 py-1 divide-y divide-outline-variant">
+              <button id="btn-export-excel" class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
+                <span class="material-symbols-outlined text-tertiary text-sm">table_view</span> Excel (.csv) İndir
+              </button>
+              <button id="btn-export-pdf" class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
+                <span class="material-symbols-outlined text-error text-sm">picture_as_pdf</span> PDF Rapor Oluştur
+              </button>
+              <button id="btn-export-json" class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
+                <span class="material-symbols-outlined text-secondary text-sm">code</span> JSON İndir
+              </button>
+            </div>
+          </div>
           <button id="btn-add-patient" class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm flex items-center gap-2 shadow-sm hover:opacity-90 active:scale-95 transition-all">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
             Yeni Hasta Ekle
@@ -429,8 +443,159 @@
           return matchesQuery && matchesDept && matchesStatus;
         });
 
+        currentlyRenderedPatients = filtered;
         renderTable(filtered);
       }
+
+      // Dışa Aktar İşlemleri
+      let currentlyRenderedPatients = [];
+
+      const exportToggleBtn = document.getElementById('btn-export-toggle');
+      const exportDropdown = document.getElementById('export-dropdown');
+
+      exportToggleBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        exportDropdown?.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', () => {
+        exportDropdown?.classList.add('hidden');
+      });
+
+      function getExportPatientsList() {
+        return (currentlyRenderedPatients && currentlyRenderedPatients.length > 0) ? currentlyRenderedPatients : allPatients;
+      }
+
+      document.getElementById('btn-export-excel')?.addEventListener('click', () => {
+        const list = getExportPatientsList();
+        if (!list || list.length === 0) {
+          alert('Dışa aktarılacak hasta kaydı bulunamadı.');
+          return;
+        }
+
+        let csvContent = "\uFEFFTC Kimlik No;Adı Soyadı;Departman / Görev;Son Muayene;Gelecek Muayene;Durum\n";
+        list.forEach(p => {
+          const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
+          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
+          const dept = p.Department || p.departman || p.dept || '-';
+          const lastExam = p.lastExam || p.son_muayene || '-';
+          const nextExam = p.nextExam || p.gelecek_muayene || '-';
+          const status = (p.durum || p.status || 'GÜNCEL').toUpperCase();
+
+          csvContent += `"${tc}";"${name.replace(/"/g, '""')}";"${dept.replace(/"/g, '""')}";"${lastExam}";"${nextExam}";"${status}"\n`;
+        });
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        link.setAttribute('href', url);
+        link.setAttribute('download', `MedTrack_Hasta_Listesi_${dateStr}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        exportDropdown?.classList.add('hidden');
+      });
+
+      document.getElementById('btn-export-pdf')?.addEventListener('click', () => {
+        const list = getExportPatientsList();
+        if (!list || list.length === 0) {
+          alert('Dışa aktarılacak hasta kaydı bulunamadı.');
+          return;
+        }
+
+        const printWin = window.open('', '_blank', 'width=950,height=1000');
+        let rowsHtml = '';
+        list.forEach(p => {
+          const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
+          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
+          const dept = p.Department || p.departman || p.dept || '-';
+          const lastExam = p.lastExam || p.son_muayene || '-';
+          const nextExam = p.nextExam || p.gelecek_muayene || '-';
+          const status = (p.durum || p.status || 'GÜNCEL').toUpperCase();
+
+          rowsHtml += `
+            <tr>
+              <td>${tc}</td>
+              <td><strong>${name}</strong></td>
+              <td>${dept}</td>
+              <td>${lastExam}</td>
+              <td>${nextExam}</td>
+              <td>${status}</td>
+            </tr>
+          `;
+        });
+
+        const htmlContent = `
+        <!DOCTYPE html>
+        <html lang="tr">
+        <head>
+          <meta charset="UTF-8">
+          <title>MedTrack - Hasta Listesi Raporu</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 30px; color: #111; }
+            .header { text-align: center; border-bottom: 2px solid #104c89; padding-bottom: 10px; margin-bottom: 20px; }
+            .header h2 { margin: 0; color: #104c89; }
+            .header p { margin: 5px 0 0 0; font-size: 12px; color: #555; }
+            table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px; }
+            th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+            th { background: #f4f7fa; color: #104c89; font-weight: bold; }
+            tr:nth-child(even) { background: #fafafa; }
+            .footer { margin-top: 30px; text-align: right; font-size: 11px; color: #777; }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h2>MedTrack İş Sağlığı & Güvenliği Platformu</h2>
+            <p>Çalışan / Hasta Muayene Durum Raporu — Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')}</p>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>TC Kimlik No</th>
+                <th>Adı Soyadı</th>
+                <th>Departman / Görev</th>
+                <th>Son Muayene</th>
+                <th>Gelecek Muayene</th>
+                <th>Durum</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rowsHtml}
+            </tbody>
+          </table>
+          <div class="footer">
+            <p>Toplam Kayıt: ${list.length} | MedTrack OHS System</p>
+          </div>
+          <script>
+            window.onload = function() { window.print(); };
+          <\/script>
+        </body>
+        </html>
+        `;
+
+        printWin.document.write(htmlContent);
+        printWin.document.close();
+        exportDropdown?.classList.add('hidden');
+      });
+
+      document.getElementById('btn-export-json')?.addEventListener('click', () => {
+        const list = getExportPatientsList();
+        if (!list || list.length === 0) {
+          alert('Dışa aktarılacak hasta kaydı bulunamadı.');
+          return;
+        }
+
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(list, null, 2));
+        const link = document.createElement('a');
+        const dateStr = new Date().toISOString().slice(0, 10);
+        link.setAttribute('href', dataStr);
+        link.setAttribute('download', `MedTrack_Hasta_Listesi_${dateStr}.json`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        exportDropdown?.classList.add('hidden');
+      });
 
       function renderTable(patients) {
         if (!tableBody) return;
