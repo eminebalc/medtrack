@@ -142,6 +142,10 @@
                 <span class="material-symbols-outlined">vaccines</span>
                 <span>Aşı Takibi</span>
             </a>
+            <a id="nav-referrals-link" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/dashboard?filter=referral" onclick="filterCategory('referral');">
+                <span class="material-symbols-outlined text-purple-600">local_hospital</span>
+                <span>Sevk İşlemleri</span>
+            </a>
             <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
                 <span class="material-symbols-outlined">analytics</span>
                 <span>Analizler</span>
@@ -548,6 +552,10 @@
         }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('filter') === 'referral') {
+                currentFilter = 'referral';
+            }
             await loadHastalarData();
 
             const searchInput = document.getElementById('searchInput');
