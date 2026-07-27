@@ -32,6 +32,8 @@ app.get('/examinations', (req, res) => res.sendFile(path.join(__dirname, 'public
 app.get('/new-examination', (req, res) => res.sendFile(path.join(__dirname, 'public', 'new-examination.html')));
 app.get('/vaccinations', (req, res) => res.sendFile(path.join(__dirname, 'public', 'vaccinations.html')));
 app.get('/referrals', (req, res) => res.sendFile(path.join(__dirname, 'public', 'referrals.html')));
+app.get('/lab-results', (req, res) => res.sendFile(path.join(__dirname, 'public', 'lab-results.html')));
+app.get('/medicines', (req, res) => res.sendFile(path.join(__dirname, 'public', 'medicines.html')));
 
 // Tarayıcı & CDN Önbelleğini Devre Dışı Bırak (Canlıda Anında Güncellenme İçin)
 app.use((req, res, next) => {
@@ -74,6 +76,18 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         DoseNumber INT NULL,
                         AdministeredDate DATE NULL,
                         NextDoseDate DATE NULL,
+                        CreatedAt DATETIME DEFAULT GETDATE()
+                    );
+                END
+
+                IF OBJECT_ID('med.Medicines', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.Medicines (
+                        MedicineID INT IDENTITY(1,1) PRIMARY KEY,
+                        Barcode VARCHAR(50) NULL,
+                        MedicineName NVARCHAR(200) NOT NULL,
+                        ActiveIngredient NVARCHAR(200) NULL,
+                        ATC_Code VARCHAR(20) NULL,
                         CreatedAt DATETIME DEFAULT GETDATE()
                     );
                 END
@@ -127,6 +141,20 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'FeedbackDate')
                     EXEC('ALTER TABLE med.Referrals ADD FeedbackDate DATETIME NULL;');
             `);
+
+                const checkMed = await pool.request().query("SELECT COUNT(*) AS total FROM med.Medicines");
+                if (checkMed.recordset[0].total === 0) {
+                    await pool.request().query(`
+                        INSERT INTO med.Medicines (Barcode, MedicineName, ActiveIngredient, ATC_Code)
+                        VALUES 
+                        (N'8699540010012', N'Arveles 25mg Tablet', N'Deksketoprofen', N'M01AE17'),
+                        (N'8699520020023', N'Augmentin BID 1000mg Film Tablet', N'Amoksisilin + Klavulanik Asit', N'J01CR02'),
+                        (N'8699510030034', N'Parol 500mg Tablet', N'Parasetamol', N'N02BE01'),
+                        (N'8699530040045', N'Adrenalin 1mg/ml Ampul', N'Adrenalin (Epinefrin)', N'C01CA24'),
+                        (N'8699560050056', N'Ventolin Inhaler 100mcg', N'Salbutamol', N'R03AC02');
+                    `);
+                    console.log('💊 [medtrack] med.Medicines tablosu otomatik örnek verilerle dolduruldu.');
+                }
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
             if (checkVac.recordset[0].total === 0) {
@@ -708,6 +736,79 @@ app.delete('/api/vaccinations/:id', async (req, res) => {
     } catch (error) {
         console.error("Aşı silme hatası:", error.message);
         res.status(500).json({ error: "Aşı kaydı silinemedi." });
+    }
+});
+
+// 💊 İlaç Listesi API Endpoints (med.Medicines)
+app.get('/api/medicines', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const result = await pool.request().query(`
+            SELECT 
+                MedicineID,
+                ISNULL(Barcode, N'-') AS Barcode,
+                MedicineName,
+                ISNULL(ActiveIngredient, N'-') AS ActiveIngredient,
+                ISNULL(ATC_Code, N'-') AS ATC_Code,
+                CONVERT(VARCHAR(10), CreatedAt, 104) AS CreatedAt
+            FROM med.Medicines
+            ORDER BY MedicineName ASC;
+        `);
+        return res.json(result.recordset);
+    } catch (err) {
+        console.error("GET /api/medicines SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Veritabanından ilaç listesi çekilemedi: " + err.message });
+    }
+});
+
+app.post('/api/medicines', async (req, res) => {
+    const { Barcode, MedicineName, ActiveIngredient, ATC_Code } = req.body;
+    if (!MedicineName || !MedicineName.trim()) {
+        return res.status(400).json({ error: "İlaç Adı (MedicineName) zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('Barcode', sql.VarChar(50), Barcode ? Barcode.trim() : null);
+        request.input('MedicineName', sql.NVarChar(200), MedicineName.trim());
+        request.input('ActiveIngredient', sql.NVarChar(200), ActiveIngredient ? ActiveIngredient.trim() : null);
+        request.input('ATC_Code', sql.VarChar(20), ATC_Code ? ATC_Code.trim() : null);
+
+        const result = await request.query(`
+            INSERT INTO med.Medicines (Barcode, MedicineName, ActiveIngredient, ATC_Code)
+            VALUES (@Barcode, @MedicineName, @ActiveIngredient, @ATC_Code);
+            SELECT SCOPE_IDENTITY() AS MedicineID;
+        `);
+
+        return res.status(201).json({
+            message: "Yeni ilaç başarıyla veritabanına eklendi",
+            MedicineID: result.recordset[0].MedicineID
+        });
+    } catch (err) {
+        console.error("POST /api/medicines SQL Hatası:", err.message);
+        return res.status(500).json({ error: "İlaç eklenirken sunucu hatası oluştu: " + err.message });
+    }
+});
+
+app.delete('/api/medicines/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('MedicineID', sql.Int, parseInt(id));
+        await request.query(`DELETE FROM med.Medicines WHERE MedicineID = @MedicineID;`);
+
+        return res.json({ message: "İlaç kaydı başarıyla silindi." });
+    } catch (err) {
+        console.error("DELETE /api/medicines SQL Hatası:", err.message);
+        return res.status(500).json({ error: "İlaç silinirken hata oluştu: " + err.message });
     }
 });
 
