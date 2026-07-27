@@ -824,24 +824,38 @@ app.post('/api/examinations', async (req, res) => {
 });
 
 // 📌 Tetkikler / Laboratuvar Sonuçları API
-app.get('/api/lab-results', async (req, res) => {
+const getLabResultsHandler = async (req, res) => {
     try {
         const pool = await poolPromise;
         if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
 
-        const result = await pool.request().query(`
+        const hasTestID = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.LabResults') AND name = 'TestID'");
+        const hasTestType = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.LabResults') AND name = 'TestType'");
+        const hasAttachment = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.LabResults') AND name = 'AttachmentPath'");
+
+        const testIdCol = hasTestID.recordset.length > 0 ? 'ISNULL(lr.TestID, lr.LabResultID)' : 'lr.LabResultID';
+        const testTypeCol = hasTestType.recordset.length > 0 ? 'COALESCE(lr.TestType, lr.TestName, N\'Tetkik\')' : 'ISNULL(lr.TestName, N\'Tetkik\')';
+        const attachCol = hasAttachment.recordset.length > 0 ? 'ISNULL(lr.AttachmentPath, N\'\')' : 'N\'\'';
+
+        const query = `
             SELECT 
-                lr.LabResultID,
-                e.ExaminationId,
-                p.PatientId,
-                p.IdentityNumber,
-                p.FirstName,
-                p.LastName,
-                ISNULL(p.Department, N'Genel') AS Department,
-                ISNULL(p.JobTitle, N'Çalışan') AS JobTitle,
-                lr.TestName,
+                ${testIdCol} AS TestID,
+                ${testIdCol} AS LabResultID,
+                lr.ExaminationID,
+                ${testTypeCol} AS TestType,
+                ${testTypeCol} AS TestName,
                 lr.ResultValue,
                 ISNULL(CONVERT(VARCHAR(10), lr.TestDate, 120), CONVERT(VARCHAR(10), GETDATE(), 120)) AS TestDate,
+                ${attachCol} AS AttachmentPath,
+                p.PatientID,
+                p.PatientId,
+                CONCAT(ISNULL(p.FirstName, N''), N' ', ISNULL(p.LastName, N'')) AS PatientFullName,
+                ISNULL(p.FirstName, N'') AS FirstName,
+                ISNULL(p.LastName, N'') AS LastName,
+                ISNULL(p.IdentityNumber, N'-') AS NationalId,
+                ISNULL(p.IdentityNumber, N'-') AS IdentityNumber,
+                ISNULL(p.Department, N'Genel') AS Department,
+                ISNULL(p.JobTitle, N'Çalışan') AS JobTitle,
                 COALESCE(r.ReferredHospital, N'Şehir Hastanesi') AS ReferredHospital,
                 COALESCE(e.ResultStatus, N'Hekime Teslim Edildi') AS ResultStatus,
                 CASE 
@@ -852,18 +866,22 @@ app.get('/api/lab-results', async (req, res) => {
                 END AS Evaluation,
                 N'70 - 100 mg/dL' AS ReferenceRange
             FROM med.LabResults lr
-            INNER JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationId
-            INNER JOIN med.Patients p ON e.PatientId = p.PatientId
-            LEFT JOIN med.Referrals r ON e.ExaminationId = r.ExaminationID
-            ORDER BY lr.LabResultID DESC
-        `);
+            LEFT JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationID OR lr.ExaminationID = e.ExaminationId
+            LEFT JOIN med.Patients p ON e.PatientID = p.PatientID OR e.PatientId = p.PatientId
+            LEFT JOIN med.Referrals r ON e.ExaminationID = r.ExaminationID OR e.ExaminationId = r.ExaminationID
+            ORDER BY lr.TestDate DESC;
+        `;
 
+        const result = await pool.request().query(query);
         res.json(result.recordset);
     } catch (error) {
         console.error("Lab sonuçları getirme hatası:", error.message);
-        res.status(500).json({ error: "Veri çekilemedi." });
+        res.status(500).json({ error: "Veri çekilemedi: " + error.message });
     }
-});
+};
+
+app.get('/api/lab-results', getLabResultsHandler);
+app.get('/api/tests', getLabResultsHandler);
 
 app.post('/api/lab-results', async (req, res) => {
     try {

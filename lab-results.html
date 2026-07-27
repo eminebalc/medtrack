@@ -594,57 +594,69 @@
       }
 
       tbody.innerHTML = data.map(item => {
-        const initials = `${item.FirstName.charAt(0)}${item.LastName.charAt(0)}`.toUpperCase();
-        
+        const fullName = item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`.trim() || 'İsimsiz Çalışan';
+        const testName = item?.TestType || item?.TestName || 'Genel Tetkik';
+        const resultVal = item?.ResultValue || 'Normal';
+        const nationalId = item?.NationalId || item?.IdentityNumber || '-';
+        const dept = item?.Department || 'Genel';
+        const testId = item?.TestID || item?.LabResultID || 0;
+
+        const nameParts = fullName.split(' ');
+        const initials = nameParts.length >= 2 
+          ? `${nameParts[0].charAt(0)}${nameParts[nameParts.length - 1].charAt(0)}`.toUpperCase() 
+          : fullName.slice(0, 2).toUpperCase();
+
         // Değer Rozeti Stil Kontrolü
         let valueBadge = '';
-        if (item.Evaluation === 'Yüksek') {
+        const evalState = item?.Evaluation || 'Normal';
+        if (evalState === 'Yüksek') {
           valueBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-container text-error text-[12px] font-bold">
-            <span class="material-symbols-outlined text-[14px]">arrow_upward</span> ${item.ResultValue}
+            <span class="material-symbols-outlined text-[14px]">arrow_upward</span> ${resultVal}
           </div>`;
-        } else if (item.Evaluation === 'Düşük') {
+        } else if (evalState === 'Düşük') {
           valueBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary text-[12px] font-bold">
-            <span class="material-symbols-outlined text-[14px]">arrow_downward</span> ${item.ResultValue}
+            <span class="material-symbols-outlined text-[14px]">arrow_downward</span> ${resultVal}
           </div>`;
-        } else if (item.Evaluation === 'Bekleniyor') {
+        } else if (evalState === 'Bekleniyor') {
           valueBadge = `<span class="text-table-data text-on-surface-variant italic">İşleniyor...</span>`;
         } else {
           valueBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant text-[12px] font-bold">
-            <span class="material-symbols-outlined text-[14px]">check</span> ${item.ResultValue}
+            <span class="material-symbols-outlined text-[14px]">check</span> ${resultVal}
           </div>`;
         }
 
         // Teslim Durumu Rozet Stili
         let statusBadge = '';
-        if (item.ResultStatus === 'Hekime Teslim Edildi') {
+        const resStatus = item?.ResultStatus || 'Hekime Teslim Edildi';
+        if (resStatus === 'Hekime Teslim Edildi') {
           statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-tertiary-fixed text-on-tertiary-fixed-variant uppercase tracking-tighter">Hekime Teslim Edildi</span>`;
-        } else if (item.ResultStatus === 'Hastaneden Geldi') {
+        } else if (resStatus === 'Hastaneden Geldi') {
           statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-tertiary-fixed/70 text-on-tertiary-fixed-variant uppercase tracking-tighter">Hastaneden Geldi</span>`;
         } else {
           statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant uppercase tracking-tighter">Bekleniyor</span>`;
         }
 
-        const isSelected = item.LabResultID === selectedResultId ? 'bg-primary/10 border-l-4 border-primary' : '';
+        const isSelected = testId === selectedResultId ? 'bg-primary/10 border-l-4 border-primary' : '';
 
         return `
-          <tr class="hover:bg-primary/5 transition-colors cursor-pointer group ${isSelected}" onclick="selectLabItem(${item.LabResultID})">
+          <tr class="hover:bg-primary/5 transition-colors cursor-pointer group ${isSelected}" onclick="selectLabItem(${testId})">
             <td class="px-4 py-4">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[12px]">
                   ${initials}
                 </div>
                 <div>
-                  <span class="text-body-md font-bold text-on-surface block">${item.FirstName} ${item.LastName}</span>
-                  <span class="text-[10px] text-on-surface-variant">${item.Department || 'Genel'} • TCKN: ${item.IdentityNumber || '-'}</span>
+                  <span class="text-body-md font-bold text-on-surface block">${fullName}</span>
+                  <span class="text-[10px] text-on-surface-variant">${dept} • TCKN: ${nationalId}</span>
                 </div>
               </div>
             </td>
-            <td class="px-4 py-4 text-table-data text-on-surface-variant font-medium">${item.TestName}</td>
-            <td class="px-4 py-4 text-table-data text-on-surface-variant">${item.ReferredHospital || 'İşyeri Sağlık Birimi'}</td>
+            <td class="px-4 py-4 text-table-data text-on-surface-variant font-medium">${testName}</td>
+            <td class="px-4 py-4 text-table-data text-on-surface-variant">${item?.ReferredHospital || 'İşyeri Sağlık Birimi'}</td>
             <td class="px-4 py-4 text-center">${valueBadge}</td>
             <td class="px-4 py-4">${statusBadge}</td>
             <td class="px-4 py-4">
-              <button onclick="event.stopPropagation(); selectLabItem(${item.LabResultID})" class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors" title="Detay İncele">
+              <button onclick="event.stopPropagation(); selectLabItem(${testId})" class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors" title="Detay İncele">
                 visibility
               </button>
             </td>
@@ -655,9 +667,10 @@
 
     // Üst Bento Özet Kartlarını Hesapla ve Güncelle
     function updateSummaryStats(data) {
-      const pendingCount = data.filter(item => item.ResultStatus === 'Bekleniyor' || item.Evaluation === 'Bekleniyor').length;
-      const abnormalCount = data.filter(item => item.Evaluation === 'Yüksek' || item.Evaluation === 'Düşük').length;
-      const completedCount = data.filter(item => item.ResultStatus === 'Hekime Teslim Edildi' || item.ResultStatus === 'Hastaneden Geldi').length;
+      if (!data) return;
+      const pendingCount = data.filter(item => item?.ResultStatus === 'Bekleniyor' || item?.Evaluation === 'Bekleniyor').length;
+      const abnormalCount = data.filter(item => item?.Evaluation === 'Yüksek' || item?.Evaluation === 'Düşük').length;
+      const completedCount = data.filter(item => item?.ResultStatus === 'Hekime Teslim Edildi' || item?.ResultStatus === 'Hastaneden Geldi').length;
 
       document.getElementById('stat-pending').innerText = String(pendingCount).padStart(2, '0');
       document.getElementById('stat-abnormal').innerText = String(abnormalCount).padStart(2, '0');
@@ -667,7 +680,7 @@
     // Detay Paneli (Sağ Yan Kart) Güncelleme
     function selectLabItem(id) {
       selectedResultId = id;
-      const item = labResultsState.find(x => x.LabResultID === id);
+      const item = labResultsState.find(x => (x.TestID === id || x.LabResultID === id));
       if (item) {
         updateQuickView(item);
         renderTable(getFilteredData());
@@ -675,57 +688,66 @@
     }
 
     function updateQuickView(item) {
-      document.getElementById('qv-employee').innerText = `${item.FirstName} ${item.LastName}`;
-      document.getElementById('qv-test').innerText = `${item.TestName} GEÇMİŞİ`;
-      document.getElementById('qv-ref-range').innerText = item.ReferenceRange || "Belirtilmemiş";
-      document.getElementById('qv-last-val').innerText = item.ResultValue || "-";
-      document.getElementById('qv-date').innerText = item.TestDate || "-";
-      document.getElementById('qv-dept').innerText = `${item.Department || 'Genel'} / ${item.JobTitle || 'Çalışan'}`;
+      if (!item) return;
+      const fullName = item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`.trim() || 'İsimsiz Çalışan';
+      const testName = item?.TestType || item?.TestName || 'Tetkik';
+
+      document.getElementById('qv-employee').innerText = fullName;
+      document.getElementById('qv-test').innerText = `${testName} GEÇMİŞİ`;
+      document.getElementById('qv-ref-range').innerText = item?.ReferenceRange || "Belirtilmemiş";
+      document.getElementById('qv-last-val').innerText = item?.ResultValue || "-";
+      document.getElementById('qv-date').innerText = item?.TestDate || "-";
+      document.getElementById('qv-dept').innerText = `${item?.Department || 'Genel'} / ${item?.JobTitle || 'Çalışan'}`;
 
       // Trend Çizgisi Rengi ve Noktası Kontrolü
       const trendPath = document.getElementById('qv-trend-path');
       const lastPoint = document.getElementById('qv-latest-point');
-      if (item.Evaluation === 'Yüksek' || item.Evaluation === 'Düşük') {
-        trendPath.setAttribute('stroke', '#ba1a1a');
-        lastPoint.setAttribute('fill', '#ba1a1a');
-      } else {
-        trendPath.setAttribute('stroke', '#00478d');
-        lastPoint.setAttribute('fill', '#00478d');
-      }
+      if (trendPath && lastPoint) {
+        if (item?.Evaluation === 'Yüksek' || item?.Evaluation === 'Düşük') {
+          trendPath.setAttribute('stroke', '#ba1a1a');
+          lastPoint.setAttribute('fill', '#ba1a1a');
+        } else {
+          trendPath.setAttribute('stroke', '#00478d');
+          lastPoint.setAttribute('fill', '#00478d');
+        }
 
-      // Animasyonu yeniden başlat
-      trendPath.style.animation = 'none';
-      trendPath.offsetHeight; // reflow
-      trendPath.style.animation = null;
+        // Animasyonu yeniden başlat
+        trendPath.style.animation = 'none';
+        trendPath.offsetHeight; // reflow
+        trendPath.style.animation = null;
+      }
     }
 
     // Filtreleme ve Arama Mantığı
     function getFilteredData() {
-      const searchVal = document.getElementById('global-search').value.toLowerCase().trim();
-      const testTypeVal = document.getElementById('filter-test-type').value;
-      const dateVal = document.getElementById('filter-date').value;
-      const sortVal = document.getElementById('sort-order').value;
+      const searchVal = document.getElementById('global-search')?.value.toLowerCase().trim() || '';
+      const testTypeVal = document.getElementById('filter-test-type')?.value || 'ALL';
+      const dateVal = document.getElementById('filter-date')?.value || '';
+      const sortVal = document.getElementById('sort-order')?.value || 'newest';
 
       let result = labResultsState.filter(item => {
-        const fullName = `${item.FirstName} ${item.LastName}`.toLowerCase();
+        const fullName = (item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`).toLowerCase();
+        const testName = (item?.TestType || item?.TestName || '').toLowerCase();
+        const nationalId = item?.NationalId || item?.IdentityNumber || '';
+
         const matchesSearch = !searchVal || 
                               fullName.includes(searchVal) || 
-                              (item.IdentityNumber && item.IdentityNumber.includes(searchVal)) ||
-                              item.TestName.toLowerCase().includes(searchVal);
+                              nationalId.includes(searchVal) ||
+                              testName.includes(searchVal);
         
-        const matchesTest = testTypeVal === 'ALL' || item.TestName === testTypeVal;
-        const matchesDate = !dateVal || item.TestDate === dateVal;
+        const matchesTest = testTypeVal === 'ALL' || (item?.TestType === testTypeVal || item?.TestName === testTypeVal);
+        const matchesDate = !dateVal || item?.TestDate === dateVal;
 
         return matchesSearch && matchesTest && matchesDate;
       });
 
       // Sıralama
       if (sortVal === 'newest') {
-        result.sort((a, b) => new Date(b.TestDate) - new Date(a.TestDate));
+        result.sort((a, b) => new Date(b?.TestDate || 0) - new Date(a?.TestDate || 0));
       } else if (sortVal === 'oldest') {
-        result.sort((a, b) => new Date(a.TestDate) - new Date(b.TestDate));
+        result.sort((a, b) => new Date(a?.TestDate || 0) - new Date(b?.TestDate || 0));
       } else if (sortVal === 'name') {
-        result.sort((a, b) => a.FirstName.localeCompare(b.FirstName));
+        result.sort((a, b) => (a?.PatientFullName || a?.FirstName || '').localeCompare(b?.PatientFullName || b?.FirstName || ''));
       }
 
       return result;
@@ -733,7 +755,8 @@
 
     function populateTestFilterOptions() {
       const select = document.getElementById('filter-test-type');
-      const uniqueTests = [...new Set(labResultsState.map(i => i.TestName))];
+      if (!select) return;
+      const uniqueTests = [...new Set(labResultsState.map(i => i?.TestType || i?.TestName).filter(Boolean))];
       select.innerHTML = '<option value="ALL">Tüm Test Türleri</option>' + 
         uniqueTests.map(t => `<option value="${t}">${t}</option>`).join('');
     }
