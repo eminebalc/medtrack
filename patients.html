@@ -84,6 +84,10 @@
         <span class="material-symbols-outlined">vaccines</span>
         <span class="text-sm">Aşı Takibi</span>
       </a>
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/referrals">
+        <span class="material-symbols-outlined text-purple-600">local_hospital</span>
+        <span class="text-sm">Sevk İşlemleri</span>
+      </a>
       <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/analytics">
         <span class="material-symbols-outlined">analytics</span>
         <span class="text-sm">Analizler</span>
@@ -746,6 +750,12 @@
 
           const tr = document.createElement('tr');
           tr.className = "hover:bg-surface-container-low/50 transition-colors cursor-pointer";
+          const refBadgeHtml = (p.hasActiveReferral === 1 || p.hasActiveReferral === true || p.hasActiveReferral === '1') ? `
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300 text-[10px] font-bold uppercase" title="Aktif hastane sevki bulunmaktadır">
+              <span class="material-symbols-outlined text-[13px]">local_hospital</span> Sevk Edildi
+            </span>
+          ` : '';
+
           tr.innerHTML = `
             <td class="px-6 py-3 font-mono text-xs text-on-surface-variant">${tc}</td>
             <td class="px-6 py-3 font-semibold text-on-surface">${name}</td>
@@ -753,9 +763,15 @@
             <td class="px-6 py-3">${lastExam}</td>
             <td class="px-6 py-3 font-bold ${statusText === 'SÜRESİ GEÇMİŞ' ? 'text-error' : ''}">${nextExam}</td>
             <td class="px-6 py-3">
-              <span class="status-badge ${badgeClass}">${statusText}</span>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="status-badge ${badgeClass}">${statusText}</span>
+                ${refBadgeHtml}
+              </div>
             </td>
             <td class="px-6 py-3 text-right">
+              <button onclick="window.location.href='/dashboard'" title="Dashboard'da İşlem Yap / Sevk Et" class="p-1.5 text-purple-700 hover:bg-purple-100 rounded-md">
+                <span class="material-symbols-outlined text-[20px]">transfer_within_a_station</span>
+              </button>
               <button title="Görüntüle" class="p-1.5 text-on-surface-variant hover:text-primary rounded-md">
                 <span class="material-symbols-outlined text-[20px]">visibility</span>
               </button>

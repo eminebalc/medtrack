@@ -244,9 +244,19 @@ BEGIN
         ReferralID INT IDENTITY(1,1) PRIMARY KEY,
         PatientID INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
         ExaminationID INT NULL FOREIGN KEY REFERENCES med.Examinations(ExaminationId),
+        DoctorUserId INT NULL FOREIGN KEY REFERENCES med.Users(UserId),
         ReferredHospital NVARCHAR(150) NULL,
+        DepartmentSpecialty NVARCHAR(100) NULL,
         Reason NVARCHAR(MAX) NULL,
-        ReferralDate DATETIME DEFAULT GETDATE()
+        UrgencyLevel NVARCHAR(50) NULL DEFAULT 'Normal',
+        Status NVARCHAR(50) NULL DEFAULT 'Aktif',
+        ReferralDate DATETIME DEFAULT GETDATE(),
+        Notes NVARCHAR(MAX) NULL,
+        FeedbackDocumentStatus NVARCHAR(50) NULL DEFAULT 'Evrak Bekleniyor',
+        HospitalDiagnosis NVARCHAR(MAX) NULL,
+        WorkFitnessStatus NVARCHAR(100) NULL,
+        DocumentFileName NVARCHAR(255) NULL,
+        FeedbackDate DATETIME NULL
     );
 END
 GO
@@ -302,4 +312,14 @@ BEGIN
     (2, N'Hepatit B', 3, '2025-08-15', NULL),
     (1, N'Grip (İnfluenza)', 1, '2025-07-01', '2026-08-01');
 END;
+
+-- 5. Örnek Sevk Kaydı
+IF NOT EXISTS (SELECT 1 FROM med.Referrals)
+BEGIN
+    INSERT INTO med.Referrals (PatientID, DoctorUserId, ReferredHospital, DepartmentSpecialty, Reason, UrgencyLevel, Status, ReferralDate)
+    VALUES 
+    (1, 1, N'Ankara Şehir Hastanesi', N'Kardiyoloji Polikliniği', N'Eforlu EKG sonrası ileri tetkik ve değerlendirme amacıyla sevk edilmiştir.', N'Normal', N'Aktif', GETDATE()),
+    (2, 1, N'Hacettepe Üniversitesi Hastanesi', N'Göz Hastalıkları', N'Periyodik görme alanı testi sonrası ileri muayene.', N'Normal', N'Aktif', GETDATE());
+END;
 GO
+
