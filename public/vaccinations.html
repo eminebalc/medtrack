@@ -402,36 +402,38 @@
           .toLowerCase().trim();
       }
 
-      // Verileri Çek
       async function fetchVaccinations() {
+        if (tableBody) {
+          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından aşı takibi verileri yükleniyor...</td></tr>`;
+        }
+
+        let fetchFailed = false;
         try {
           const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 3000);
+          const timeoutId = setTimeout(() => controller.abort(), 8000);
+
           const res = await fetch('/api/vaccinations', { signal: controller.signal });
           clearTimeout(timeoutId);
 
           if (res.ok) {
             const data = await res.json();
-            if (Array.isArray(data) && data.length > 0) {
+            if (Array.isArray(data)) {
               allVaccinations = data;
               filterAndRender();
               updateStatCards();
               return;
             }
+          } else {
+            fetchFailed = true;
+            console.error("Aşı API yanıt hatası:", res.status, res.statusText);
           }
         } catch (err) {
-          console.log('Aşı API çekilemedi, örnek görünüm yükleniyor...', err);
+          fetchFailed = true;
+          console.error('API\'den aşı verisi çekilirken bağlantı hatası:', err);
         }
 
-        if (!allVaccinations || allVaccinations.length === 0) {
-          allVaccinations = [
-            { tc: '12345678901', name: 'Mehmet Akarsu', dept: 'Lojistik', vaccine: 'Tetanos', dose: 2, adminDate: '12.01.2024', nextDate: '12.01.2025', durum: 'SÜRESİ GEÇMİŞ DOZ' },
-            { tc: '98765432109', name: 'Ayşe Öztürk', dept: 'İdari İşler', vaccine: 'Hepatit B', dose: 3, adminDate: '15.08.2025', nextDate: '-', durum: 'TAMAMLANDI' },
-            { tc: '45678901234', name: 'Ali Can', dept: 'Üretim', vaccine: 'Tetanos', dose: 1, adminDate: '01.07.2025', nextDate: '01.08.2026', durum: 'YAKLAŞAN DOZ' },
-            { tc: '56789012345', name: 'Zeynep Yılmaz', dept: 'Kalite Kontrol', vaccine: 'Grip (İnfluenza)', dose: 1, adminDate: '20.10.2025', nextDate: '-', durum: 'TAMAMLANDI' }
-          ];
-          filterAndRender();
-          updateStatCards();
+        if (fetchFailed && tableBody) {
+          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>`;
         }
       }
 

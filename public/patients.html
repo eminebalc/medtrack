@@ -415,26 +415,28 @@
       let allPatients = [];
 
       async function fetchPatients() {
+        if (tableBody) {
+          tableBody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından hasta verileri yükleniyor...</td></tr>`;
+        }
+
         try {
           const response = await fetch('/api/hastalar');
           if (response.ok) {
             const data = await response.json();
-            if (Array.isArray(data) && data.length > 0) {
+            if (Array.isArray(data)) {
               allPatients = data;
               filterAndRender();
               return;
             }
+          } else {
+            console.error("Hasta API yanıt hatası:", response.status, response.statusText);
           }
         } catch (err) {
-          console.log("API'den hasta verisi çekilirken hata:", err);
+          console.error("API'den hasta verisi çekilirken bağlantı hatası:", err);
         }
 
-        if (allPatients.length === 0) {
-          allPatients = [
-            { IdentityNumber: '12345678901', FirstName: 'Mehmet', LastName: 'Kaya', Department: 'Üretim', JobTitle: 'Teknisyen', lastExam: '15.01.2025', nextExam: '15.01.2026', durum: 'SÜRESİ GEÇMİŞ' },
-            { IdentityNumber: '98765432109', FirstName: 'Ayşe', LastName: 'Demir', Department: 'Lojistik', JobTitle: 'Sürücü', lastExam: '20.07.2025', nextExam: '30.07.2026', durum: 'YAKLAŞAN' }
-          ];
-          filterAndRender();
+        if (tableBody) {
+          tableBody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>`;
         }
       }
 
@@ -464,22 +466,12 @@
             await fetchPatients();
           } else {
             const errData = await res.json();
-            alert('Hata: ' + (errData.error || 'Hasta eklenemedi.'));
+            console.error("Hasta ekleme API hatası:", res.status, errData);
+            alert('Hata: ' + (errData.error || 'Hasta veritabanına eklenemedi.'));
           }
         } catch (err) {
-          console.error("Hasta ekleme hatası:", err);
-          allPatients.unshift({
-            tc: newPatient.IdentityNumber,
-            name: `${newPatient.FirstName} ${newPatient.LastName}`,
-            dept: newPatient.Department,
-            lastExam: '-',
-            nextExam: '-',
-            status: 'GÜNCEL'
-          });
-          alert('Yeni hasta başarıyla eklendi!');
-          modal?.classList.add('hidden');
-          addPatientForm.reset();
-          filterAndRender();
+          console.error("Hasta ekleme bağlantı hatası:", err);
+          alert('Bağlantı hatası: Kayıt veritabanına ulaştırılamadı.');
         }
       });
 

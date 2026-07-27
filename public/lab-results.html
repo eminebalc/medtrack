@@ -495,96 +495,9 @@
      * ORDER BY lr.TestDate DESC;
      */
 
-    // Şema ile birebir uyumlu Başlangıç Mock Datası (Fetch başarısız olursa veya offline çalışmada kullanılır)
-    let labResultsState = [
-      {
-        LabResultID: 101,
-        ExaminationId: 1,
-        PatientId: 1,
-        IdentityNumber: "12345678901",
-        FirstName: "Mehmet",
-        LastName: "Yılmaz",
-        Department: "Üretim",
-        JobTitle: "Teknisyen",
-        TestName: "Glikoz (Açlık)",
-        ResultValue: "126 mg/dL",
-        ReferenceRange: "70 - 100 mg/dL",
-        Evaluation: "Yüksek",
-        ReferredHospital: "Şehir Hastanesi",
-        ResultStatus: "Hekime Teslim Edildi",
-        TestDate: "2025-07-25"
-      },
-      {
-        LabResultID: 102,
-        ExaminationId: 2,
-        PatientId: 2,
-        IdentityNumber: "98765432109",
-        FirstName: "Ayşe",
-        LastName: "Demir",
-        Department: "Lojistik",
-        JobTitle: "Sürücü",
-        TestName: "Hemogram",
-        ResultValue: "Normal",
-        ReferenceRange: "WBC: 4.5-11.0",
-        Evaluation: "Normal",
-        ReferredHospital: "Özel Merkez Lab.",
-        ResultStatus: "Hastaneden Geldi",
-        TestDate: "2025-07-24"
-      },
-      {
-        LabResultID: 103,
-        ExaminationId: 3,
-        PatientId: 3,
-        IdentityNumber: "45678912304",
-        FirstName: "Burak",
-        LastName: "Kaya",
-        Department: "Bakım Onarım",
-        JobTitle: "Elektrikçi",
-        TestName: "Akciğer Grafisi",
-        ResultValue: "İşleniyor...",
-        ReferenceRange: "Temiz",
-        Evaluation: "Bekleniyor",
-        ReferredHospital: "Bölge Görüntüleme",
-        ResultStatus: "Bekleniyor",
-        TestDate: "2025-07-26"
-      },
-      {
-        LabResultID: 104,
-        ExaminationId: 4,
-        PatientId: 4,
-        IdentityNumber: "32165498705",
-        FirstName: "Can",
-        LastName: "Özkan",
-        Department: "Kalite Güvence",
-        JobTitle: "Denetçi",
-        TestName: "Glikoz (Açlık)",
-        ResultValue: "65 mg/dL",
-        ReferenceRange: "70 - 100 mg/dL",
-        Evaluation: "Düşük",
-        ReferredHospital: "Şehir Hastanesi",
-        ResultStatus: "Hekime Teslim Edildi",
-        TestDate: "2025-07-23"
-      },
-      {
-        LabResultID: 105,
-        ExaminationId: 5,
-        PatientId: 5,
-        IdentityNumber: "55443322110",
-        FirstName: "Zeynep",
-        LastName: "Şahin",
-        Department: "İnsan Kaynakları",
-        JobTitle: "Uzman",
-        TestName: "ALT / AST (Karaciğer)",
-        ResultValue: "45 U/L",
-        ReferenceRange: "7 - 40 U/L",
-        Evaluation: "Yüksek",
-        ReferredHospital: "Şehir Hastanesi",
-        ResultStatus: "Hastaneden Geldi",
-        TestDate: "2025-07-22"
-      }
-    ];
-
-    let selectedResultId = 101;
+    let labResultsState = [];
+    let allPatientsState = [];
+    let selectedResultId = null;
 
     // Sayfa Yüklendiğinde Dinamik Veriyi Çek ve Arayüzü Render Et
     document.addEventListener("DOMContentLoaded", () => {
@@ -592,21 +505,33 @@
       setupEventListeners();
     });
 
-    let allPatientsState = [];
-
     // Backend'den Veri Çekme Fonksiyonu (Fetch API)
     async function loadLabData() {
+      const tbody = document.getElementById("lab-results-tbody");
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="text-center py-8 text-on-surface-variant font-medium">
+              <span class="material-symbols-outlined animate-spin mr-2">sync</span> Veritabanından veriler yükleniyor...
+            </td>
+          </tr>`;
+      }
+
+      let fetchFailed = false;
+
       // 1. Tüm Hastaları Çek (med.Patients)
       try {
         const pRes = await fetch('/api/hastalar');
         if (pRes.ok) {
           const pData = await pRes.json();
-          if (Array.isArray(pData) && pData.length > 0) {
+          if (Array.isArray(pData)) {
             allPatientsState = pData;
           }
+        } else {
+          console.error("Hasta API yanıt hatası:", pRes.status, pRes.statusText);
         }
       } catch (err) {
-        console.log("Hasta listesi çekilemedi.");
+        console.error("Hasta verisi çekme bağlantı hatası:", err.message);
       }
 
       // 2. Tetkikleri Çek (med.LabResults)
@@ -614,12 +539,28 @@
         const response = await fetch('/api/lab-results');
         if (response.ok) {
           const data = await response.json();
-          if (Array.isArray(data) && data.length > 0) {
+          if (Array.isArray(data)) {
             labResultsState = data;
           }
+        } else {
+          fetchFailed = true;
+          console.error("Tetkik API yanıt hatası:", response.status, response.statusText);
         }
       } catch (err) {
-        console.log("Backend API erişilemedi, dahili SQL mock verisi kullanılıyor.");
+        fetchFailed = true;
+        console.error("Tetkik verisi çekme bağlantı hatası:", err.message);
+      }
+
+      if (fetchFailed) {
+        if (tbody) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="text-center py-8 text-error font-medium">
+                <span class="material-symbols-outlined mr-2">error</span> Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.
+              </td>
+            </tr>`;
+        }
+        return;
       }
 
       populateTestFilterOptions();
