@@ -508,7 +508,16 @@
         <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
           <button type="button" onclick="closeModal('sevk-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
           <button type="submit" class="px-5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition-all">
-            <span class="material-symbols    let currentFilter = 'all';
+            <span class="material-symbols-outlined text-sm">send</span> Sevki Oluştur & PDF Yazdır
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Micro-interactions & Search Script -->
+  <script>
+    let currentFilter = 'all';
 
     function closeModal(modalId) {
       document.getElementById(modalId)?.classList.add('hidden');
