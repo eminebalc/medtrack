@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html class="light" lang="tr">
+
 <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>MedTrack OHS - Hastalar</title>
 
   <!-- CDNs & Fonts -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
 
   <!-- Tailwind Custom Config -->
   <script id="tailwind-config">
@@ -45,7 +48,11 @@
       display: inline-block;
       vertical-align: middle;
     }
-    body { font-family: 'Inter', sans-serif; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
     .status-badge {
       padding: 0.2rem 0.6rem;
       border-radius: 9999px;
@@ -54,56 +61,69 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
     }
-    .scroll-hide::-webkit-scrollbar { display: none; }
+
+    .scroll-hide::-webkit-scrollbar {
+      display: none;
+    }
   </style>
 </head>
 
 <body class="bg-surface text-on-surface">
 
   <!-- SideNavBar -->
-  <aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+  <aside
+    class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
     <div class="px-6 mb-10">
       <h1 class="text-xl font-bold text-primary">MedTrack OHS</h1>
       <p class="text-[11px] text-on-surface-variant opacity-70 tracking-widest uppercase mt-1">İş Sağlığı Sistemi</p>
     </div>
 
     <nav class="flex-1 space-y-1 px-3 overflow-y-auto scroll-hide">
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/dashboard">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"
+        href="/dashboard">
         <span class="material-symbols-outlined">dashboard</span>
         <span class="text-sm">Anasayfa</span>
       </a>
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-primary font-bold border-l-4 border-primary bg-secondary-container transition-transform" href="/patients">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-primary font-bold border-l-4 border-primary bg-secondary-container transition-transform"
+        href="/patients">
         <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">group</span>
         <span class="text-sm">Hastalar</span>
       </a>
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/examinations">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"
+        href="/examinations">
         <span class="material-symbols-outlined">calendar_month</span>
         <span class="text-sm">Muayene Planlama</span>
       </a>
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/vaccinations">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"
+        href="/vaccinations">
         <span class="material-symbols-outlined">vaccines</span>
         <span class="text-sm">Aşı Takibi</span>
       </a>
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/referrals">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"
+        href="/referrals">
         <span class="material-symbols-outlined text-purple-600">local_hospital</span>
         <span class="text-sm">Sevk İşlemleri</span>
       </a>
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/lab-results">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"
+        href="/lab-results">
         <span class="material-symbols-outlined">biotech</span>
         <span class="text-sm">Tetkikler</span>
       </a>
     </nav>
 
     <div class="mt-auto px-3 space-y-1">
-      <button class="w-full bg-primary text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mb-4 hover:opacity-90 transition-opacity shadow-sm">
+      <button
+        class="w-full bg-primary text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mb-4 hover:opacity-90 transition-opacity shadow-sm">
         <span class="material-symbols-outlined text-[20px]">add</span>
         Muayene Oluştur
       </button>
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/settings">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"
+        href="/settings">
         <span class="material-symbols-outlined">settings</span>
         <span class="text-sm">Ayarlar</span>
       </a>
-      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors" href="/support">
+      <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:text-primary hover:bg-surface-container-high transition-colors"
+        href="/support">
         <span class="material-symbols-outlined">help</span>
         <span class="text-sm">Destek</span>
       </a>
@@ -114,59 +134,75 @@
   <div class="pl-64 min-h-screen flex flex-col">
 
     <!-- TopNavBar -->
-    <header class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-8">
+    <header
+      class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-8">
       <div class="relative">
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-        <input class="bg-surface-container-low border-none rounded-full py-1.5 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary" placeholder="Global arama..." type="text"/>
+        <span
+          class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+        <input
+          class="bg-surface-container-low border-none rounded-full py-1.5 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary"
+          placeholder="Global arama..." type="text" />
       </div>
 
       <div class="flex items-center gap-6">
         <div class="flex items-center gap-2 relative">
           <!-- Notification Bell -->
           <div class="relative">
-            <button id="btn-notification-toggle" class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full relative transition-colors" title="Bildirimler">
+            <button id="btn-notification-toggle"
+              class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full relative transition-colors"
+              title="Bildirimler">
               <span class="material-symbols-outlined">notifications</span>
-              <span id="notification-badge" class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
+              <span id="notification-badge"
+                class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
             </button>
 
             <!-- Notification Dropdown -->
-            <div id="notification-dropdown" class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-outline-variant">
+            <div id="notification-dropdown"
+              class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-outline-variant">
               <div class="p-4 bg-surface-container-low flex justify-between items-center">
                 <div class="flex items-center gap-2">
                   <span class="material-symbols-outlined text-primary text-sm">notifications</span>
                   <h4 class="font-bold text-sm text-on-surface">Bildirimler</h4>
-                  <span id="notif-count-badge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-error-container text-error">3 Yeni</span>
+                  <span id="notif-count-badge"
+                    class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-error-container text-error">3 Yeni</span>
                 </div>
-                <button id="btn-mark-all-read" class="text-[11px] font-bold text-primary hover:underline">Tümünü Okundu Say</button>
+                <button id="btn-mark-all-read" class="text-[11px] font-bold text-primary hover:underline">Tümünü Okundu
+                  Say</button>
               </div>
               <div class="max-h-72 overflow-y-auto divide-y divide-outline-variant/50">
                 <div class="p-3.5 hover:bg-surface-container-low transition-colors flex gap-3 items-start">
-                  <div class="w-8 h-8 rounded-full bg-error-container text-error flex items-center justify-center shrink-0 mt-0.5">
+                  <div
+                    class="w-8 h-8 rounded-full bg-error-container text-error flex items-center justify-center shrink-0 mt-0.5">
                     <span class="material-symbols-outlined text-sm">warning</span>
                   </div>
                   <div>
                     <p class="text-xs font-bold text-on-surface">Süresi Geçen Muayene Uyarısı</p>
-                    <p class="text-[11px] text-on-surface-variant mt-0.5">Mehmet Akarsu isimli personelin periyodik muayene süresi doldu.</p>
+                    <p class="text-[11px] text-on-surface-variant mt-0.5">Mehmet Akarsu isimli personelin periyodik
+                      muayene süresi doldu.</p>
                     <span class="text-[10px] text-outline font-semibold mt-1 block">Bugün</span>
                   </div>
                 </div>
                 <div class="p-3.5 hover:bg-surface-container-low transition-colors flex gap-3 items-start">
-                  <div class="w-8 h-8 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center shrink-0 mt-0.5">
+                  <div
+                    class="w-8 h-8 rounded-full bg-secondary-fixed text-secondary flex items-center justify-center shrink-0 mt-0.5">
                     <span class="material-symbols-outlined text-sm">event_upcoming</span>
                   </div>
                   <div>
                     <p class="text-xs font-bold text-on-surface">Yaklaşan Muayene Kontrolü</p>
-                    <p class="text-[11px] text-on-surface-variant mt-0.5">Ali Can personeli için muayene zamanına 15 gün kaldı.</p>
+                    <p class="text-[11px] text-on-surface-variant mt-0.5">Ali Can personeli için muayene zamanına 15 gün
+                      kaldı.</p>
                     <span class="text-[10px] text-outline font-semibold mt-1 block">Dün</span>
                   </div>
                 </div>
                 <div class="p-3.5 hover:bg-surface-container-low transition-colors flex gap-3 items-start">
-                  <div class="w-8 h-8 rounded-full bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0 mt-0.5">
+                  <div
+                    class="w-8 h-8 rounded-full bg-tertiary-fixed text-tertiary flex items-center justify-center shrink-0 mt-0.5">
                     <span class="material-symbols-outlined text-sm">verified</span>
                   </div>
                   <div>
                     <p class="text-xs font-bold text-on-surface">Sistem Senkronizasyonu</p>
-                    <p class="text-[11px] text-on-surface-variant mt-0.5">Azure SQL veritabanı bağlantısı aktif ve tüm veriler güncel.</p>
+                    <p class="text-[11px] text-on-surface-variant mt-0.5">Azure SQL veritabanı bağlantısı aktif ve tüm
+                      veriler güncel.</p>
                     <span class="text-[10px] text-outline font-semibold mt-1 block">2 gün önce</span>
                   </div>
                 </div>
@@ -175,7 +211,9 @@
           </div>
 
           <!-- Help Button -->
-          <button id="btn-help-toggle" class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors" title="Yardım ve Destek">
+          <button id="btn-help-toggle"
+            class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors"
+            title="Yardım ve Destek">
             <span class="material-symbols-outlined">help_outline</span>
           </button>
         </div>
@@ -185,7 +223,9 @@
             <p class="text-xs font-semibold text-on-surface">Dr. Ahmet Yılmaz</p>
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
-          <div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">AY</div>
+          <div
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
+            AY</div>
         </div>
       </div>
     </header>
@@ -197,28 +237,35 @@
       <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
         <div>
           <h2 class="text-2xl font-bold text-primary">Hastalar</h2>
-          <p class="text-sm text-on-surface-variant mt-1">Sistemde toplam <span id="total-patient-count" class="font-bold text-on-surface">1.240 Kayıt</span> bulunmaktadır.</p>
+          <p class="text-sm text-on-surface-variant mt-1">Sistemde toplam <span id="total-patient-count"
+              class="font-bold text-on-surface">1.240 Kayıt</span> bulunmaktadır.</p>
         </div>
         <div class="flex gap-3 relative">
           <div class="relative">
-            <button id="btn-export-toggle" class="px-4 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95">
+            <button id="btn-export-toggle"
+              class="px-4 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95">
               <span class="material-symbols-outlined text-[18px]">file_export</span>
               Dışa Aktar
               <span class="material-symbols-outlined text-[16px]">expand_more</span>
             </button>
-            <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-52 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-2xl z-50 py-1 divide-y divide-outline-variant">
-              <button id="btn-export-excel" class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
+            <div id="export-dropdown"
+              class="hidden absolute right-0 mt-2 w-52 bg-surface-container-lowest border border-outline-variant rounded-xl shadow-2xl z-50 py-1 divide-y divide-outline-variant">
+              <button id="btn-export-excel"
+                class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
                 <span class="material-symbols-outlined text-tertiary text-sm">table_view</span> Excel (.csv) İndir
               </button>
-              <button id="btn-export-pdf" class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
+              <button id="btn-export-pdf"
+                class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
                 <span class="material-symbols-outlined text-error text-sm">picture_as_pdf</span> PDF Rapor Oluştur
               </button>
-              <button id="btn-export-json" class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
+              <button id="btn-export-json"
+                class="w-full text-left px-4 py-2.5 text-xs font-bold text-on-surface hover:bg-surface-container-high flex items-center gap-2">
                 <span class="material-symbols-outlined text-secondary text-sm">code</span> JSON İndir
               </button>
             </div>
           </div>
-          <button id="btn-add-patient" class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm flex items-center gap-2 shadow-sm hover:opacity-90 active:scale-95 transition-all">
+          <button id="btn-add-patient"
+            class="px-5 py-2.5 rounded-lg bg-primary text-white font-bold text-sm flex items-center gap-2 shadow-sm hover:opacity-90 active:scale-95 transition-all">
             <span class="material-symbols-outlined text-[18px]">person_add</span>
             Yeni Hasta Ekle
           </button>
@@ -227,103 +274,131 @@
 
       <!-- 6 Bento Stat Cards (Anasayfa İle Tam Uyumlu) -->
       <div class="grid grid-cols-6 gap-3 mb-6">
-        <div id="card-all" onclick="filterCategory('all')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group ring-2 ring-primary border-primary">
+        <div id="card-all" onclick="filterCategory('all')"
+          class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group ring-2 ring-primary border-primary">
           <div class="flex justify-between items-center">
             <div class="w-9 h-9 bg-primary-fixed rounded-lg flex items-center justify-center text-primary">
               <span class="material-symbols-outlined text-lg">group</span>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-xs">arrow_forward_ios</span>
+            <span
+              class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-xs">arrow_forward_ios</span>
           </div>
           <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Toplam Kayıt</p>
           <h3 id="statTotal" class="text-2xl font-bold text-on-surface">0</h3>
-          <span class="text-[10px] text-primary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+          <span class="text-[10px] text-primary font-semibold flex items-center gap-1">Listeyi Gör <span
+              class="material-symbols-outlined text-[10px]">visibility</span></span>
         </div>
 
-        <div id="card-active" onclick="filterCategory('active')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-tertiary">
+        <div id="card-active" onclick="filterCategory('active')"
+          class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-tertiary">
           <div class="flex justify-between items-center">
             <div class="w-9 h-9 bg-tertiary-fixed rounded-lg flex items-center justify-center text-tertiary">
               <span class="material-symbols-outlined text-lg">check_circle</span>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-xs">arrow_forward_ios</span>
+            <span
+              class="material-symbols-outlined text-outline group-hover:text-tertiary transition-colors text-xs">arrow_forward_ios</span>
           </div>
           <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Güncel Muayene</p>
           <h3 id="statActive" class="text-2xl font-bold text-on-surface">0</h3>
-          <span class="text-[10px] text-tertiary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+          <span class="text-[10px] text-tertiary font-semibold flex items-center gap-1">Listeyi Gör <span
+              class="material-symbols-outlined text-[10px]">visibility</span></span>
         </div>
 
-        <div id="card-expired" onclick="filterCategory('expired')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-error">
+        <div id="card-expired" onclick="filterCategory('expired')"
+          class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-error">
           <div class="flex justify-between items-center">
             <div class="w-9 h-9 bg-error-container rounded-lg flex items-center justify-center text-error">
               <span class="material-symbols-outlined text-lg">error</span>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-error transition-colors text-xs">arrow_forward_ios</span>
+            <span
+              class="material-symbols-outlined text-outline group-hover:text-error transition-colors text-xs">arrow_forward_ios</span>
           </div>
           <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Süresi Geçen</p>
           <h3 id="statExpired" class="text-2xl font-bold text-on-surface">0</h3>
-          <span class="text-[10px] text-error font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+          <span class="text-[10px] text-error font-semibold flex items-center gap-1">Listeyi Gör <span
+              class="material-symbols-outlined text-[10px]">visibility</span></span>
         </div>
 
-        <div id="card-upcoming" onclick="filterCategory('upcoming')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-secondary">
+        <div id="card-upcoming" onclick="filterCategory('upcoming')"
+          class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-secondary">
           <div class="flex justify-between items-center">
             <div class="w-9 h-9 bg-secondary-fixed rounded-lg flex items-center justify-center text-secondary">
               <span class="material-symbols-outlined text-lg">event_upcoming</span>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors text-xs">arrow_forward_ios</span>
+            <span
+              class="material-symbols-outlined text-outline group-hover:text-secondary transition-colors text-xs">arrow_forward_ios</span>
           </div>
           <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Yaklaşan Kontrol</p>
           <h3 id="statUpcoming" class="text-2xl font-bold text-on-surface">0</h3>
-          <span class="text-[10px] text-secondary font-semibold flex items-center gap-1">Listeyi Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+          <span class="text-[10px] text-secondary font-semibold flex items-center gap-1">Listeyi Gör <span
+              class="material-symbols-outlined text-[10px]">visibility</span></span>
         </div>
 
-        <div id="card-vaccine-upcoming" onclick="window.location.href='/vaccinations'" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-primary">
+        <div id="card-vaccine-upcoming" onclick="window.location.href='/vaccinations'"
+          class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-primary">
           <div class="flex justify-between items-center">
             <div class="w-9 h-9 bg-primary-container rounded-lg flex items-center justify-center text-primary">
               <span class="material-symbols-outlined text-lg">vaccines</span>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-xs">arrow_forward_ios</span>
+            <span
+              class="material-symbols-outlined text-outline group-hover:text-primary transition-colors text-xs">arrow_forward_ios</span>
           </div>
           <p class="text-[11px] text-secondary uppercase font-bold tracking-wider">Aşı Dozu Yaklaşan</p>
           <h3 id="statVaccineUpcoming" class="text-2xl font-bold text-primary">0</h3>
-          <span class="text-[10px] text-primary font-semibold flex items-center gap-1">Aşı Takibine Git <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+          <span class="text-[10px] text-primary font-semibold flex items-center gap-1">Aşı Takibine Git <span
+              class="material-symbols-outlined text-[10px]">visibility</span></span>
         </div>
 
-        <div id="card-referral" onclick="filterCategory('referral')" class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-purple-600">
+        <div id="card-referral" onclick="filterCategory('referral')"
+          class="stat-card cursor-pointer transition-all duration-200 hover:scale-[1.02] bg-surface-container-lowest p-4 rounded-xl border border-outline-variant shadow-sm flex flex-col gap-1.5 relative overflow-hidden group hover:border-purple-600">
           <div class="flex justify-between items-center">
-            <div class="w-9 h-9 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-purple-700 dark:text-purple-300">
+            <div
+              class="w-9 h-9 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center text-purple-700 dark:text-purple-300">
               <span class="material-symbols-outlined text-lg">local_hospital</span>
             </div>
-            <span class="material-symbols-outlined text-outline group-hover:text-purple-600 transition-colors text-xs">arrow_forward_ios</span>
+            <span
+              class="material-symbols-outlined text-outline group-hover:text-purple-600 transition-colors text-xs">arrow_forward_ios</span>
           </div>
-          <p class="text-[11px] text-purple-700 dark:text-purple-300 uppercase font-bold tracking-wider">Aktif Sevkler</p>
+          <p class="text-[11px] text-purple-700 dark:text-purple-300 uppercase font-bold tracking-wider">Aktif Sevkler
+          </p>
           <h3 id="statReferrals" class="text-2xl font-bold text-purple-700 dark:text-purple-300">0</h3>
-          <span class="text-[10px] text-purple-700 dark:text-purple-300 font-semibold flex items-center gap-1">Sevkleri Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
+          <span class="text-[10px] text-purple-700 dark:text-purple-300 font-semibold flex items-center gap-1">Sevkleri
+            Gör <span class="material-symbols-outlined text-[10px]">visibility</span></span>
         </div>
       </div>
 
       <!-- Search & Filter Bar -->
-      <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 mb-6 shadow-sm flex flex-wrap items-center gap-4">
+      <div
+        class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4 mb-6 shadow-sm flex flex-wrap items-center gap-4">
         <div class="flex-1 min-w-[280px] relative">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant">search</span>
-          <input id="patient-search-input" class="w-full pl-10 pr-10 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary text-sm" placeholder="İsim, TCKN, Departman, Unvan veya Telefon ara..." type="text"/>
-          <button id="btn-clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant hover:text-error transition-colors">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant">search</span>
+          <input id="patient-search-input"
+            class="w-full pl-10 pr-10 py-2 bg-surface-container-low border border-outline-variant rounded-lg focus:ring-2 focus:ring-primary text-sm"
+            placeholder="İsim, TCKN, Departman, Unvan veya Telefon ara..." type="text" />
+          <button id="btn-clear-search"
+            class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-outline-variant hover:text-error transition-colors">
             <span class="material-symbols-outlined text-[18px]">cancel</span>
           </button>
         </div>
         <div class="flex gap-3">
-          <select id="filter-dept" class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
+          <select id="filter-dept"
+            class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
             <option value="">Tüm Departmanlar</option>
             <option value="Lojistik">Lojistik</option>
             <option value="Üretim">Üretim</option>
             <option value="İdari İşler">İdari İşler</option>
             <option value="Kalite Kontrol">Kalite Kontrol</option>
           </select>
-          <select id="filter-status" class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
+          <select id="filter-status"
+            class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
             <option value="">Muayene Durumu: Tümü</option>
             <option value="GUNCEL">Güncel</option>
             <option value="EXPIRED">Süresi Geçmiş</option>
             <option value="UPCOMING">Yaklaşıyor</option>
           </select>
-          <button id="btn-reset-filters" title="Filtreleri ve Arayı Sıfırla" class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-all active:scale-95 flex items-center justify-center">
+          <button id="btn-reset-filters" title="Filtreleri ve Arayı Sıfırla"
+            class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-all active:scale-95 flex items-center justify-center">
             <span class="material-symbols-outlined">filter_list</span>
           </button>
         </div>
@@ -334,7 +409,8 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-surface-container-low border-b border-outline-variant text-xs text-on-surface-variant font-bold uppercase tracking-wider">
+              <tr
+                class="bg-surface-container-low border-b border-outline-variant text-xs text-on-surface-variant font-bold uppercase tracking-wider">
                 <th class="px-6 py-3.5">T.C. KİMLİK NO</th>
                 <th class="px-6 py-3.5">HASTA ADI SOYADI</th>
                 <th class="px-6 py-3.5">DEPARTMAN</th>
@@ -350,14 +426,19 @@
         </div>
 
         <!-- Pagination Footer -->
-        <div class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
+        <div
+          class="px-6 py-4 bg-surface-container-low border-t border-outline-variant flex items-center justify-between">
           <p class="text-sm text-on-surface-variant">Toplam kayıtlar listeleniyor</p>
           <div class="flex items-center gap-1">
-            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors disabled:opacity-30" disabled>
+            <button
+              class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors disabled:opacity-30"
+              disabled>
               <span class="material-symbols-outlined">chevron_left</span>
             </button>
-            <button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white font-bold text-xs">1</button>
-            <button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors">
+            <button
+              class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-white font-bold text-xs">1</button>
+            <button
+              class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high transition-colors">
               <span class="material-symbols-outlined">chevron_right</span>
             </button>
           </div>
@@ -369,7 +450,8 @@
 
   <!-- Yeni Hasta Ekle Modal -->
   <div id="add-patient-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
+    <div
+      class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
       <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
         <h3 class="text-lg font-bold text-primary flex items-center gap-2">
           <span class="material-symbols-outlined">person_add</span> Yeni Hasta Ekle
@@ -382,21 +464,28 @@
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-on-surface-variant mb-1">Ad *</label>
-            <input id="modal-FirstName" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Örn: Ahmet"/>
+            <input id="modal-FirstName" type="text" required
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+              placeholder="Örn: Ahmet" />
           </div>
           <div>
             <label class="block text-xs font-bold text-on-surface-variant mb-1">Soyad *</label>
-            <input id="modal-LastName" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Örn: Yılmaz"/>
+            <input id="modal-LastName" type="text" required
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+              placeholder="Örn: Yılmaz" />
           </div>
         </div>
         <div>
           <label class="block text-xs font-bold text-on-surface-variant mb-1">TC Kimlik No</label>
-          <input id="modal-IdentityNumber" type="text" maxlength="11" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono focus:ring-2 focus:ring-primary outline-none" placeholder="11 Haneli TCKN"/>
+          <input id="modal-IdentityNumber" type="text" maxlength="11"
+            class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono focus:ring-2 focus:ring-primary outline-none"
+            placeholder="11 Haneli TCKN" />
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-on-surface-variant mb-1">Departman</label>
-            <select id="modal-Department" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none">
+            <select id="modal-Department"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none">
               <option value="Lojistik">Lojistik</option>
               <option value="Üretim">Üretim</option>
               <option value="İdari İşler">İdari İşler</option>
@@ -405,149 +494,178 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-on-surface-variant mb-1">Unvan / Görev</label>
-            <input id="modal-JobTitle" type="text" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="Örn: Şoför, Montaj İşi"/>
+            <input id="modal-JobTitle" type="text"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+              placeholder="Örn: Şoför, Montaj İşi" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-bold text-on-surface-variant mb-1">Telefon</label>
-            <input id="modal-Phone" type="tel" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="05XX XXX XX XX"/>
+            <input id="modal-Phone" type="tel"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+              placeholder="05XX XXX XX XX" />
           </div>
           <div>
             <label class="block text-xs font-bold text-on-surface-variant mb-1">E-Posta</label>
-            <input id="modal-Email" type="email" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" placeholder="hasta@firma.com"/>
+            <input id="modal-Email" type="email"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"
+              placeholder="hasta@firma.com" />
           </div>
         </div>
         <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
-          <button id="cancel-modal" type="button" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Kaydet</button>
+          <button id="cancel-modal" type="button"
+            class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+          <button type="submit"
+            class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Kaydet</button>
         </div>
       </form>
     </div>
-  <!-- Hasta Bilgileri Düzenle Modalı -->
-  <div id="edit-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
-      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
-        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
-          <span class="material-symbols-outlined">edit_note</span> Hasta Bilgilerini Düzenle
-        </h3>
-        <button onclick="closeModal('edit-modal')" class="text-on-surface-variant hover:text-error">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-      <form id="edit-patient-form" class="space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-on-surface-variant mb-1">TC Kimlik No</label>
-          <input id="edit-tc" type="text" readonly class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono text-on-surface-variant cursor-not-allowed"/>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-on-surface-variant mb-1">Ad Soyad *</label>
-          <input id="edit-name" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"/>
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-on-surface-variant mb-1">Departman *</label>
-          <input id="edit-dept" type="text" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"/>
-        </div>
-        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
-          <button type="button" onclick="closeModal('edit-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Değişiklikleri Kaydet</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Hastaneye / Dış Kuruma Sevk Modalı -->
-  <div id="sevk-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto">
-      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
-        <h3 class="text-lg font-bold text-purple-700 dark:text-purple-300 flex items-center gap-2">
-          <span class="material-symbols-outlined text-purple-600">local_hospital</span> Hastaneye / Dış Kuruma Sevk Et
-        </h3>
-        <button onclick="closeModal('sevk-modal')" class="text-on-surface-variant hover:text-error">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-      <form id="sevk-patient-form" class="space-y-4">
-        <input id="sevk-patient-id" type="hidden" />
-        
-        <div class="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-xl border border-purple-200 dark:border-purple-800/50 flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm" id="sevk-avatar">
-            --
-          </div>
-          <div>
-            <p class="font-bold text-sm text-on-surface" id="sevk-patient-name">-</p>
-            <p class="text-xs text-on-surface-variant">TC: <span id="sevk-patient-tc" class="font-mono font-bold">-</span> | Dept: <span id="sevk-patient-dept">-</span></p>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-on-surface-variant mb-1">Sevk Edilecek Hastane / Dış Kurum *</label>
-          <input id="sevk-hospital" type="text" required placeholder="örn: Ankara Şehir Hastanesi veya Numune Hastanesi" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none"/>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-on-surface-variant mb-1">Poliklinik / Uzmanlık *</label>
-            <input id="sevk-specialty" type="text" required placeholder="örn: Kardiyoloji, Göz, Göğüs Hast." class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none"/>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-on-surface-variant mb-1">Aciliyet Durumu</label>
-            <select id="sevk-urgency" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none">
-              <option value="Normal">Normal</option>
-              <option value="Acil">Acil</option>
-              <option value="Rutin Kontrol">Rutin Kontrol</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-on-surface-variant mb-1">Sevk Nedeni / Klinik Ön Tanı *</label>
-          <textarea id="sevk-reason" rows="3" required placeholder="Sevk gerekçesini ve hastanın semptomlarını / bulgularını giriniz..." class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none"></textarea>
-        </div>
-
-        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
-          <button type="button" onclick="closeModal('sevk-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
-          <button type="submit" class="px-5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition-all">
-            <span class="material-symbols-outlined text-sm">send</span> Sevki Oluştur & PDF Yazdır
+    <!-- Hasta Bilgileri Düzenle Modalı -->
+    <div id="edit-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div
+        class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+          <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">edit_note</span> Hasta Bilgilerini Düzenle
+          </h3>
+          <button onclick="closeModal('edit-modal')" class="text-on-surface-variant hover:text-error">
+            <span class="material-symbols-outlined">close</span>
           </button>
         </div>
-      </form>
+        <form id="edit-patient-form" class="space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">TC Kimlik No</label>
+            <input id="edit-tc" type="text" readonly
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono text-on-surface-variant cursor-not-allowed" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Ad Soyad *</label>
+            <input id="edit-name" type="text" required
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Departman *</label>
+            <input id="edit-dept" type="text" required
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none" />
+          </div>
+          <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+            <button type="button" onclick="closeModal('edit-modal')"
+              class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+            <button type="submit"
+              class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Değişiklikleri
+              Kaydet</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
 
-  <!-- Micro-interactions & Search Script -->
-  <script>
-    let currentFilter = 'all';
+    <!-- Hastaneye / Dış Kuruma Sevk Modalı -->
+    <div id="sevk-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div
+        class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative max-h-[90vh] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+          <h3 class="text-lg font-bold text-purple-700 dark:text-purple-300 flex items-center gap-2">
+            <span class="material-symbols-outlined text-purple-600">local_hospital</span> Hastaneye / Dış Kuruma Sevk Et
+          </h3>
+          <button onclick="closeModal('sevk-modal')" class="text-on-surface-variant hover:text-error">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <form id="sevk-patient-form" class="space-y-4">
+          <input id="sevk-patient-id" type="hidden" />
 
-    function closeModal(modalId) {
-      document.getElementById(modalId)?.classList.add('hidden');
-    }
+          <div
+            class="bg-purple-50 dark:bg-purple-900/20 p-3 rounded-xl border border-purple-200 dark:border-purple-800/50 flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm"
+              id="sevk-avatar">
+              --
+            </div>
+            <div>
+              <p class="font-bold text-sm text-on-surface" id="sevk-patient-name">-</p>
+              <p class="text-xs text-on-surface-variant">TC: <span id="sevk-patient-tc"
+                  class="font-mono font-bold">-</span> | Dept: <span id="sevk-patient-dept">-</span></p>
+            </div>
+          </div>
 
-    function openSevkModal(patientId, tc, name, dept) {
-      document.getElementById('sevk-patient-id').value = patientId || '';
-      document.getElementById('sevk-patient-tc').innerText = tc;
-      document.getElementById('sevk-patient-name').innerText = name;
-      document.getElementById('sevk-patient-dept').innerText = dept;
-      document.getElementById('sevk-avatar').innerText = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
-      
-      document.getElementById('sevk-hospital').value = '';
-      document.getElementById('sevk-specialty').value = '';
-      document.getElementById('sevk-reason').value = '';
-      document.getElementById('sevk-urgency').value = 'Normal';
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Sevk Edilecek Hastane / Dış Kurum
+              *</label>
+            <input id="sevk-hospital" type="text" required
+              placeholder="örn: Ankara Şehir Hastanesi veya Numune Hastanesi"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none" />
+          </div>
 
-      document.getElementById('sevk-modal')?.classList.remove('hidden');
-    }
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-on-surface-variant mb-1">Poliklinik / Uzmanlık *</label>
+              <input id="sevk-specialty" type="text" required placeholder="örn: Kardiyoloji, Göz, Göğüs Hast."
+                class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-on-surface-variant mb-1">Aciliyet Durumu</label>
+              <select id="sevk-urgency"
+                class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none">
+                <option value="Normal">Normal</option>
+                <option value="Acil">Acil</option>
+                <option value="Rutin Kontrol">Rutin Kontrol</option>
+              </select>
+            </div>
+          </div>
 
-    function openEditModal(tc, name, dept) {
-      document.getElementById('edit-tc').value = tc;
-      document.getElementById('edit-name').value = name;
-      document.getElementById('edit-dept').value = dept;
-      document.getElementById('edit-modal')?.classList.remove('hidden');
-    }
+          <div>
+            <label class="block text-xs font-bold text-on-surface-variant mb-1">Sevk Nedeni / Klinik Ön Tanı *</label>
+            <textarea id="sevk-reason" rows="3" required
+              placeholder="Sevk gerekçesini ve hastanın semptomlarını / bulgularını giriniz..."
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-600 outline-none"></textarea>
+          </div>
 
-    function downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, date) {
-      const printWin = window.open('', '_blank', 'width=900,height=1000');
-      const htmlContent = `
+          <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+            <button type="button" onclick="closeModal('sevk-modal')"
+              class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+            <button type="submit"
+              class="px-5 py-2 rounded-lg bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-sm flex items-center gap-2 transition-all">
+              <span class="material-symbols-outlined text-sm">send</span> Sevki Oluştur & PDF Yazdır
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Micro-interactions & Search Script -->
+    <script>
+      let currentFilter = 'all';
+
+      function closeModal(modalId) {
+        document.getElementById(modalId)?.classList.add('hidden');
+      }
+
+      function openSevkModal(patientId, tc, name, dept) {
+        document.getElementById('sevk-patient-id').value = patientId || '';
+        document.getElementById('sevk-patient-tc').innerText = tc;
+        document.getElementById('sevk-patient-name').innerText = name;
+        document.getElementById('sevk-patient-dept').innerText = dept;
+        document.getElementById('sevk-avatar').innerText = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+
+        document.getElementById('sevk-hospital').value = '';
+        document.getElementById('sevk-specialty').value = '';
+        document.getElementById('sevk-reason').value = '';
+        document.getElementById('sevk-urgency').value = 'Normal';
+
+        document.getElementById('sevk-modal')?.classList.remove('hidden');
+      }
+
+      function openEditModal(tc, name, dept) {
+        document.getElementById('edit-tc').value = tc;
+        document.getElementById('edit-name').value = name;
+        document.getElementById('edit-dept').value = dept;
+        document.getElementById('edit-modal')?.classList.remove('hidden');
+      }
+
+      function downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, date) {
+        const printWin = window.open('', '_blank', 'width=900,height=1000');
+        const htmlContent = `
       <!DOCTYPE html>
       <html lang="tr">
       <head>
@@ -601,13 +719,13 @@
       </body>
       </html>
       `;
-      printWin.document.write(htmlContent);
-      printWin.document.close();
-    }
+        printWin.document.write(htmlContent);
+        printWin.document.close();
+      }
 
-    function downloadEK2PDF(tc, name, dept, lastExam, status) {
-      const printWin = window.open('', '_blank', 'width=900,height=1000');
-      const htmlContent = `
+      function downloadEK2PDF(tc, name, dept, lastExam, status) {
+        const printWin = window.open('', '_blank', 'width=900,height=1000');
+        const htmlContent = `
       <!DOCTYPE html>
       <html lang="tr">
       <head>
@@ -642,402 +760,402 @@
       </body>
       </html>
       `;
-      printWin.document.write(htmlContent);
-      printWin.document.close();
-    }
-
-    document.addEventListener('DOMContentLoaded', async () => {
-      const searchInput = document.getElementById('patient-search-input');
-      const filterDept = document.getElementById('filter-dept');
-      const filterStatus = document.getElementById('filter-status');
-      const tableBody = document.getElementById('patient-table-body');
-      const totalCountElem = document.getElementById('total-patient-count');
-
-      // Modal elemanları
-      const addPatientBtn = document.getElementById('btn-add-patient');
-      const modal = document.getElementById('add-patient-modal');
-      const closeModalBtn = document.getElementById('close-modal');
-      const cancelModalBtn = document.getElementById('cancel-modal');
-      const addPatientForm = document.getElementById('add-patient-form');
-
-      addPatientBtn?.addEventListener('click', () => {
-        modal?.classList.remove('hidden');
-      });
-
-      closeModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
-      cancelModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
-
-      let allPatients = [];
-
-      async function fetchPatients() {
-        const tbody = document.getElementById('patient-table-body');
-        if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından hasta verileri yükleniyor...</td></tr>`;
-        }
-
-        try {
-          console.log("[fetchPatients] /api/hastalar isteği gönderiliyor...");
-          const response = await fetch('/api/hastalar');
-          if (response.ok) {
-            const data = await response.json();
-            console.log("[fetchPatients] Veritabanından gelen hasta yanıtı:", data);
-            if (Array.isArray(data)) {
-              allPatients = data;
-              updateStatCounts();
-              filterCategory(currentFilter);
-              return;
-            }
-          } else {
-            console.error("Hasta API yanıt hatası:", response.status, response.statusText);
-          }
-        } catch (err) {
-          console.error("API'den hasta verisi çekilirken bağlantı hatası:", err);
-        }
-
-        if (tbody) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>`;
-        }
+        printWin.document.write(htmlContent);
+        printWin.document.close();
       }
 
-      // Sevk Formu Gönderme İletişimi
-      document.getElementById('sevk-patient-form')?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const patientId = document.getElementById('sevk-patient-id').value;
-        const hospital = document.getElementById('sevk-hospital').value;
-        const specialty = document.getElementById('sevk-specialty').value;
-        const urgency = document.getElementById('sevk-urgency').value;
-        const reason = document.getElementById('sevk-reason').value;
+      document.addEventListener('DOMContentLoaded', async () => {
+        const searchInput = document.getElementById('patient-search-input');
+        const filterDept = document.getElementById('filter-dept');
+        const filterStatus = document.getElementById('filter-status');
+        const tableBody = document.getElementById('patient-table-body');
+        const totalCountElem = document.getElementById('total-patient-count');
 
-        const tc = document.getElementById('sevk-patient-tc').innerText;
-        const name = document.getElementById('sevk-patient-name').innerText;
-        const dept = document.getElementById('sevk-patient-dept').innerText;
+        // Modal elemanları
+        const addPatientBtn = document.getElementById('btn-add-patient');
+        const modal = document.getElementById('add-patient-modal');
+        const closeModalBtn = document.getElementById('close-modal');
+        const cancelModalBtn = document.getElementById('cancel-modal');
+        const addPatientForm = document.getElementById('add-patient-form');
 
-        try {
-          const response = await fetch('/api/referrals', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              PatientId: patientId || 1,
-              ReferredHospital: hospital,
-              DepartmentSpecialty: specialty,
-              Reason: reason,
-              UrgencyLevel: urgency
-            })
+        addPatientBtn?.addEventListener('click', () => {
+          modal?.classList.remove('hidden');
+        });
+
+        closeModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+        cancelModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+
+        let allPatients = [];
+
+        async function fetchPatients() {
+          const tbody = document.getElementById('patient-table-body');
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından hasta verileri yükleniyor...</td></tr>`;
+          }
+
+          try {
+            console.log("[fetchPatients] /api/hastalar isteği gönderiliyor...");
+            const response = await fetch('/api/hastalar');
+            if (response.ok) {
+              const data = await response.json();
+              console.log("[fetchPatients] Veritabanından gelen hasta yanıtı:", data);
+              if (Array.isArray(data)) {
+                allPatients = data;
+                updateStatCounts();
+                filterCategory(currentFilter);
+                return;
+              }
+            } else {
+              console.error("Hasta API yanıt hatası:", response.status, response.statusText);
+            }
+          } catch (err) {
+            console.error("API'den hasta verisi çekilirken bağlantı hatası:", err);
+          }
+
+          if (tbody) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>`;
+          }
+        }
+
+        // Sevk Formu Gönderme İletişimi
+        document.getElementById('sevk-patient-form')?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const patientId = document.getElementById('sevk-patient-id').value;
+          const hospital = document.getElementById('sevk-hospital').value;
+          const specialty = document.getElementById('sevk-specialty').value;
+          const urgency = document.getElementById('sevk-urgency').value;
+          const reason = document.getElementById('sevk-reason').value;
+
+          const tc = document.getElementById('sevk-patient-tc').innerText;
+          const name = document.getElementById('sevk-patient-name').innerText;
+          const dept = document.getElementById('sevk-patient-dept').innerText;
+
+          try {
+            const response = await fetch('/api/referrals', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                PatientId: patientId || 1,
+                ReferredHospital: hospital,
+                DepartmentSpecialty: specialty,
+                Reason: reason,
+                UrgencyLevel: urgency
+              })
+            });
+
+            if (response.ok) {
+              alert('Hastaneye sevk kaydı başarıyla oluşturuldu!');
+              closeModal('sevk-modal');
+              downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, new Date().toLocaleDateString('tr-TR'));
+              await fetchPatients();
+            } else {
+              const err = await response.json();
+              alert('Sevk oluşturulurken hata: ' + (err.error || 'Bilinmeyen hata'));
+            }
+          } catch (err) {
+            console.error('Sevk API hatası:', err);
+            alert('Sevk kaydı oluşturulurken ağ hatası meydana geldi.');
+          }
+        });
+
+        // Düzenleme Formu Gönderme
+        document.getElementById('edit-patient-form')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const tcVal = document.getElementById('edit-tc').value;
+          const newName = document.getElementById('edit-name').value;
+          const newDept = document.getElementById('edit-dept').value;
+
+          const found = allPatients.find(h => (h.IdentityNumber || h.tc_no || h.tc) === tcVal);
+          if (found) {
+            if (found.FirstName) {
+              const parts = newName.split(' ');
+              found.FirstName = parts[0] || newName;
+              found.LastName = parts.slice(1).join(' ') || '';
+            } else {
+              found.ad_soyad = newName;
+            }
+            found.Department = newDept;
+          }
+          alert('Hasta bilgileri yerel olarak güncellendi!');
+          closeModal('edit-modal');
+          updateStatCounts();
+          filterCategory(currentFilter);
+        });
+
+        addPatientForm?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const newPatient = {
+            FirstName: document.getElementById('modal-FirstName').value,
+            LastName: document.getElementById('modal-LastName').value,
+            IdentityNumber: document.getElementById('modal-IdentityNumber').value,
+            Department: document.getElementById('modal-Department').value,
+            JobTitle: document.getElementById('modal-JobTitle').value,
+            Phone: document.getElementById('modal-Phone').value,
+            Email: document.getElementById('modal-Email').value
+          };
+
+          try {
+            const res = await fetch('/api/hastalar', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(newPatient)
+            });
+
+            if (res.ok) {
+              alert('Yeni hasta başarıyla veritabanına eklendi!');
+              modal?.classList.add('hidden');
+              addPatientForm.reset();
+              await fetchPatients();
+            } else {
+              const errData = await res.json();
+              console.error("Hasta ekleme API hatası:", res.status, errData);
+              alert('Hata: ' + (errData.error || 'Hasta veritabanına eklenemedi.'));
+            }
+          } catch (err) {
+            console.error("Hasta ekleme bağlantı hatası:", err);
+            alert('Bağlantı hatası: Kayıt veritabanına ulaştırılamadı.');
+          }
+        });
+
+        function trNormalize(str) {
+          if (!str) return '';
+          return String(str)
+            .replace(/İ/g, 'i')
+            .replace(/I/g, 'ı')
+            .replace(/Ğ/g, 'ğ')
+            .replace(/Ü/g, 'ü')
+            .replace(/Ş/g, 'ş')
+            .replace(/Ö/g, 'ö')
+            .replace(/Ç/g, 'ç')
+            .toLowerCase()
+            .trim();
+        }
+
+        function updateStatCounts() {
+          let expiredCount = 0;
+          let activeCount = 0;
+          let upcomingCount = 0;
+          let vaccineUpcomingCount = 0;
+          let referralCount = 0;
+
+          allPatients.forEach(hasta => {
+            const s = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
+            if (s.includes('GEÇMİŞ') || s.includes('EXPIRED')) {
+              expiredCount++;
+            } else if (s.includes('YAKLAŞAN') || s.includes('UPCOMING')) {
+              upcomingCount++;
+            } else {
+              activeCount++;
+            }
+            if (hasta.hasPendingVaccine === 1 || hasta.hasPendingVaccine === true || hasta.hasPendingVaccine === '1') {
+              vaccineUpcomingCount++;
+            }
+            if (hasta.hasActiveReferral === 1 || hasta.hasActiveReferral === true || hasta.hasActiveReferral === '1') {
+              referralCount++;
+            }
           });
 
-          if (response.ok) {
-            alert('Hastaneye sevk kaydı başarıyla oluşturuldu!');
-            closeModal('sevk-modal');
-            downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, new Date().toLocaleDateString('tr-TR'));
-            await fetchPatients();
-          } else {
-            const err = await response.json();
-            alert('Sevk oluşturulurken hata: ' + (err.error || 'Bilinmeyen hata'));
-          }
-        } catch (err) {
-          console.error('Sevk API hatası:', err);
-          alert('Sevk kaydı oluşturulurken ağ hatası meydana geldi.');
+          const statTotal = document.getElementById('statTotal');
+          const statActive = document.getElementById('statActive');
+          const statExpired = document.getElementById('statExpired');
+          const statUpcoming = document.getElementById('statUpcoming');
+          const statVaccineUpcoming = document.getElementById('statVaccineUpcoming');
+          const statReferrals = document.getElementById('statReferrals');
+
+          if (statTotal) statTotal.innerText = allPatients.length;
+          if (statActive) statActive.innerText = activeCount;
+          if (statExpired) statExpired.innerText = expiredCount;
+          if (statUpcoming) statUpcoming.innerText = upcomingCount;
+          if (statVaccineUpcoming) statVaccineUpcoming.innerText = vaccineUpcomingCount;
+          if (statReferrals) statReferrals.innerText = referralCount;
+          if (totalCountElem) totalCountElem.innerText = `${allPatients.length} Kayıt`;
         }
-      });
 
-      // Düzenleme Formu Gönderme
-      document.getElementById('edit-patient-form')?.addEventListener('submit', (e) => {
-        e.preventDefault();
-        const tcVal = document.getElementById('edit-tc').value;
-        const newName = document.getElementById('edit-name').value;
-        const newDept = document.getElementById('edit-dept').value;
-
-        const found = allPatients.find(h => (h.IdentityNumber || h.tc_no || h.tc) === tcVal);
-        if (found) {
-          if (found.FirstName) {
-            const parts = newName.split(' ');
-            found.FirstName = parts[0] || newName;
-            found.LastName = parts.slice(1).join(' ') || '';
-          } else {
-            found.ad_soyad = newName;
+        function getFilteredByCategory(category) {
+          if (category === 'active') {
+            return allPatients.filter(h => {
+              const s = (h.durum || h.status || '').toUpperCase();
+              return s.includes('GÜNCEL') && !s.includes('GEÇMİŞ') && !s.includes('YAKLAŞAN');
+            });
+          } else if (category === 'expired') {
+            return allPatients.filter(h => {
+              const s = (h.durum || h.status || '').toUpperCase();
+              return s.includes('GEÇMİŞ') || s.includes('EXPIRED');
+            });
+          } else if (category === 'upcoming') {
+            return allPatients.filter(h => {
+              const s = (h.durum || h.status || '').toUpperCase();
+              return s.includes('YAKLAŞAN') || s.includes('UPCOMING');
+            });
+          } else if (category === 'referral') {
+            return allPatients.filter(h => h.hasActiveReferral === 1 || h.hasActiveReferral === true || h.hasActiveReferral === '1');
           }
-          found.Department = newDept;
+          return [...allPatients];
         }
-        alert('Hasta bilgileri yerel olarak güncellendi!');
-        closeModal('edit-modal');
-        updateStatCounts();
-        filterCategory(currentFilter);
-      });
 
-      addPatientForm?.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const newPatient = {
-          FirstName: document.getElementById('modal-FirstName').value,
-          LastName: document.getElementById('modal-LastName').value,
-          IdentityNumber: document.getElementById('modal-IdentityNumber').value,
-          Department: document.getElementById('modal-Department').value,
-          JobTitle: document.getElementById('modal-JobTitle').value,
-          Phone: document.getElementById('modal-Phone').value,
-          Email: document.getElementById('modal-Email').value
+        window.filterCategory = function (category) {
+          currentFilter = category;
+
+          const cards = ['all', 'active', 'expired', 'upcoming', 'referral'];
+          cards.forEach(c => {
+            const el = document.getElementById(`card-${c}`);
+            if (el) {
+              el.classList.remove('ring-2', 'ring-primary', 'ring-tertiary', 'ring-error', 'ring-secondary', 'ring-purple-600', 'border-primary', 'border-tertiary', 'border-error', 'border-secondary', 'border-purple-600');
+              el.classList.add('border-outline-variant');
+            }
+          });
+
+          const targetCard = document.getElementById(`card-${category}`);
+          if (targetCard) {
+            if (category === 'all') targetCard.classList.add('ring-2', 'ring-primary', 'border-primary');
+            else if (category === 'active') targetCard.classList.add('ring-2', 'ring-tertiary', 'border-tertiary');
+            else if (category === 'expired') targetCard.classList.add('ring-2', 'ring-error', 'border-error');
+            else if (category === 'upcoming') targetCard.classList.add('ring-2', 'ring-secondary', 'border-secondary');
+            else if (category === 'referral') targetCard.classList.add('ring-2', 'ring-purple-600', 'border-purple-600');
+          }
+
+          filterAndRender();
         };
 
-        try {
-          const res = await fetch('/api/hastalar', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newPatient)
+        function filterAndRender() {
+          const query = searchInput ? trNormalize(searchInput.value) : '';
+          const deptVal = filterDept ? trNormalize(filterDept.value) : '';
+          const statusVal = filterStatus ? filterStatus.value.toUpperCase() : '';
+
+          const baseList = getFilteredByCategory(currentFilter);
+
+          const filtered = baseList.filter(p => {
+            const tc = trNormalize(p.IdentityNumber || p.tc_no || p.tc);
+            const firstName = p.FirstName || '';
+            const lastName = p.LastName || '';
+            const fullName = trNormalize(firstName ? `${firstName} ${lastName}` : (p.ad_soyad || p.name || ''));
+            const dept = trNormalize(p.Department || p.departman || p.dept);
+            const job = trNormalize(p.JobTitle || p.unvan || p.gorev);
+            const phone = trNormalize(p.Phone || p.telefon);
+            const email = trNormalize(p.Email || p.eposta);
+            const status = (p.durum || p.status || 'GUNCEL').toUpperCase();
+
+            const matchesQuery = !query ||
+              tc.includes(query) ||
+              fullName.includes(query) ||
+              dept.includes(query) ||
+              job.includes(query) ||
+              phone.includes(query) ||
+              email.includes(query);
+
+            const matchesDept = !deptVal || dept.includes(deptVal);
+            const matchesStatus = !statusVal ||
+              status.includes(statusVal) ||
+              (statusVal === 'GUNCEL' && (status === 'GÜNCEL' || status === 'GUNCEL')) ||
+              (statusVal === 'EXPIRED' && status.includes('GEÇMİŞ')) ||
+              (statusVal === 'UPCOMING' && status.includes('YAKLAŞ'));
+
+            return matchesQuery && matchesDept && matchesStatus;
           });
 
-          if (res.ok) {
-            alert('Yeni hasta başarıyla veritabanına eklendi!');
-            modal?.classList.add('hidden');
-            addPatientForm.reset();
-            await fetchPatients();
-          } else {
-            const errData = await res.json();
-            console.error("Hasta ekleme API hatası:", res.status, errData);
-            alert('Hata: ' + (errData.error || 'Hasta veritabanına eklenemedi.'));
-          }
-        } catch (err) {
-          console.error("Hasta ekleme bağlantı hatası:", err);
-          alert('Bağlantı hatası: Kayıt veritabanına ulaştırılamadı.');
+          currentlyRenderedPatients = filtered;
+          if (typeof updateFilterBtnState === 'function') updateFilterBtnState();
+          renderTable(filtered);
         }
-      });
 
-      function trNormalize(str) {
-        if (!str) return '';
-        return String(str)
-          .replace(/İ/g, 'i')
-          .replace(/I/g, 'ı')
-          .replace(/Ğ/g, 'ğ')
-          .replace(/Ü/g, 'ü')
-          .replace(/Ş/g, 'ş')
-          .replace(/Ö/g, 'ö')
-          .replace(/Ç/g, 'ç')
-          .toLowerCase()
-          .trim();
-      }
+        // Dışa Aktar İşlemleri
+        let currentlyRenderedPatients = [];
 
-      function updateStatCounts() {
-        let expiredCount = 0;
-        let activeCount = 0;
-        let upcomingCount = 0;
-        let vaccineUpcomingCount = 0;
-        let referralCount = 0;
+        const exportToggleBtn = document.getElementById('btn-export-toggle');
+        const exportDropdown = document.getElementById('export-dropdown');
 
-        allPatients.forEach(hasta => {
-          const s = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
-          if (s.includes('GEÇMİŞ') || s.includes('EXPIRED')) {
-            expiredCount++;
-          } else if (s.includes('YAKLAŞAN') || s.includes('UPCOMING')) {
-            upcomingCount++;
-          } else {
-            activeCount++;
-          }
-          if (hasta.hasPendingVaccine === 1 || hasta.hasPendingVaccine === true || hasta.hasPendingVaccine === '1') {
-            vaccineUpcomingCount++;
-          }
-          if (hasta.hasActiveReferral === 1 || hasta.hasActiveReferral === true || hasta.hasActiveReferral === '1') {
-            referralCount++;
-          }
+        exportToggleBtn?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          exportDropdown?.classList.toggle('hidden');
         });
 
-        const statTotal = document.getElementById('statTotal');
-        const statActive = document.getElementById('statActive');
-        const statExpired = document.getElementById('statExpired');
-        const statUpcoming = document.getElementById('statUpcoming');
-        const statVaccineUpcoming = document.getElementById('statVaccineUpcoming');
-        const statReferrals = document.getElementById('statReferrals');
+        document.addEventListener('click', () => {
+          exportDropdown?.classList.add('hidden');
+        });
 
-        if (statTotal) statTotal.innerText = allPatients.length;
-        if (statActive) statActive.innerText = activeCount;
-        if (statExpired) statExpired.innerText = expiredCount;
-        if (statUpcoming) statUpcoming.innerText = upcomingCount;
-        if (statVaccineUpcoming) statVaccineUpcoming.innerText = vaccineUpcomingCount;
-        if (statReferrals) statReferrals.innerText = referralCount;
-        if (totalCountElem) totalCountElem.innerText = `${allPatients.length} Kayıt`;
-      }
+        function getExportPatientsList() {
+          return (currentlyRenderedPatients && currentlyRenderedPatients.length > 0) ? currentlyRenderedPatients : allPatients;
+        }
 
-      function getFilteredByCategory(category) {
-        if (category === 'active') {
-          return allPatients.filter(h => {
-            const s = (h.durum || h.status || '').toUpperCase();
-            return s.includes('GÜNCEL') && !s.includes('GEÇMİŞ') && !s.includes('YAKLAŞAN');
+        function formatDateForExport(val) {
+          if (!val || val === '-' || val === 'null' || val === 'undefined') return '-';
+          if (typeof val === 'string' && /^\d{2}\.\d{2}\.\d{4}$/.test(val.trim())) return val.trim();
+          const d = new Date(val);
+          if (!isNaN(d.getTime())) {
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}.${month}.${year}`;
+          }
+          return String(val);
+        }
+
+        function formatStatusForExport(statusRaw) {
+          if (!statusRaw) return 'GÜNCEL';
+          const s = String(statusRaw).toUpperCase();
+          if (s.includes('GEÇMİŞ') || s.includes('EXPIRED')) return 'SÜRESİ GEÇMİŞ';
+          if (s.includes('YAKLAŞ') || s.includes('UPCOMING')) return 'YAKLAŞAN';
+          return 'GÜNCEL';
+        }
+
+        document.getElementById('btn-export-excel')?.addEventListener('click', () => {
+          const list = getExportPatientsList();
+          if (!list || list.length === 0) {
+            alert('Dışa aktarılacak hasta kaydı bulunamadı.');
+            return;
+          }
+
+          let csvContent = "\uFEFFsep=;\n";
+          csvContent += "TC Kimlik No;Adı Soyadı;Departman;Görev / Unvan;Telefon;E-Posta;Son Muayene Tarihi;Gelecek Muayene Tarihi;Muayene Durumu\n";
+
+          list.forEach(p => {
+            const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
+            const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
+            const dept = p.Department || p.departman || p.dept || '-';
+            const job = p.JobTitle || p.unvan || p.gorev || '-';
+            const phone = p.Phone || p.telefon || '-';
+            const email = p.Email || p.eposta || '-';
+            const lastExam = formatDateForExport(p.lastExam || p.son_muayene || p.LastExamDate);
+            const nextExam = formatDateForExport(p.nextExam || p.gelecek_muayene || p.NextExamDate);
+            const status = formatStatusForExport(p.durum || p.status);
+
+            const excelTC = tc !== '-' ? `="${tc}"` : '-';
+            const excelPhone = phone !== '-' ? `="${phone}"` : '-';
+
+            csvContent += `${excelTC};"${name.replace(/"/g, '""')}";"${dept.replace(/"/g, '""')}";"${job.replace(/"/g, '""')}";${excelPhone};"${email.replace(/"/g, '""')}";"${lastExam}";"${nextExam}";"${status}"\n`;
           });
-        } else if (category === 'expired') {
-          return allPatients.filter(h => {
-            const s = (h.durum || h.status || '').toUpperCase();
-            return s.includes('GEÇMİŞ') || s.includes('EXPIRED');
-          });
-        } else if (category === 'upcoming') {
-          return allPatients.filter(h => {
-            const s = (h.durum || h.status || '').toUpperCase();
-            return s.includes('YAKLAŞAN') || s.includes('UPCOMING');
-          });
-        } else if (category === 'referral') {
-          return allPatients.filter(h => h.hasActiveReferral === 1 || h.hasActiveReferral === true || h.hasActiveReferral === '1');
-        }
-        return [...allPatients];
-      }
 
-      window.filterCategory = function(category) {
-        currentFilter = category;
+          const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          const dateStr = new Date().toISOString().slice(0, 10);
+          link.setAttribute('href', url);
+          link.setAttribute('download', `MedTrack_Hasta_Listesi_${dateStr}.csv`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          exportDropdown?.classList.add('hidden');
+        });
 
-        const cards = ['all', 'active', 'expired', 'upcoming', 'referral'];
-        cards.forEach(c => {
-          const el = document.getElementById(`card-${c}`);
-          if (el) {
-            el.classList.remove('ring-2', 'ring-primary', 'ring-tertiary', 'ring-error', 'ring-secondary', 'ring-purple-600', 'border-primary', 'border-tertiary', 'border-error', 'border-secondary', 'border-purple-600');
-            el.classList.add('border-outline-variant');
+        document.getElementById('btn-export-pdf')?.addEventListener('click', () => {
+          const list = getExportPatientsList();
+          if (!list || list.length === 0) {
+            alert('Dışa aktarılacak hasta kaydı bulunamadı.');
+            return;
           }
-        });
 
-        const targetCard = document.getElementById(`card-${category}`);
-        if (targetCard) {
-          if (category === 'all') targetCard.classList.add('ring-2', 'ring-primary', 'border-primary');
-          else if (category === 'active') targetCard.classList.add('ring-2', 'ring-tertiary', 'border-tertiary');
-          else if (category === 'expired') targetCard.classList.add('ring-2', 'ring-error', 'border-error');
-          else if (category === 'upcoming') targetCard.classList.add('ring-2', 'ring-secondary', 'border-secondary');
-          else if (category === 'referral') targetCard.classList.add('ring-2', 'ring-purple-600', 'border-purple-600');
-        }
+          const printWin = window.open('', '_blank', 'width=950,height=1000');
+          let rowsHtml = '';
+          list.forEach(p => {
+            const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
+            const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
+            const dept = p.Department || p.departman || p.dept || '-';
+            const job = p.JobTitle || p.unvan || p.gorev || '-';
+            const lastExam = formatDateForExport(p.lastExam || p.son_muayene || p.LastExamDate);
+            const nextExam = formatDateForExport(p.nextExam || p.gelecek_muayene || p.NextExamDate);
+            const status = formatStatusForExport(p.durum || p.status);
 
-        filterAndRender();
-      };
-
-      function filterAndRender() {
-        const query = searchInput ? trNormalize(searchInput.value) : '';
-        const deptVal = filterDept ? trNormalize(filterDept.value) : '';
-        const statusVal = filterStatus ? filterStatus.value.toUpperCase() : '';
-
-        const baseList = getFilteredByCategory(currentFilter);
-
-        const filtered = baseList.filter(p => {
-          const tc = trNormalize(p.IdentityNumber || p.tc_no || p.tc);
-          const firstName = p.FirstName || '';
-          const lastName = p.LastName || '';
-          const fullName = trNormalize(firstName ? `${firstName} ${lastName}` : (p.ad_soyad || p.name || ''));
-          const dept = trNormalize(p.Department || p.departman || p.dept);
-          const job = trNormalize(p.JobTitle || p.unvan || p.gorev);
-          const phone = trNormalize(p.Phone || p.telefon);
-          const email = trNormalize(p.Email || p.eposta);
-          const status = (p.durum || p.status || 'GUNCEL').toUpperCase();
-
-          const matchesQuery = !query || 
-            tc.includes(query) || 
-            fullName.includes(query) || 
-            dept.includes(query) || 
-            job.includes(query) || 
-            phone.includes(query) || 
-            email.includes(query);
-
-          const matchesDept = !deptVal || dept.includes(deptVal);
-          const matchesStatus = !statusVal || 
-            status.includes(statusVal) || 
-            (statusVal === 'GUNCEL' && (status === 'GÜNCEL' || status === 'GUNCEL')) || 
-            (statusVal === 'EXPIRED' && status.includes('GEÇMİŞ')) || 
-            (statusVal === 'UPCOMING' && status.includes('YAKLAŞ'));
-
-          return matchesQuery && matchesDept && matchesStatus;
-        });
-
-        currentlyRenderedPatients = filtered;
-        if (typeof updateFilterBtnState === 'function') updateFilterBtnState();
-        renderTable(filtered);
-      }
-
-      // Dışa Aktar İşlemleri
-      let currentlyRenderedPatients = [];
-
-      const exportToggleBtn = document.getElementById('btn-export-toggle');
-      const exportDropdown = document.getElementById('export-dropdown');
-
-      exportToggleBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        exportDropdown?.classList.toggle('hidden');
-      });
-
-      document.addEventListener('click', () => {
-        exportDropdown?.classList.add('hidden');
-      });
-
-      function getExportPatientsList() {
-        return (currentlyRenderedPatients && currentlyRenderedPatients.length > 0) ? currentlyRenderedPatients : allPatients;
-      }
-
-      function formatDateForExport(val) {
-        if (!val || val === '-' || val === 'null' || val === 'undefined') return '-';
-        if (typeof val === 'string' && /^\d{2}\.\d{2}\.\d{4}$/.test(val.trim())) return val.trim();
-        const d = new Date(val);
-        if (!isNaN(d.getTime())) {
-          const day = String(d.getDate()).padStart(2, '0');
-          const month = String(d.getMonth() + 1).padStart(2, '0');
-          const year = d.getFullYear();
-          return `${day}.${month}.${year}`;
-        }
-        return String(val);
-      }
-
-      function formatStatusForExport(statusRaw) {
-        if (!statusRaw) return 'GÜNCEL';
-        const s = String(statusRaw).toUpperCase();
-        if (s.includes('GEÇMİŞ') || s.includes('EXPIRED')) return 'SÜRESİ GEÇMİŞ';
-        if (s.includes('YAKLAŞ') || s.includes('UPCOMING')) return 'YAKLAŞAN';
-        return 'GÜNCEL';
-      }
-
-      document.getElementById('btn-export-excel')?.addEventListener('click', () => {
-        const list = getExportPatientsList();
-        if (!list || list.length === 0) {
-          alert('Dışa aktarılacak hasta kaydı bulunamadı.');
-          return;
-        }
-
-        let csvContent = "\uFEFFsep=;\n";
-        csvContent += "TC Kimlik No;Adı Soyadı;Departman;Görev / Unvan;Telefon;E-Posta;Son Muayene Tarihi;Gelecek Muayene Tarihi;Muayene Durumu\n";
-
-        list.forEach(p => {
-          const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
-          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
-          const dept = p.Department || p.departman || p.dept || '-';
-          const job = p.JobTitle || p.unvan || p.gorev || '-';
-          const phone = p.Phone || p.telefon || '-';
-          const email = p.Email || p.eposta || '-';
-          const lastExam = formatDateForExport(p.lastExam || p.son_muayene || p.LastExamDate);
-          const nextExam = formatDateForExport(p.nextExam || p.gelecek_muayene || p.NextExamDate);
-          const status = formatStatusForExport(p.durum || p.status);
-
-          const excelTC = tc !== '-' ? `="${tc}"` : '-';
-          const excelPhone = phone !== '-' ? `="${phone}"` : '-';
-
-          csvContent += `${excelTC};"${name.replace(/"/g, '""')}";"${dept.replace(/"/g, '""')}";"${job.replace(/"/g, '""')}";${excelPhone};"${email.replace(/"/g, '""')}";"${lastExam}";"${nextExam}";"${status}"\n`;
-        });
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        const dateStr = new Date().toISOString().slice(0, 10);
-        link.setAttribute('href', url);
-        link.setAttribute('download', `MedTrack_Hasta_Listesi_${dateStr}.csv`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        exportDropdown?.classList.add('hidden');
-      });
-
-      document.getElementById('btn-export-pdf')?.addEventListener('click', () => {
-        const list = getExportPatientsList();
-        if (!list || list.length === 0) {
-          alert('Dışa aktarılacak hasta kaydı bulunamadı.');
-          return;
-        }
-
-        const printWin = window.open('', '_blank', 'width=950,height=1000');
-        let rowsHtml = '';
-        list.forEach(p => {
-          const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
-          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
-          const dept = p.Department || p.departman || p.dept || '-';
-          const job = p.JobTitle || p.unvan || p.gorev || '-';
-          const lastExam = formatDateForExport(p.lastExam || p.son_muayene || p.LastExamDate);
-          const nextExam = formatDateForExport(p.nextExam || p.gelecek_muayene || p.NextExamDate);
-          const status = formatStatusForExport(p.durum || p.status);
-
-          rowsHtml += `
+            rowsHtml += `
             <tr>
               <td>${tc}</td>
               <td><strong>${name}</strong></td>
@@ -1047,9 +1165,9 @@
               <td>${status}</td>
             </tr>
           `;
-        });
+          });
 
-        const htmlContent = `
+          const htmlContent = `
         <!DOCTYPE html>
         <html lang="tr">
         <head>
@@ -1097,86 +1215,86 @@
         </html>
         `;
 
-        printWin.document.write(htmlContent);
-        printWin.document.close();
-        exportDropdown?.classList.add('hidden');
-      });
+          printWin.document.write(htmlContent);
+          printWin.document.close();
+          exportDropdown?.classList.add('hidden');
+        });
 
-      document.getElementById('btn-export-json')?.addEventListener('click', () => {
-        const list = getExportPatientsList();
-        if (!list || list.length === 0) {
-          alert('Dışa aktarılacak hasta kaydı bulunamadı.');
-          return;
-        }
-
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(list, null, 2));
-        const link = document.createElement('a');
-        const dateStr = new Date().toISOString().slice(0, 10);
-        link.setAttribute('href', dataStr);
-        link.setAttribute('download', `MedTrack_Hasta_Listesi_${dateStr}.json`);
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        exportDropdown?.classList.add('hidden');
-      });
-
-      function renderTable(patients) {
-        const tbody = document.getElementById('patient-table-body');
-        if (!tbody) {
-          console.error("Hata: 'patient-table-body' id'li tablo gövdesi bulunamadı!");
-          return;
-        }
-        tbody.innerHTML = '';
-
-        if (totalCountElem) {
-          totalCountElem.textContent = `${patients ? patients.length : 0} Kayıt`;
-        }
-
-        if (!patients || patients.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-bold">Arama kriterlerine uygun hasta bulunamadı.</td></tr>`;
-          return;
-        }
-
-        console.log(`[renderTable] ${patients.length} adet hasta tablosu render ediliyor.`);
-
-        patients.forEach(p => {
-          const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
-          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
-          const dept = p.Department || p.departman || p.dept || '-';
-          const lastExam = p.lastExam || p.son_muayene || '-';
-          const nextExam = p.nextExam || p.gelecek_muayene || '-';
-          const statusRaw = (p.durum || p.status || 'GÜNCEL').toUpperCase();
-          const hasVac = p.hasPendingVaccine === 1 || p.hasPendingVaccine === true || p.hasPendingVaccine === '1';
-          const hasRef = p.hasActiveReferral === 1 || p.hasActiveReferral === true || p.hasActiveReferral === '1';
-
-          const initials = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
-
-          let badgeClass = "bg-tertiary-fixed text-tertiary";
-          let statusText = "GÜNCEL";
-
-          if (statusRaw.includes("EXPIRED") || statusRaw.includes("GEÇMİŞ")) {
-            badgeClass = "bg-error-container text-error";
-            statusText = "SÜRESİ GEÇMİŞ";
-          } else if (statusRaw.includes("UPCOMING") || statusRaw.includes("YAKLAŞ")) {
-            badgeClass = "bg-secondary-fixed text-secondary";
-            statusText = "YAKLAŞAN";
+        document.getElementById('btn-export-json')?.addEventListener('click', () => {
+          const list = getExportPatientsList();
+          if (!list || list.length === 0) {
+            alert('Dışa aktarılacak hasta kaydı bulunamadı.');
+            return;
           }
 
-          const vacBadgeHtml = hasVac ? `
+          const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(list, null, 2));
+          const link = document.createElement('a');
+          const dateStr = new Date().toISOString().slice(0, 10);
+          link.setAttribute('href', dataStr);
+          link.setAttribute('download', `MedTrack_Hasta_Listesi_${dateStr}.json`);
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          exportDropdown?.classList.add('hidden');
+        });
+
+        function renderTable(patients) {
+          const tbody = document.getElementById('patient-table-body');
+          if (!tbody) {
+            console.error("Hata: 'patient-table-body' id'li tablo gövdesi bulunamadı!");
+            return;
+          }
+          tbody.innerHTML = '';
+
+          if (totalCountElem) {
+            totalCountElem.textContent = `${patients ? patients.length : 0} Kayıt`;
+          }
+
+          if (!patients || patients.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-bold">Arama kriterlerine uygun hasta bulunamadı.</td></tr>`;
+            return;
+          }
+
+          console.log(`[renderTable] ${patients.length} adet hasta tablosu render ediliyor.`);
+
+          patients.forEach(p => {
+            const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
+            const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '-');
+            const dept = p.Department || p.departman || p.dept || '-';
+            const lastExam = p.lastExam || p.son_muayene || '-';
+            const nextExam = p.nextExam || p.gelecek_muayene || '-';
+            const statusRaw = (p.durum || p.status || 'GÜNCEL').toUpperCase();
+            const hasVac = p.hasPendingVaccine === 1 || p.hasPendingVaccine === true || p.hasPendingVaccine === '1';
+            const hasRef = p.hasActiveReferral === 1 || p.hasActiveReferral === true || p.hasActiveReferral === '1';
+
+            const initials = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+
+            let badgeClass = "bg-tertiary-fixed text-tertiary";
+            let statusText = "GÜNCEL";
+
+            if (statusRaw.includes("EXPIRED") || statusRaw.includes("GEÇMİŞ")) {
+              badgeClass = "bg-error-container text-error";
+              statusText = "SÜRESİ GEÇMİŞ";
+            } else if (statusRaw.includes("UPCOMING") || statusRaw.includes("YAKLAŞ")) {
+              badgeClass = "bg-secondary-fixed text-secondary";
+              statusText = "YAKLAŞAN";
+            }
+
+            const vacBadgeHtml = hasVac ? `
             <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-error-container text-error text-[10px] font-bold cursor-pointer hover:opacity-80" onclick="window.location.href='/vaccinations'" title="Aşı dozu yaklaşan / geciken personel">
               <span class="material-symbols-outlined text-[13px]">vaccines</span> Aşı Uyarısı
             </span>
           ` : '';
 
-          const refBadgeHtml = hasRef ? `
+            const refBadgeHtml = hasRef ? `
             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-purple-100 text-purple-700 border border-purple-300 text-[10px] font-bold uppercase cursor-pointer hover:opacity-80" onclick="downloadSevkPDF('${tc}', '${name.replace(/'/g, "\\'")}', '${dept.replace(/'/g, "\\'")}', '${(p.referralHospital || '').replace(/'/g, "\\'")}', '${(p.referralSpecialty || '').replace(/'/g, "\\'")}', '${(p.referralReason || '').replace(/'/g, "\\'")}', '${p.referralUrgency || 'Normal'}', '${p.referralDate || ''}')" title="Aktif Sevk Belgesini Görüntüle & Yazdır">
               <span class="material-symbols-outlined text-[13px]">local_hospital</span> Sevk Edildi
             </span>
           ` : '';
 
-          const tr = document.createElement('tr');
-          tr.className = "hover:bg-surface-container-low/50 transition-colors cursor-pointer";
-          tr.innerHTML = `
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-surface-container-low/50 transition-colors cursor-pointer";
+            tr.innerHTML = `
             <td class="px-6 py-3 font-mono text-xs text-on-surface-variant">${tc}</td>
             <td class="px-6 py-3">
               <div class="flex items-center gap-3">
@@ -1210,64 +1328,66 @@
               </div>
             </td>
           `;
-          tbody.appendChild(tr);
-        });
-      }
+            tbody.appendChild(tr);
+          });
+        }
 
-      const btnResetFilters = document.getElementById('btn-reset-filters');
-      const btnClearSearch = document.getElementById('btn-clear-search');
+        const btnResetFilters = document.getElementById('btn-reset-filters');
+        const btnClearSearch = document.getElementById('btn-clear-search');
 
-      function updateFilterBtnState() {
-        const hasQuery = searchInput && searchInput.value.trim() !== '';
-        const hasDept = filterDept && filterDept.value !== '';
-        const hasStatus = filterStatus && filterStatus.value !== '';
+        function updateFilterBtnState() {
+          const hasQuery = searchInput && searchInput.value.trim() !== '';
+          const hasDept = filterDept && filterDept.value !== '';
+          const hasStatus = filterStatus && filterStatus.value !== '';
 
-        if (btnResetFilters) {
-          if (hasQuery || hasDept || hasStatus || currentFilter !== 'all') {
-            btnResetFilters.classList.add('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
-            btnResetFilters.classList.remove('text-primary', 'hover:bg-primary-fixed');
-            btnResetFilters.title = "Filtreleri Temizle / Sıfırla (Filtre Aktif)";
-          } else {
-            btnResetFilters.classList.remove('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
-            btnResetFilters.classList.add('text-primary', 'hover:bg-primary-fixed');
-            btnResetFilters.title = "Filtreleri Sıfırla";
+          if (btnResetFilters) {
+            if (hasQuery || hasDept || hasStatus || currentFilter !== 'all') {
+              btnResetFilters.classList.add('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
+              btnResetFilters.classList.remove('text-primary', 'hover:bg-primary-fixed');
+              btnResetFilters.title = "Filtreleri Temizle / Sıfırla (Filtre Aktif)";
+            } else {
+              btnResetFilters.classList.remove('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
+              btnResetFilters.classList.add('text-primary', 'hover:bg-primary-fixed');
+              btnResetFilters.title = "Filtreleri Sıfırla";
+            }
           }
         }
-      }
 
-      searchInput?.addEventListener('input', () => {
-        if (searchInput.value.trim().length > 0) {
-          btnClearSearch?.classList.remove('hidden');
-        } else {
+        searchInput?.addEventListener('input', () => {
+          if (searchInput.value.trim().length > 0) {
+            btnClearSearch?.classList.remove('hidden');
+          } else {
+            btnClearSearch?.classList.add('hidden');
+          }
+          filterAndRender();
+        });
+
+        btnResetFilters?.addEventListener('click', () => {
+          if (searchInput) searchInput.value = '';
+          if (filterDept) filterDept.value = '';
+          if (filterStatus) filterStatus.value = '';
+          currentFilter = 'all';
           btnClearSearch?.classList.add('hidden');
-        }
-        filterAndRender();
+          filterAndRender();
+        });
+
+        filterDept?.addEventListener('change', filterAndRender);
+        filterStatus?.addEventListener('change', filterAndRender);
+
+        await fetchPatients();
       });
+    </script>
 
-      btnResetFilters?.addEventListener('click', () => {
-        if (searchInput) searchInput.value = '';
-        if (filterDept) filterDept.value = '';
-        if (filterStatus) filterStatus.value = '';
-        currentFilter = 'all';
-        btnClearSearch?.classList.add('hidden');
-        filterAndRender();
-      });
-
-      filterDept?.addEventListener('change', filterAndRender);
-      filterStatus?.addEventListener('change', filterAndRender);
-
-      await fetchPatients();
-    });
-  </script>
-
-  <!-- Yardım & Destek Modalı -->
+    <!-- Yardım & Destek Modalı -->
     <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-      <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <div
+        class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
         <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
           <h3 class="text-lg font-bold text-primary flex items-center gap-2">
             <span class="material-symbols-outlined">help</span> MedTrack Yardım & Destek Merkezi
           </h3>
-          <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="text-on-surface-variant hover:text-error">
+          <button onclick="document.getElementById('help-modal').classList.add('hidden')"
+            class="text-on-surface-variant hover:text-error">
             <span class="material-symbols-outlined">close</span>
           </button>
         </div>
@@ -1277,21 +1397,30 @@
               <span class="material-symbols-outlined text-base">rocket_launch</span> Hızlı Kullanım Rehberi
             </h4>
             <ul class="text-xs text-on-surface-variant space-y-1.5 pl-4 list-disc">
-              <li><strong>Muayene Ekleme:</strong> Üst kısımdaki <em>"Yeni Muayene Ekle"</em> butonuna tıklayarak periyodik muayene formu doldurabilirsiniz.</li>
-              <li><strong>EK-2 Formu İndirme:</strong> Hasta detay ekranından veya tablo üzerindeki kırmızı PDF butonundan resmi EK-2 formunu indirebilirsiniz.</li>
-              <li><strong>Dışa Aktarma:</strong> Hastalar sayfasındaki <em>"Dışa Aktar"</em> menüsü ile verileri Excel (.csv), PDF Raporu veya JSON formatında alabilirsiniz.</li>
+              <li><strong>Muayene Ekleme:</strong> Üst kısımdaki <em>"Yeni Muayene Ekle"</em> butonuna tıklayarak
+                periyodik muayene formu doldurabilirsiniz.</li>
+              <li><strong>EK-2 Formu İndirme:</strong> Hasta detay ekranından veya tablo üzerindeki kırmızı PDF
+                butonundan resmi EK-2 formunu indirebilirsiniz.</li>
+              <li><strong>Dışa Aktarma:</strong> Hastalar sayfasındaki <em>"Dışa Aktar"</em> menüsü ile verileri Excel
+                (.csv), PDF Raporu veya JSON formatında alabilirsiniz.</li>
             </ul>
           </div>
 
           <div class="space-y-2">
             <h4 class="font-bold text-xs text-secondary uppercase tracking-wider">Sık Sorulan Sorular</h4>
-            <details class="bg-surface-container-low p-3 rounded-lg border border-outline-variant text-xs cursor-pointer">
+            <details
+              class="bg-surface-container-low p-3 rounded-lg border border-outline-variant text-xs cursor-pointer">
               <summary class="font-bold text-on-surface">Periyodik muayene süresi nasıl hesaplanır?</summary>
-              <p class="text-on-surface-variant mt-2 leading-relaxed">Personelin tehlike sınıfına göre son muayene tarihine 1 yıl (Çok Tehlikeli), 3 yıl (Tehlikeli) veya 5 yıl (Az Tehlikeli) eklenerek gelecek muayene tarihi hesaplanır.</p>
+              <p class="text-on-surface-variant mt-2 leading-relaxed">Personelin tehlike sınıfına göre son muayene
+                tarihine 1 yıl (Çok Tehlikeli), 3 yıl (Tehlikeli) veya 5 yıl (Az Tehlikeli) eklenerek gelecek muayene
+                tarihi hesaplanır.</p>
             </details>
-            <details class="bg-surface-container-low p-3 rounded-lg border border-outline-variant text-xs cursor-pointer">
-              <summary class="font-bold text-on-surface">Excel'e aktarılan verilerde Türkçe karakter sorunu yaşar mıyım?</summary>
-              <p class="text-on-surface-variant mt-2 leading-relaxed">Hayır, sistem Excel CSV dosyalarını UTF-8 BOM standardı ile oluşturduğu için Türkçe karakterler eksiksiz açılır.</p>
+            <details
+              class="bg-surface-container-low p-3 rounded-lg border border-outline-variant text-xs cursor-pointer">
+              <summary class="font-bold text-on-surface">Excel'e aktarılan verilerde Türkçe karakter sorunu yaşar mıyım?
+              </summary>
+              <p class="text-on-surface-variant mt-2 leading-relaxed">Hayır, sistem Excel CSV dosyalarını UTF-8 BOM
+                standardı ile oluşturduğu için Türkçe karakterler eksiksiz açılır.</p>
             </details>
           </div>
 
@@ -1304,7 +1433,9 @@
           </div>
         </div>
         <div class="flex justify-end pt-4 border-t border-outline-variant mt-5">
-          <button onclick="document.getElementById('help-modal').classList.add('hidden')" class="px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Anladım, Kapat</button>
+          <button onclick="document.getElementById('help-modal').classList.add('hidden')"
+            class="px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Anladım,
+            Kapat</button>
         </div>
       </div>
     </div>
@@ -1344,5 +1475,6 @@
         }
       });
     </script>
-  </body>
+</body>
+
 </html>

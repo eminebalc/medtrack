@@ -461,8 +461,11 @@
           .toLowerCase().trim();
       }
 
+      let isLoading = true;
+
       async function fetchVaccinations() {
         const tableBody = document.getElementById('vaccination-table-body');
+        isLoading = true;
         if (tableBody) {
           tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından aşı takibi verileri yükleniyor...</td></tr>`;
         }
@@ -473,17 +476,20 @@
             const data = await res.json();
             if (Array.isArray(data)) {
               allVaccinations = data;
-              filterAndRender();
-              updateStatCards();
-              return;
+            } else {
+              allVaccinations = [];
             }
+          } else {
+            console.error("Aşı API yanıt hatası:", res.status, res.statusText);
+            allVaccinations = [];
           }
         } catch (err) {
-          console.error('API\'den aşı verisi çekilirken hata:', err);
-        }
-
-        if (tableBody) {
-          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-bold">Aşı takibi kaydı bulunamadı.</td></tr>`;
+          console.error("API'den aşı verisi çekilirken hata:", err);
+          allVaccinations = [];
+        } finally {
+          isLoading = false;
+          updateStatCards();
+          filterAndRender();
         }
       }
 
@@ -495,11 +501,11 @@
             allPatientsList = await res.json();
             modalPatientsDatalist.innerHTML = '';
             allPatientsList.forEach(p => {
-              const tc = p.IdentityNumber || p.tc_no || p.tc || '';
-              const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '');
+              const tc = p?.IdentityNumber || p?.tc_no || p?.tc || '';
+              const name = p?.FirstName ? `${p.FirstName} ${p?.LastName || ''}` : (p?.ad_soyad || p?.name || '');
               const opt = document.createElement('option');
               opt.value = `${tc} - ${name}`;
-              opt.setAttribute('data-id', p.PatientId);
+              opt.setAttribute('data-id', p?.PatientId || '');
               modalPatientsDatalist.appendChild(opt);
             });
           }
@@ -511,12 +517,12 @@
       modalPatientSearch?.addEventListener('input', () => {
         const val = modalPatientSearch.value;
         const found = allPatientsList.find(p => {
-          const tc = p.IdentityNumber || p.tc_no || p.tc || '';
-          const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '');
+          const tc = p?.IdentityNumber || p?.tc_no || p?.tc || '';
+          const name = p?.FirstName ? `${p.FirstName} ${p?.LastName || ''}` : (p?.ad_soyad || p?.name || '');
           return `${tc} - ${name}` === val;
         });
         if (found) {
-          modalPatientId.value = found.PatientId;
+          modalPatientId.value = found?.PatientId || '';
         } else {
           modalPatientId.value = '';
         }
@@ -525,10 +531,10 @@
       addForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const patientId = modalPatientId.value || 1;
-        const vaccineName = document.getElementById('modal-VaccineName').value;
-        const doseNumber = document.getElementById('modal-DoseNumber').value;
-        const adminDate = document.getElementById('modal-AdministeredDate').value;
-        const nextDate = document.getElementById('modal-NextDoseDate').value;
+        const vaccineName = document.getElementById('modal-VaccineName')?.value || '';
+        const doseNumber = document.getElementById('modal-DoseNumber')?.value || 1;
+        const adminDate = document.getElementById('modal-AdministeredDate')?.value || '';
+        const nextDate = document.getElementById('modal-NextDoseDate')?.value || '';
 
         try {
           const res = await fetch('/api/vaccinations', {
@@ -544,7 +550,7 @@
           });
           if (res.ok) {
             alert('Aşı kaydı başarıyla eklendi!');
-            modal.classList.add('hidden');
+            modal?.classList.add('hidden');
             addForm.reset();
             fetchVaccinations();
           } else {
@@ -558,20 +564,40 @@
       function updateStatCards() {
         let completed = 0, upcoming = 0, expired = 0;
         allVaccinations.forEach(v => {
-          const d = (v.durum || '').toUpperCase();
-          if (d.includes('GEÇMİŞ')) expired++;
-          else if (d.includes('YAKLAŞAN')) upcoming++;
+          const d = (v?.durum || v?.status || '').toUpperCase();
+          if (d.includes('GEÇMİŞ') || d.includes('EXPIRED')) expired++;
+          else if (d.includes('YAKLAŞAN') || d.includes('UPCOMING')) upcoming++;
           else completed++;
         });
 
-        document.getElementById('stat-vac-total').innerText = allVaccinations.length;
-        document.getElementById('stat-vac-completed').innerText = completed;
-        document.getElementById('stat-vac-upcoming').innerText = upcoming;
-        document.getElementById('stat-vac-expired').innerText = expired;
+        const elTotal = document.getElementById('stat-vac-total');
+        const elCompleted = document.getElementById('stat-vac-completed');
+        const elUpcoming = document.getElementById('stat-vac-upcoming');
+        const elExpired = document.getElementById('stat-vac-expired');
+
+        if (elTotal) elTotal.innerText = allVaccinations.length;
+        if (elCompleted) elCompleted.innerText = completed;
+        if (elUpcoming) elUpcoming.innerText = upcoming;
+        if (elExpired) elExpired.innerText = expired;
       }
 
       window.filterCategory = function(cat) {
         currentCategory = cat;
+        const cards = ['all', 'completed', 'upcoming', 'expired'];
+        cards.forEach(c => {
+          const el = document.getElementById(`card-vac-${c}`);
+          if (el) {
+            el.classList.remove('ring-2', 'ring-primary', 'ring-tertiary', 'ring-secondary', 'ring-error', 'border-primary');
+            el.classList.add('border-outline-variant');
+          }
+        });
+        const activeCard = document.getElementById(`card-vac-${cat}`);
+        if (activeCard) {
+          if (cat === 'all') activeCard.classList.add('ring-2', 'ring-primary', 'border-primary');
+          else if (cat === 'completed') activeCard.classList.add('ring-2', 'ring-tertiary', 'border-tertiary');
+          else if (cat === 'upcoming') activeCard.classList.add('ring-2', 'ring-secondary', 'border-secondary');
+          else if (cat === 'expired') activeCard.classList.add('ring-2', 'ring-error', 'border-error');
+        }
         filterAndRender();
       };
 
@@ -581,24 +607,24 @@
         const statusVal = filterVaccineStatus ? filterVaccineStatus.value.toUpperCase() : '';
 
         const filtered = allVaccinations.filter(v => {
-          const tc = trNormalize(v.IdentityNumber || v.tc_no || v.tc);
-          const name = trNormalize(v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : (v.ad_soyad || v.name || ''));
-          const dept = trNormalize(v.Department || v.departman || v.dept);
-          const vaccine = trNormalize(v.VaccineName || v.vaccine);
-          const status = (v.durum || '').toUpperCase();
+          const tc = trNormalize(v?.IdentityNumber || v?.tc_no || v?.tc);
+          const name = trNormalize(v?.FirstName ? `${v.FirstName} ${v?.LastName || ''}` : (v?.ad_soyad || v?.name || ''));
+          const dept = trNormalize(v?.Department || v?.departman || v?.dept);
+          const vaccine = trNormalize(v?.VaccineName || v?.vaccine);
+          const status = (v?.durum || v?.status || '').toUpperCase();
 
           const matchesQuery = !query || tc.includes(query) || name.includes(query) || dept.includes(query) || vaccine.includes(query);
           const matchesVaccine = !vaccineVal || vaccine.includes(vaccineVal);
           
           let matchesStatus = true;
           if (statusVal === 'TAMAMLANDI') matchesStatus = status.includes('TAMAM');
-          else if (statusVal === 'YAKLAŞAN') matchesStatus = status.includes('YAKLAŞAN');
-          else if (statusVal === 'GEÇMİŞ') matchesStatus = status.includes('GEÇMİŞ');
+          else if (statusVal === 'YAKLAŞAN') matchesStatus = status.includes('YAKLAŞAN') || status.includes('UPCOMING');
+          else if (statusVal === 'GEÇMİŞ') matchesStatus = status.includes('GEÇMİŞ') || status.includes('EXPIRED');
 
           let matchesCategory = true;
           if (currentCategory === 'completed') matchesCategory = status.includes('TAMAM');
-          else if (currentCategory === 'upcoming') matchesCategory = status.includes('YAKLAŞAN');
-          else if (currentCategory === 'expired') matchesCategory = status.includes('GEÇMİŞ');
+          else if (currentCategory === 'upcoming') matchesCategory = status.includes('YAKLAŞAN') || status.includes('UPCOMING');
+          else if (currentCategory === 'expired') matchesCategory = status.includes('GEÇMİŞ') || status.includes('EXPIRED');
 
           return matchesQuery && matchesVaccine && matchesStatus && matchesCategory;
         });
@@ -609,36 +635,45 @@
       function renderTable(list) {
         if (!tableBody) return;
         tableBody.innerHTML = '';
-        if (countBadge) countBadge.innerText = `${list.length} Kayıt`;
+        if (countBadge) countBadge.innerText = `${list?.length || 0} Kayıt`;
 
-        if (list.length === 0) {
+        if (isLoading) {
+          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından aşı takibi verileri yükleniyor...</td></tr>`;
+          return;
+        }
+
+        if (allVaccinations.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-bold">Henüz kayıtlı aşı verisi bulunmamaktadır.</td></tr>`;
+          return;
+        }
+
+        if (!list || list.length === 0) {
           tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-bold">Arama kriterlerine uygun aşı kaydı bulunamadı.</td></tr>`;
           return;
         }
 
         list.forEach(v => {
-          const tc = v.IdentityNumber || v.tc_no || v.tc || '-';
-          const name = v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : (v.ad_soyad || v.name || '-');
-          const dept = v.Department || v.departman || v.dept || '-';
-          const vaccine = v.VaccineName || v.vaccine || '-';
-          const dose = v.DoseNumber || v.dose || 1;
-          const adminDate = v.AdministeredDate || v.adminDate || '-';
-          const nextDate = v.NextDoseDate || v.nextDate || '-';
-          const statusRaw = (v.durum || 'TAMAMLANDI').toUpperCase();
+          const tc = v?.IdentityNumber || v?.tc_no || v?.tc || '-';
+          const name = v?.FirstName ? `${v.FirstName} ${v?.LastName || ''}`.trim() : (v?.ad_soyad || v?.name || 'İsimsiz Personel');
+          const dept = v?.Department || v?.departman || v?.dept || 'Genel';
+          const vaccine = v?.VaccineName || v?.vaccine || 'Tetanoz / Aşı';
+          const dose = v?.DoseNumber || v?.dose || 1;
+          const adminDate = v?.AdministeredDate || v?.adminDate || '-';
+          const nextDate = v?.NextDoseDate || v?.nextDate || '-';
+          const statusRaw = (v?.durum || v?.status || 'TAMAMLANDI').toUpperCase();
 
           let badgeClass = "bg-tertiary-fixed text-tertiary";
           let statusText = "TAMAMLANDI";
 
-          if (statusRaw.includes("GEÇMİŞ")) {
+          if (statusRaw.includes("GEÇMİŞ") || statusRaw.includes("EXPIRED")) {
             badgeClass = "bg-error-container text-error font-bold";
             statusText = "SÜRESİ GEÇMİŞ DOZ";
-          } else if (statusRaw.includes("YAKLAŞAN")) {
+          } else if (statusRaw.includes("YAKLAŞAN") || statusRaw.includes("UPCOMING")) {
             badgeClass = "bg-secondary-fixed text-secondary font-bold";
             statusText = "YAKLAŞAN DOZ";
           }
 
-          const vacId = v.VaccinationId || v.id || 0;
-          const vacId = v.VaccinationId || v.id || 0;
+          const vacId = v?.VaccinationId || v?.id || 0;
 
           const tr = document.createElement('tr');
           tr.className = "hover:bg-surface-container-low/50 transition-colors";
