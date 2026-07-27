@@ -460,6 +460,73 @@
         </div>
       </form>
     </div>
+  <!-- Tetkik Detay İnceleme Modalı -->
+  <div id="lab-detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined">biotech</span> Laboratuvar & Tetkik Sonuç Kartı
+        </h3>
+        <button onclick="document.getElementById('lab-detail-modal').classList.add('hidden')" class="text-on-surface-variant hover:text-error">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Çalışan Kartı -->
+        <div class="bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-center gap-4">
+          <div id="ld-avatar" class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+            ??
+          </div>
+          <div>
+            <h4 id="ld-name" class="font-bold text-base text-on-surface">Çalışan Adı</h4>
+            <p id="ld-tc-dept" class="text-xs text-on-surface-variant">TCKN: - • Departman: -</p>
+          </div>
+        </div>
+
+        <!-- Tetkik Detay Izgarası -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Tetkik / Test Adı</span>
+            <p id="ld-test-name" class="font-bold text-primary text-sm">-</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Test Değeri</span>
+            <p id="ld-value" class="font-bold text-on-surface text-sm">-</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Referans Aralığı</span>
+            <p id="ld-ref-range" class="font-bold text-on-surface text-sm">70 - 100 mg/dL</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Test Tarihi</span>
+            <p id="ld-date" class="font-bold text-on-surface text-sm">-</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Hastane / Sağlık Birimi</span>
+            <p id="ld-hospital" class="font-bold text-on-surface text-sm">-</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Teslim Durumu</span>
+            <p id="ld-status" class="font-bold text-on-surface text-sm">-</p>
+          </div>
+        </div>
+
+        <!-- Değerlendirme Rozeti -->
+        <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant flex justify-between items-center">
+          <span class="text-xs font-bold text-on-surface-variant">Tıbbi Değerlendirme:</span>
+          <span id="ld-eval-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-surface-container-high text-on-surface-variant">Normal</span>
+        </div>
+
+        <!-- Butonlar -->
+        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+          <button onclick="document.getElementById('lab-detail-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-outline-variant text-xs font-bold hover:bg-surface-container-low">Kapat</button>
+          <button id="btn-ld-download-pdf" class="px-4 py-2 rounded-xl bg-error text-white text-xs font-bold flex items-center gap-1.5 shadow-sm hover:opacity-90">
+            <span class="material-symbols-outlined text-sm">picture_as_pdf</span> Tetkik Raporu PDF İndir
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- JavaScript Entegrasyonu ve SQL Şemasına Uygun Dinamik Veri Yapısı -->
@@ -677,15 +744,116 @@
       document.getElementById('stat-completed').innerText = completedCount;
     }
 
-    // Detay Paneli (Sağ Yan Kart) Güncelleme
-    function selectLabItem(id) {
+    // Detay Paneli ve Modal Güncelleme
+    window.selectLabItem = function(id) {
       selectedResultId = id;
-      const item = labResultsState.find(x => (x.TestID === id || x.LabResultID === id));
+      const item = labResultsState.find(x => String(x.TestID) === String(id) || String(x.LabResultID) === String(id));
       if (item) {
         updateQuickView(item);
+        openLabDetailModal(item);
         renderTable(getFilteredData());
       }
-    }
+    };
+
+    window.openLabDetailModal = function(item) {
+      if (!item) return;
+      const fullName = item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`.trim() || 'İsimsiz Çalışan';
+      const testName = item?.TestType || item?.TestName || 'Tetkik / Test';
+      const nationalId = item?.NationalId || item?.IdentityNumber || '-';
+      const dept = item?.Department || 'Genel';
+      const job = item?.JobTitle || 'Çalışan';
+      const initials = fullName ? fullName.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+
+      document.getElementById('ld-avatar').innerText = initials;
+      document.getElementById('ld-name').innerText = fullName;
+      document.getElementById('ld-tc-dept').innerText = `TCKN: ${nationalId} • ${dept} / ${job}`;
+      document.getElementById('ld-test-name').innerText = testName;
+      document.getElementById('ld-value').innerText = item?.ResultValue || 'Normal';
+      document.getElementById('ld-ref-range').innerText = item?.ReferenceRange || '70 - 100 mg/dL';
+      document.getElementById('ld-date').innerText = item?.TestDate || '-';
+      document.getElementById('ld-hospital').innerText = item?.ReferredHospital || 'İşyeri Sağlık Birimi';
+      document.getElementById('ld-status').innerText = item?.ResultStatus || 'Hekime Teslim Edildi';
+
+      const evalBadge = document.getElementById('ld-eval-badge');
+      const evalState = item?.Evaluation || 'Normal';
+      evalBadge.innerText = evalState;
+      if (evalState === 'Yüksek' || evalState === 'Düşük') {
+        evalBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-error-container text-error";
+      } else {
+        evalBadge.className = "px-3 py-1 rounded-full text-xs font-bold bg-tertiary-fixed text-tertiary";
+      }
+
+      document.getElementById('btn-ld-download-pdf').onclick = function() {
+        downloadLabPDF(item);
+      };
+
+      document.getElementById('lab-detail-modal')?.classList.remove('hidden');
+    };
+
+    window.downloadLabPDF = function(item) {
+      const fullName = item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`.trim() || 'İsimsiz Çalışan';
+      const testName = item?.TestType || item?.TestName || 'Tetkik / Test';
+      const nationalId = item?.NationalId || item?.IdentityNumber || '-';
+      const dept = item?.Department || 'Genel';
+      const printWin = window.open('', '_blank', 'width=800,height=900');
+      const printContent = `
+        <!DOCTYPE html>
+        <html lang="tr">
+        <head>
+          <meta charset="utf-8">
+          <title>Laboratuvar Tetkik Raporu - ${fullName}</title>
+          <style>
+            body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; color: #1f2937; }
+            .header { text-align: center; border-bottom: 3px double #00478d; padding-bottom: 15px; margin-bottom: 25px; }
+            .header h1 { color: #00478d; margin: 0; font-size: 22px; }
+            .header h2 { color: #4b5563; margin: 5px 0 0 0; font-size: 14px; font-weight: 500; }
+            .box { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; background: #f9fafb; margin-bottom: 20px; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+            .item { background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f3f4f6; }
+            .item label { font-size: 11px; color: #6b7280; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px; }
+            .item p { margin: 0; font-size: 14px; font-weight: 600; color: #111827; }
+            .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; background: #d1fae5; color: #065f46; }
+            .footer { margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; }
+            .stamp-box { border: 2px dashed #9ca3af; padding: 25px 40px; text-align: center; color: #6b7280; font-size: 11px; border-radius: 8px; }
+            @media print { body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <h1>T.C. İŞ SAĞLIĞI VE GÜVENLİĞİ BİRİMİ</h1>
+            <h2>LABORATUVAR & TETKİK SONUÇ RAPORU</h2>
+          </div>
+
+          <div class="box">
+            <h3 style="margin: 0 0 10px 0; font-size: 15px; color: #00478d;">Hasta ve Tetkik Bilgileri</h3>
+            <div class="grid">
+              <div class="item"><label>Hasta Adı Soyadı</label><p>${fullName}</p></div>
+              <div class="item"><label>T.C. Kimlik Numarası</label><p>${nationalId}</p></div>
+              <div class="item"><label>Departman / Birim</label><p>${dept}</p></div>
+              <div class="item"><label>Tetkik / Test Adı</label><p style="color: #00478d;">${testName}</p></div>
+              <div class="item"><label>Test Sonuç Değeri</label><p>${item?.ResultValue || 'Normal'}</p></div>
+              <div class="item"><label>Referans Aralığı</label><p>${item?.ReferenceRange || '70 - 100 mg/dL'}</p></div>
+              <div class="item"><label>Tıbbi Değerlendirme</label><p><span class="status-badge">${item?.Evaluation || 'Normal'}</span></p></div>
+              <div class="item"><label>Test Tarihi</label><p>${item?.TestDate || '-'}</p></div>
+            </div>
+          </div>
+
+          <div class="footer">
+            <div>
+              <p style="font-size: 11px; color: #6b7280; margin: 0;">Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')}</p>
+              <p style="font-size: 11px; color: #6b7280; margin: 5px 0 0 0;">MedTrack OHS Otomatik Tetkik Raporu</p>
+            </div>
+            <div class="stamp-box">
+              Laboratuvar / Hekim Kaşe & İmza
+            </div>
+          </div>
+          <script>window.onload = function() { window.print(); };<\/script>
+        </body>
+        </html>
+      `;
+      printWin.document.write(printContent);
+      printWin.document.close();
+    };
 
     function updateQuickView(item) {
       if (!item) return;

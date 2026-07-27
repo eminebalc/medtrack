@@ -647,9 +647,7 @@
           }
 
           const vacId = v.VaccinationId || v.id || 0;
-          const safeName = name.replace(/'/g, "\\'");
-          const safeDept = dept.replace(/'/g, "\\'");
-          const safeVaccine = vaccine.replace(/'/g, "\\'");
+          const vacId = v.VaccinationId || v.id || 0;
 
           const tr = document.createElement('tr');
           tr.className = "hover:bg-surface-container-low/50 transition-colors";
@@ -666,16 +664,16 @@
             </td>
             <td class="px-6 py-3.5 text-right">
               <div class="flex items-center justify-end gap-1">
-                <button onclick="openVaccineDetailModal('${vacId}', '${tc}', '${safeName}', '${safeDept}', '${safeVaccine}', '${dose}', '${adminDate}', '${nextDate}', '${statusText}')" title="Aşı Detaylarını İncele" class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded-lg transition-colors">
+                <button onclick="openVaccineDetailModal('${vacId}')" title="Aşı Detaylarını İncele" class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded-lg transition-colors">
                   <span class="material-symbols-outlined text-[18px]">visibility</span>
                 </button>
-                <button onclick="completeVaccineDose('${vacId}', '${safeVaccine}', '${safeName}')" title="Aşı Dozunu Tamamlandı İşaretle" class="p-1.5 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-lg transition-colors">
+                <button onclick="completeVaccineDose('${vacId}')" title="Aşı Dozunu Tamamlandı İşaretle" class="p-1.5 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-lg transition-colors">
                   <span class="material-symbols-outlined text-[18px]">check_circle</span>
                 </button>
-                <button onclick="downloadVaccinePDF('${tc}', '${safeName}', '${safeDept}', '${safeVaccine}', '${dose}', '${adminDate}', '${nextDate}', '${statusText}')" title="Aşı Kartı PDF İndir" class="p-1.5 text-error hover:bg-error-container/50 rounded-lg transition-colors">
+                <button onclick="downloadVaccinePDF('${vacId}')" title="Aşı Kartı PDF İndir" class="p-1.5 text-error hover:bg-error-container/50 rounded-lg transition-colors">
                   <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
                 </button>
-                <button onclick="deleteVaccineRecord('${vacId}', '${safeVaccine}', '${safeName}')" title="Aşı Kaydını Sil" class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error-container/30 rounded-lg transition-colors">
+                <button onclick="deleteVaccineRecord('${vacId}')" title="Aşı Kaydını Sil" class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error-container/30 rounded-lg transition-colors">
                   <span class="material-symbols-outlined text-[18px]">delete</span>
                 </button>
               </div>
@@ -685,8 +683,24 @@
         });
       }
 
-      // 📌 İşlemler Buton Fonksiyonları
-      window.openVaccineDetailModal = function(id, tc, name, dept, vaccine, dose, adminDate, nextDate, statusText) {
+      // 📌 İşlemler Buton Fonksiyonları (Global Access)
+      window.getVacItemById = function(id) {
+        return allVaccinations.find(x => String(x.VaccinationId || x.id) === String(id));
+      };
+
+      window.openVaccineDetailModal = function(id) {
+        const v = getVacItemById(id);
+        if (!v) return;
+
+        const tc = v.IdentityNumber || v.tc_no || v.tc || '-';
+        const name = v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : (v.ad_soyad || v.name || '-');
+        const dept = v.Department || v.departman || v.dept || '-';
+        const vaccine = v.VaccineName || v.vaccine || '-';
+        const dose = v.DoseNumber || v.dose || 1;
+        const adminDate = v.AdministeredDate || v.adminDate || '-';
+        const nextDate = v.NextDoseDate || v.nextDate || '-';
+        const statusText = (v.durum || 'TAMAMLANDI').toUpperCase();
+
         const initials = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
         document.getElementById('vd-avatar').innerText = initials;
         document.getElementById('vd-name').innerText = name;
@@ -708,13 +722,17 @@
 
         const pdfBtn = document.getElementById('btn-vd-download-pdf');
         pdfBtn.onclick = function() {
-          downloadVaccinePDF(tc, name, dept, vaccine, dose, adminDate, nextDate, statusText);
+          downloadVaccinePDF(id);
         };
 
         document.getElementById('vac-detail-modal')?.classList.remove('hidden');
       };
 
-      window.completeVaccineDose = async function(id, vaccine, name) {
+      window.completeVaccineDose = async function(id) {
+        const v = getVacItemById(id);
+        const name = v ? (v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : v.ad_soyad || 'Personel') : 'Personel';
+        const vaccine = v ? (v.VaccineName || 'Aşı') : 'Aşı';
+
         if (!confirm(`${name} isimli personelin ${vaccine} aşısı için bu dozu TAMAMLANDI olarak işaretlemek istiyor musunuz?`)) return;
         try {
           const res = await fetch(`/api/vaccinations/${id}/complete`, { method: 'PUT' });
@@ -729,7 +747,11 @@
         }
       };
 
-      window.deleteVaccineRecord = async function(id, vaccine, name) {
+      window.deleteVaccineRecord = async function(id) {
+        const v = getVacItemById(id);
+        const name = v ? (v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : v.ad_soyad || 'Personel') : 'Personel';
+        const vaccine = v ? (v.VaccineName || 'Aşı') : 'Aşı';
+
         if (!confirm(`${name} kullanıcısına ait ${vaccine} aşı kaydını silmek istediğinizden emin misiniz?`)) return;
         try {
           const res = await fetch(`/api/vaccinations/${id}`, { method: 'DELETE' });
@@ -744,7 +766,16 @@
         }
       };
 
-      window.downloadVaccinePDF = function(tc, name, dept, vaccine, dose, adminDate, nextDate, statusText) {
+      window.downloadVaccinePDF = function(id) {
+        const v = getVacItemById(id);
+        const tc = v ? (v.IdentityNumber || v.tc_no || v.tc || '-') : '-';
+        const name = v ? (v.FirstName ? `${v.FirstName} ${v.LastName || ''}` : v.ad_soyad || '-') : '-';
+        const dept = v ? (v.Department || v.departman || v.dept || '-') : '-';
+        const vaccine = v ? (v.VaccineName || v.vaccine || '-') : '-';
+        const dose = v ? (v.DoseNumber || v.dose || 1) : 1;
+        const adminDate = v ? (v.AdministeredDate || v.adminDate || '-') : '-';
+        const nextDate = v ? (v.NextDoseDate || v.nextDate || '-') : '-';
+        const statusText = v ? (v.durum || 'TAMAMLANDI').toUpperCase() : 'TAMAMLANDI';
         const printWin = window.open('', '_blank', 'width=800,height=900');
         const printContent = `
           <!DOCTYPE html>
