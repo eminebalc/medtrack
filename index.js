@@ -172,12 +172,104 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
         } catch (e) {
             console.log('Aşı / Sevk veritabanı otomatik kurulum uyarısı:', e.message);
         }
+
+        // ── Sevk İşlemleri Tablosu ───────────────────────────────────────────
+        try {
+            await pool.request().query(`
+                IF OBJECT_ID('med.Referrals', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.Referrals (
+                        ReferralID   INT IDENTITY(1,1) PRIMARY KEY,
+                        PatientID    INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
+                        ReferredHospital NVARCHAR(150) NULL,
+                        Policlinic   NVARCHAR(100) NULL,
+                        Reason       NVARCHAR(MAX) NULL,
+                        Urgency      NVARCHAR(20) DEFAULT N'Normal',
+                        Status       NVARCHAR(30) DEFAULT N'Beklemede',
+                        ReferralDate DATETIME DEFAULT GETDATE()
+                    );
+                END
+                ELSE
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'Policlinic')
+                        ALTER TABLE med.Referrals ADD Policlinic NVARCHAR(100) NULL;
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'Urgency')
+                        ALTER TABLE med.Referrals ADD Urgency NVARCHAR(20) DEFAULT N'Normal';
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'Status')
+                        ALTER TABLE med.Referrals ADD Status NVARCHAR(30) DEFAULT N'Beklemede';
+                END
+            `);
+            const checkRef = await pool.request().query("SELECT COUNT(*) AS total FROM med.Referrals");
+            if (checkRef.recordset[0].total === 0) {
+                await pool.request().query(`
+                    INSERT INTO med.Referrals (PatientID, ReferredHospital, Policlinic, Reason, Urgency, Status)
+                    VALUES
+                    (1, N'Ankara Şehir Hastanesi', N'Kardiyoloji', N'Periyodik kardiyovasküler değerlendirme', N'Normal', N'Beklemede'),
+                    (2, N'Hacettepe Üniversitesi Hastanesi', N'Göğüs Hastalıkları', N'Mesleki solunum testi', N'Acil', N'Kabul Edildi');
+                `);
+                console.log('📋 [medtrack] med.Referrals tablosu otomatik örnek verilerle dolduruldu.');
+            }
+        } catch (e) {
+            console.log('Sevk veritabanı otomatik kurulum uyarısı:', e.message);
+        }
+
         return pool;
     })
     .catch(err => {
         console.error('❌ Veritabanı bağlantı hatası:', err.message);
         return null;
     });
+
+// ---------------------- ROTALAR (ROUTES) ----------------------
+
+// Ana Sayfa Giriş Rotası
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+// Kayıt Ol Sayfası Rotası
+app.get('/register', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'register.html'));
+});
+
+// Kontrol Paneli Rotası
+app.get('/dashboard', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
+});
+
+// Hastalar Sayfası Rotası
+app.get('/patients', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'patients.html'));
+});
+
+// Muayene Oluştur Sayfası Rotası
+app.get('/examinations', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'new-examination.html'));
+});
+
+app.get('/new-examination', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'new-examination.html'));
+});
+
+// Aşı Takibi Sayfası Rotası
+app.get('/vaccinations', (req, res) => {
+    const pagePath = path.join(__dirname, 'public', 'vaccinations.html');
+    if (fs.existsSync(pagePath)) {
+        res.sendFile(pagePath);
+    } else {
+        res.sendFile(path.join(__dirname, 'vaccinations.html'));
+    }
+});
+
+// 📋 Sevk İşlemleri Sayfası Rotası
+app.get('/referrals', (req, res) => {
+    const pagePath = path.join(__dirname, 'public', 'referrals.html');
+    if (fs.existsSync(pagePath)) {
+        res.sendFile(pagePath);
+    } else {
+        res.sendFile(path.join(__dirname, 'referrals.html'));
+    }
+});
 
 // ---------------------- API ENDPOINTS ----------------------
 
@@ -236,16 +328,6 @@ app.get('/api/dashboard/upcoming', async (req, res) => {
     } catch (error) {
         console.error("Muayene listesi çekilemedi:", error.message);
         res.status(500).json({ error: "Muayene verileri alınamadı." });
-    }
-});
-
-// Aşı Takibi Sayfası Rotası
-app.get('/vaccinations', (req, res) => {
-    const pagePath = path.join(__dirname, 'public', 'vaccinations.html');
-    if (fs.existsSync(pagePath)) {
-        res.sendFile(pagePath);
-    } else {
-        res.sendFile(path.join(__dirname, 'vaccinations.html'));
     }
 });
 
@@ -516,9 +598,9 @@ app.post('/api/vaccinations', async (req, res) => {
         `;
 
         await pool.request()
-            .input('patientId', sql.Int, PatientId)
+            .input('patientId', sql.Int, parseInt(PatientId))
             .input('vaccineName', sql.NVarChar, VaccineName)
-            .input('doseNumber', sql.Int, DoseNumber || 1)
+            .input('doseNumber', sql.Int, DoseNumber ? parseInt(DoseNumber) : null)
             .input('administeredDate', sql.Date, AdministeredDate || null)
             .input('nextDoseDate', sql.Date, NextDoseDate || null)
             .query(query);
@@ -527,6 +609,101 @@ app.post('/api/vaccinations', async (req, res) => {
     } catch (error) {
         console.error("Aşı kaydı eklenirken hata oluştu:", error.message);
         res.status(500).json({ error: "Aşı kaydı eklenemedi." });
+    }
+});
+
+// 📋 Sevk Listesi API Endpoint'i (GET)
+app.get('/api/referrals', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        const query = `
+            SELECT
+                r.ReferralID,
+                r.PatientID,
+                p.IdentityNumber,
+                p.FirstName,
+                p.LastName,
+                ISNULL(p.Department, N'Belirtilmedi') AS Department,
+                p.JobTitle,
+                r.ReferredHospital,
+                ISNULL(r.Policlinic, N'-') AS Policlinic,
+                r.Reason,
+                ISNULL(r.Urgency, N'Normal') AS Urgency,
+                ISNULL(r.Status, N'Beklemede') AS Status,
+                CONVERT(VARCHAR(10), r.ReferralDate, 104) AS ReferralDate
+            FROM med.Referrals r
+            INNER JOIN med.Patients p ON r.PatientID = p.PatientId
+            ORDER BY r.ReferralID DESC
+        `;
+        const result = await pool.request().query(query);
+        res.json(result.recordset);
+    } catch (error) {
+        console.error("Sevk verileri çekilemedi:", error.message);
+        res.status(500).json({ error: "Sevk verileri alınamadı." });
+    }
+});
+
+// 📋 Yeni Sevk Oluşturma API Endpoint'i (POST)
+app.post('/api/referrals', async (req, res) => {
+    const { PatientID, ReferredHospital, Policlinic, Reason, Urgency } = req.body;
+
+    if (!PatientID || !ReferredHospital) {
+        return res.status(400).json({ error: "Hasta ve Hastane alanları zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        await pool.request()
+            .input('patientId', sql.Int, parseInt(PatientID))
+            .input('hospital', sql.NVarChar, ReferredHospital)
+            .input('policlinic', sql.NVarChar, Policlinic || '')
+            .input('reason', sql.NVarChar, Reason || '')
+            .input('urgency', sql.NVarChar, Urgency || 'Normal')
+            .query(`
+                INSERT INTO med.Referrals (PatientID, ReferredHospital, Policlinic, Reason, Urgency, Status, ReferralDate)
+                VALUES (@patientId, @hospital, @policlinic, @reason, @urgency, N'Beklemede', GETDATE())
+            `);
+
+        res.status(201).json({ message: "Sevk başarıyla oluşturuldu." });
+    } catch (error) {
+        console.error("Sevk oluşturma hatası:", error.message);
+        res.status(500).json({ error: "Sevk kaydı oluşturulamadı." });
+    }
+});
+
+// 📋 Sevk Durumu Güncelleme API Endpoint'i (PATCH)
+app.patch('/api/referrals/:id', async (req, res) => {
+    const { id } = req.params;
+    const { Status } = req.body;
+
+    const allowed = ['Beklemede', 'Kabul Edildi', 'Tamamlandı', 'İptal Edildi'];
+    if (!Status || !allowed.includes(Status)) {
+        return res.status(400).json({ error: "Geçersiz durum değeri." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        await pool.request()
+            .input('status', sql.NVarChar, Status)
+            .input('id', sql.Int, parseInt(id))
+            .query(`UPDATE med.Referrals SET Status = @status WHERE ReferralID = @id`);
+
+        res.json({ message: "Sevk durumu güncellendi." });
+    } catch (error) {
+        console.error("Sevk güncelleme hatası:", error.message);
+        res.status(500).json({ error: "Sevk güncellenemedi." });
     }
 });
 
@@ -597,6 +774,94 @@ app.post('/api/examinations', async (req, res) => {
         console.error("Muayene kaydı ekleme hatası:", error.message);
         res.status(500).json({ error: "Muayene kaydı oluşturulamadı." });
     }
+});
+
+// 📌 Tetkikler / Laboratuvar Sonuçları API
+app.get('/api/lab-results', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        const result = await pool.request().query(`
+            SELECT 
+                lr.LabResultID,
+                e.ExaminationId,
+                p.PatientId,
+                p.IdentityNumber,
+                p.FirstName,
+                p.LastName,
+                p.Department,
+                p.JobTitle,
+                lr.TestName,
+                lr.ResultValue,
+                lr.TestDate,
+                COALESCE(r.ReferredHospital, N'Şehir Hastanesi') AS ReferredHospital,
+                COALESCE(e.ResultStatus, N'Hekime Teslim Edildi') AS ResultStatus
+            FROM med.LabResults lr
+            INNER JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationId
+            INNER JOIN med.Patients p ON e.PatientId = p.PatientId
+            LEFT JOIN med.Referrals r ON e.ExaminationId = r.ExaminationID
+            ORDER BY lr.TestDate DESC
+        `);
+
+        res.json(result.recordset);
+    } catch (error) {
+        console.error("Lab sonuçları getirme hatası:", error.message);
+        res.status(500).json({ error: "Veri çekilemedi." });
+    }
+});
+
+app.post('/api/lab-results', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        const { PatientId, TestName, ResultValue, ReferredHospital, ResultStatus } = req.body;
+
+        // 1. Yeni Muayene Kaydı Oluştur
+        const examResult = await pool.request()
+            .input('patientId', sql.Int, PatientId)
+            .input('examType', sql.NVarChar, 'Tetkik / Laboratuvar')
+            .input('status', sql.NVarChar, ResultStatus || 'Hekime Teslim Edildi')
+            .query(`
+                INSERT INTO med.Examinations (PatientId, ExaminationType, ResultStatus, ExaminationDate)
+                OUTPUT INSERTED.ExaminationId
+                VALUES (@patientId, @examType, @status, GETDATE())
+            `);
+        
+        const examinationId = examResult.recordset[0].ExaminationId;
+
+        // 2. Lab Sonucu Ekle
+        await pool.request()
+            .input('examId', sql.Int, examinationId)
+            .input('testName', sql.NVarChar, TestName)
+            .input('resultValue', sql.NVarChar, ResultValue)
+            .query(`
+                INSERT INTO med.LabResults (ExaminationID, TestName, ResultValue, TestDate)
+                VALUES (@examId, @testName, @resultValue, GETDATE())
+            `);
+
+        // 3. Sevk Bilgisi Ekle (varsa)
+        if (ReferredHospital) {
+            await pool.request()
+                .input('patientId', sql.Int, PatientId)
+                .input('examId', sql.Int, examinationId)
+                .input('hospital', sql.NVarChar, ReferredHospital)
+                .query(`
+                    INSERT INTO med.Referrals (PatientID, ExaminationID, ReferredHospital, ReferralDate)
+                    VALUES (@patientId, @examId, @hospital, GETDATE())
+                `);
+        }
+
+        res.status(201).json({ message: "Lab sonucu başarıyla eklendi." });
+    } catch (error) {
+        console.error("Lab sonucu ekleme hatası:", error.message);
+        res.status(500).json({ error: "Kayıt oluşturulamadı." });
+    }
+});
+
+app.get('/lab-results', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'lab-results.html'));
 });
 
 // 📌 Kayıt Olma Mantığı
