@@ -661,14 +661,17 @@
       let allPatients = [];
 
       async function fetchPatients() {
-        if (tableBody) {
-          tableBody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından hasta verileri yükleniyor...</td></tr>`;
+        const tbody = document.getElementById('patient-table-body');
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından hasta verileri yükleniyor...</td></tr>`;
         }
 
         try {
+          console.log("[fetchPatients] /api/hastalar isteği gönderiliyor...");
           const response = await fetch('/api/hastalar');
           if (response.ok) {
             const data = await response.json();
+            console.log("[fetchPatients] Veritabanından gelen hasta yanıtı:", data);
             if (Array.isArray(data)) {
               allPatients = data;
               updateStatCounts();
@@ -682,8 +685,8 @@
           console.error("API'den hasta verisi çekilirken bağlantı hatası:", err);
         }
 
-        if (tableBody) {
-          tableBody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>`;
+        if (tbody) {
+          tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>`;
         }
       }
 
@@ -1109,17 +1112,23 @@
       });
 
       function renderTable(patients) {
-        if (!tableBody) return;
-        tableBody.innerHTML = '';
+        const tbody = document.getElementById('patient-table-body');
+        if (!tbody) {
+          console.error("Hata: 'patient-table-body' id'li tablo gövdesi bulunamadı!");
+          return;
+        }
+        tbody.innerHTML = '';
 
         if (totalCountElem) {
-          totalCountElem.textContent = `${patients.length} Kayıt`;
+          totalCountElem.textContent = `${patients ? patients.length : 0} Kayıt`;
         }
 
         if (!patients || patients.length === 0) {
-          tableBody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-bold">Arama kriterlerine uygun hasta bulunamadı.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-bold">Arama kriterlerine uygun hasta bulunamadı.</td></tr>`;
           return;
         }
+
+        console.log(`[renderTable] ${patients.length} adet hasta tablosu render ediliyor.`);
 
         patients.forEach(p => {
           const tc = p.IdentityNumber || p.tc_no || p.tc || '-';
@@ -1192,7 +1201,7 @@
               </div>
             </td>
           `;
-          tableBody.appendChild(tr);
+          tbody.appendChild(tr);
         });
       }
 
