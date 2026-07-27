@@ -41,7 +41,7 @@
 <body class="bg-surface font-['Inter',sans-serif] text-on-surface flex min-h-screen overflow-x-hidden">
 
   <!-- Sol Yan Menü (Sidebar) -->
-  <aside class="w-64 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 fixed h-full z-40">
+  <aside id="main-sidebar" class="w-64 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 fixed h-full z-40 transition-transform duration-300 -translate-x-full lg:translate-x-0">
     <div class="px-6 mb-8 flex items-center gap-3">
       <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-primary font-bold">
         <span class="material-symbols-outlined">medical_services</span>
@@ -94,12 +94,18 @@
     </div>
   </aside>
 
+  <!-- Mobil Menü Karartma Overlay -->
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
+
   <!-- Ana İçerik Alanı -->
-  <main class="flex-1 ml-64 min-h-screen flex flex-col">
+  <main class="flex-1 ml-0 lg:ml-64 min-h-screen flex flex-col">
 
     <!-- Üst Bar (Header) -->
-    <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between sticky top-0 z-30">
+    <header class="h-16 bg-surface-container-lowest border-b border-outline-variant px-4 lg:px-8 flex items-center justify-between sticky top-0 z-30">
       <div class="flex items-center gap-3">
+        <button id="btn-sidebar-toggle" onclick="toggleSidebar()" class="lg:hidden text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-high transition-colors mr-2" title="Menü">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
         <span class="material-symbols-outlined text-primary">vaccines</span>
         <h2 class="text-lg font-bold text-on-surface">Aşı Takibi ve Periyodik Doz Yönetimi</h2>
       </div>
@@ -440,6 +446,20 @@
       const btnResetFilters = document.getElementById('btn-reset-vac-filters');
       const tableBody = document.getElementById('vaccination-table-body');
       const countBadge = document.getElementById('vac-count-badge');
+
+      window.toggleSidebar = function() {
+        const sb = document.getElementById('main-sidebar');
+        const ov = document.getElementById('sidebar-overlay');
+        if (!sb) return;
+        const isClosed = sb.classList.contains('-translate-x-full');
+        if (isClosed) {
+          sb.classList.remove('-translate-x-full');
+          ov?.classList.remove('hidden');
+        } else {
+          sb.classList.add('-translate-x-full');
+          ov?.classList.add('hidden');
+        }
+      };
 
       const modal = document.getElementById('add-vaccination-modal');
       const btnAddVaccination = document.getElementById('btn-add-vaccination');

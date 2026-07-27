@@ -115,7 +115,7 @@
 </head>
 <body class="font-body-md text-body-md overflow-hidden">
     <!-- Sol Yan Menü (Sidebar) -->
-    <aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+    <aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0">
         <div class="px-6 mb-8 flex items-center gap-3">
             <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-on-primary">
                 <span class="material-symbols-outlined">medical_services</span>
@@ -172,9 +172,15 @@
         </div>
     </aside>
 
+    <!-- Mobil Menü Karartma Overlay -->
+    <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
+
     <!-- Üst Bar (Header) -->
-    <header class="h-14 fixed left-64 right-0 top-0 bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between z-40">
-        <div class="flex items-center gap-4">
+    <header class="h-14 fixed left-0 lg:left-64 right-0 top-0 bg-surface-container-lowest border-b border-outline-variant px-4 lg:px-8 flex items-center justify-between z-40">
+        <div class="flex items-center gap-3">
+            <button id="btn-sidebar-toggle" onclick="toggleSidebar()" class="lg:hidden text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="Menüyü Aç/Kapat">
+                <span class="material-symbols-outlined text-2xl">menu</span>
+            </button>
             <span class="text-body-md font-bold text-on-surface">Kontrol Paneli</span>
         </div>
         <div class="flex items-center gap-4">
@@ -523,6 +529,20 @@
 
     <!-- Veri Çekme ve Dinamik Tablo Script'i -->
     <script>
+        window.toggleSidebar = function() {
+          const sb = document.getElementById('main-sidebar');
+          const ov = document.getElementById('sidebar-overlay');
+          if (!sb) return;
+          const isClosed = sb.classList.contains('-translate-x-full');
+          if (isClosed) {
+            sb.classList.remove('-translate-x-full');
+            ov?.classList.remove('hidden');
+          } else {
+            sb.classList.add('-translate-x-full');
+            ov?.classList.add('hidden');
+          }
+        };
+
         let allHastalar = [];
         let currentFilter = 'all';
 

@@ -72,7 +72,8 @@
 
   <!-- SideNavBar -->
   <aside
-    class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+    id="main-sidebar"
+    class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0">
     <div class="px-6 mb-10">
       <h1 class="text-xl font-bold text-primary">MedTrack OHS</h1>
       <p class="text-[11px] text-on-surface-variant opacity-70 tracking-widest uppercase mt-1">İş Sağlığı Sistemi</p>
@@ -117,7 +118,7 @@
     </nav>
 
     <div class="mt-auto px-3 space-y-1">
-      <button
+      <button onclick="window.location.href='/new-examination'"
         class="w-full bg-primary text-white py-3 rounded-xl font-bold text-sm flex items-center justify-center gap-2 mb-4 hover:opacity-90 transition-opacity shadow-sm">
         <span class="material-symbols-outlined text-[20px]">add</span>
         Muayene Oluştur
@@ -135,13 +136,19 @@
     </div>
   </aside>
 
+  <!-- Mobil Menü Karartma Overlay -->
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
+
   <!-- Main Wrapper -->
-  <div class="pl-64 min-h-screen flex flex-col">
+  <div class="pl-0 lg:pl-64 min-h-screen flex flex-col">
 
     <!-- TopNavBar -->
     <header
-      class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-8">
-      <div class="relative">
+      class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-4 lg:px-8">
+      <div class="flex items-center">
+        <button id="btn-sidebar-toggle" onclick="toggleSidebar()" class="lg:hidden text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-high transition-colors mr-2" title="Menü">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
         <span
           class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
         <input
@@ -789,6 +796,20 @@
 
         closeModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
         cancelModalBtn?.addEventListener('click', () => modal?.classList.add('hidden'));
+
+        window.toggleSidebar = function() {
+          const sb = document.getElementById('main-sidebar');
+          const ov = document.getElementById('sidebar-overlay');
+          if (!sb) return;
+          const isClosed = sb.classList.contains('-translate-x-full');
+          if (isClosed) {
+            sb.classList.remove('-translate-x-full');
+            ov?.classList.remove('hidden');
+          } else {
+            sb.classList.add('-translate-x-full');
+            ov?.classList.add('hidden');
+          }
+        };
 
         let allPatients = [];
 

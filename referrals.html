@@ -32,7 +32,7 @@
 </head>
 <body class="overflow-hidden">
 
-<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+<aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0">
   <div class="px-6 mb-8 flex items-center gap-3">
     <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-white">
       <span class="material-symbols-outlined">medical_services</span>
@@ -46,9 +46,10 @@
     <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium"><span class="material-symbols-outlined">dashboard</span><span>Anasayfa</span></a>
     <a href="/patients"  class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium"><span class="material-symbols-outlined">group</span><span>Hastalar</span></a>
     <a href="/examinations" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium"><span class="material-symbols-outlined">calendar_month</span><span>Muayene Planlama</span></a>
-    <a href="/vaccinations" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium"><span class="material-symbols-outlined">vaccines</span><span>Asi Takibi</span></a>
-    <a href="/referrals" class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container rounded-r-lg"><span class="material-symbols-outlined">local_hospital</span><span>Sevk İşlemleri</span></a>
+    <a href="/vaccinations" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium"><span class="material-symbols-outlined">vaccines</span><span>Aşı Takibi</span></a>
+    <a href="/referrals" class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container rounded-r-lg"><span class="material-symbols-outlined text-purple-600">local_hospital</span><span>Sevk İşlemleri</span></a>
     <a href="/lab-results" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium"><span class="material-symbols-outlined">biotech</span><span>Tetkikler</span></a>
+    <a href="/medicines" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors rounded-r-lg font-medium"><span class="material-symbols-outlined">pill</span><span>İlaç Listesi</span></a>
   </nav>
   <div class="px-4 mt-auto pt-4 border-t border-outline-variant">
     <div class="p-4 bg-surface-container-low rounded-xl flex items-center gap-3">
@@ -58,14 +59,22 @@
   </div>
 </aside>
 
-<header class="h-14 fixed left-64 right-0 top-0 bg-surface-container-lowest border-b border-outline-variant px-8 flex items-center justify-between z-40">
-  <span class="text-sm font-bold text-on-surface">Sevk Islemleri</span>
+<!-- Mobil Menü Karartma Overlay -->
+<div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
+
+<header class="h-14 fixed left-0 lg:left-64 right-0 top-0 bg-surface-container-lowest border-b border-outline-variant px-4 lg:px-8 flex items-center justify-between z-40">
+  <div class="flex items-center gap-2">
+    <button id="btn-sidebar-toggle" onclick="toggleSidebar()" class="lg:hidden text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-high transition-colors mr-2" title="Menü">
+      <span class="material-symbols-outlined text-2xl">menu</span>
+    </button>
+    <span class="text-sm font-bold text-on-surface">Sevk İşlemleri</span>
+  </div>
   <button id="btn-new-referral" class="bg-primary text-white px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 hover:opacity-90 transition-all">
-    <span class="material-symbols-outlined text-lg">add</span> Yeni Sevk Olustur
+    <span class="material-symbols-outlined text-lg">add</span> Yeni Sevk Oluştur
   </button>
 </header>
 
-<main class="ml-64 pt-20 px-8 pb-8 h-screen overflow-y-auto">
+<main class="ml-0 lg:ml-64 pt-20 px-4 lg:px-8 pb-8 h-screen overflow-y-auto">
   <div class="mb-6">
     <h2 class="text-xl font-bold text-on-surface">Sevk Islemleri Yonetimi</h2>
     <p class="text-sm text-on-surface-variant mt-0.5">Personel sevk gecmisi, aktif sevkler ve yeni sevk olusturma.</p>
@@ -809,6 +818,20 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 </div>
 
 <script>
+    window.toggleSidebar = function() {
+      const sb = document.getElementById('main-sidebar');
+      const ov = document.getElementById('sidebar-overlay');
+      if (!sb) return;
+      const isClosed = sb.classList.contains('-translate-x-full');
+      if (isClosed) {
+        sb.classList.remove('-translate-x-full');
+        ov?.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        ov?.classList.add('hidden');
+      }
+    };
+
     let allPatientsList = [];
     let allReferralsList = [];
 
