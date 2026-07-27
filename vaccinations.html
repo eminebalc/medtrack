@@ -462,18 +462,13 @@
       }
 
       async function fetchVaccinations() {
+        const tableBody = document.getElementById('vaccination-table-body');
         if (tableBody) {
           tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından aşı takibi verileri yükleniyor...</td></tr>`;
         }
 
-        let fetchFailed = false;
         try {
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-          const res = await fetch('/api/vaccinations', { signal: controller.signal });
-          clearTimeout(timeoutId);
-
+          const res = await fetch('/api/vaccinations');
           if (res.ok) {
             const data = await res.json();
             if (Array.isArray(data)) {
@@ -482,17 +477,13 @@
               updateStatCards();
               return;
             }
-          } else {
-            fetchFailed = true;
-            console.error("Aşı API yanıt hatası:", res.status, res.statusText);
           }
         } catch (err) {
-          fetchFailed = true;
-          console.error('API\'den aşı verisi çekilirken bağlantı hatası:', err);
+          console.error('API\'den aşı verisi çekilirken hata:', err);
         }
 
-        if (fetchFailed && tableBody) {
-          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>`;
+        if (tableBody) {
+          tableBody.innerHTML = `<tr><td colspan="9" class="px-6 py-8 text-center text-on-surface-variant font-bold">Aşı takibi kaydı bulunamadı.</td></tr>`;
         }
       }
 
