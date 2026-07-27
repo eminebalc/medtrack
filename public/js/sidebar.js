@@ -1,0 +1,104 @@
+/**
+ * MedTrack OHS - Unified Navigation Sidebar Component & Mobile Hamburger Menu
+ */
+
+(function () {
+  const MENU_ITEMS = [
+    { path: '/dashboard', label: 'Anasayfa', icon: 'dashboard' },
+    { path: '/patients', label: 'Hastalar', icon: 'group' },
+    { path: '/examinations', label: 'Muayene Planlama', icon: 'calendar_month', altPaths: ['/new-examination'] },
+    { path: '/occupational-diseases', label: 'Meslek Hastalıkları', icon: 'coronavirus' },
+    { path: '/medicines', label: 'İlaç Listesi', icon: 'pill' },
+    { path: '/vaccinations', label: 'Aşı Takibi', icon: 'vaccines' },
+    { path: '/referrals', label: 'Sevk İşlemleri', icon: 'local_hospital', iconClass: 'text-purple-600' },
+    { path: '/lab-results', label: 'Tetkikler', icon: 'biotech' }
+  ];
+
+  function initSidebar() {
+    const sidebar = document.getElementById('main-sidebar') || document.querySelector('aside');
+    if (!sidebar) return;
+
+    sidebar.id = 'main-sidebar';
+    sidebar.className = "h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0";
+
+    const currentPath = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/dashboard';
+
+    const navHTML = MENU_ITEMS.map(item => {
+      const isPathMatch = currentPath === item.path.toLowerCase() || 
+                          (item.altPaths && item.altPaths.some(ap => currentPath.startsWith(ap.toLowerCase())));
+      const isActive = isPathMatch;
+
+      const activeClass = "flex items-center gap-3 px-4 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container rounded-r-lg transition-transform active:scale-[0.99]";
+      const inactiveClass = "flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200";
+
+      const iconClass = item.iconClass || '';
+
+      return `
+        <a href="${item.path}" class="${isActive ? activeClass : inactiveClass}">
+          <span class="material-symbols-outlined ${iconClass}">${item.icon}</span>
+          <span>${item.label}</span>
+        </a>
+      `;
+    }).join('');
+
+    sidebar.innerHTML = `
+      <div class="px-6 mb-8 flex items-center gap-3">
+        <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-on-primary font-bold">
+          <span class="material-symbols-outlined">medical_services</span>
+        </div>
+        <div>
+          <h1 class="text-headline-md font-headline-md font-bold text-primary tracking-tight">MedTrack</h1>
+          <p class="text-[10px] uppercase tracking-widest text-secondary font-bold">OHS Compliance</p>
+        </div>
+      </div>
+      <nav class="flex-1 px-4 space-y-1 overflow-y-auto">
+        ${navHTML}
+      </nav>
+      <div class="px-4 mt-auto pt-4 border-t border-outline-variant space-y-1">
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
+          <span class="material-symbols-outlined">settings</span>
+          <span>Ayarlar</span>
+        </a>
+        <div class="mt-4 p-4 bg-surface-container-low rounded-xl flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs">
+            AY
+          </div>
+          <div class="overflow-hidden">
+            <p class="text-label-md font-bold truncate text-on-surface">Dr. Ahmet Yılmaz</p>
+            <p class="text-[10px] text-secondary truncate">İşyeri Hekimi</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Ensure mobile overlay exists
+    let overlay = document.getElementById('sidebar-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'sidebar-overlay';
+      overlay.className = "fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity";
+      overlay.onclick = window.toggleSidebar;
+      document.body.appendChild(overlay);
+    }
+  }
+
+  window.toggleSidebar = function () {
+    const sb = document.getElementById('main-sidebar') || document.querySelector('aside');
+    const ov = document.getElementById('sidebar-overlay');
+    if (!sb) return;
+    const isClosed = sb.classList.contains('-translate-x-full');
+    if (isClosed) {
+      sb.classList.remove('-translate-x-full');
+      ov?.classList.remove('hidden');
+    } else {
+      sb.classList.add('-translate-x-full');
+      ov?.classList.add('hidden');
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSidebar);
+  } else {
+    initSidebar();
+  }
+})();
