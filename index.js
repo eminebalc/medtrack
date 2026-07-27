@@ -33,8 +33,16 @@ app.get('/new-examination', (req, res) => res.sendFile(path.join(__dirname, 'pub
 app.get('/vaccinations', (req, res) => res.sendFile(path.join(__dirname, 'public', 'vaccinations.html')));
 app.get('/referrals', (req, res) => res.sendFile(path.join(__dirname, 'public', 'referrals.html')));
 
-// public klasöründeki statik dosyaları (HTML, CSS, JS) dışarı servis et
-app.use(express.static(path.join(__dirname, 'public')));
+// Tarayıcı & CDN Önbelleğini Devre Dışı Bırak (Canlıda Anında Güncellenme İçin)
+app.use((req, res, next) => {
+    res.header('Cache-Control', 'private, no-cache, no-store, must-revalidate');
+    res.header('Expires', '-1');
+    res.header('Pragma', 'no-cache');
+    next();
+});
+
+// public klasöründeki statik dosyaları (HTML, CSS, JS) önbelleksiz servis et
+app.use(express.static(path.join(__dirname, 'public'), { etag: false, maxAge: 0 }));
 
 // Azure SQL Bağlantı Ayarları
 const dbConfig = {
