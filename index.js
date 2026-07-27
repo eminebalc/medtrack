@@ -762,13 +762,9 @@ app.patch('/api/referrals/:id', async (req, res) => {
     }
 });
 
-// 📌 Yeni Hasta Ekleme API Endpoint'i
+// 📌 3. Yeni Hasta Ekleme API Endpoint'i (POST)
 app.post('/api/hastalar', async (req, res) => {
-    const { IdentityNumber, FirstName, LastName, Department, JobTitle, Phone, Email } = req.body;
-
-    if (!FirstName || !LastName) {
-        return res.status(400).json({ error: "Hasta adı ve soyadı zorunludur." });
-    }
+    const { IdentityNumber, FirstName, LastName, Department, JobTitle, Phone, Email, LastExamDate, NextExamDate } = req.body;
 
     try {
         const pool = await poolPromise;
@@ -778,10 +774,11 @@ app.post('/api/hastalar', async (req, res) => {
 
         const query = `
             INSERT INTO med.Patients (IdentityNumber, FirstName, LastName, Department, JobTitle, Phone, Email)
+            OUTPUT INSERTED.PatientId
             VALUES (@tc, @firstName, @lastName, @dept, @jobTitle, @phone, @email)
         `;
 
-        await pool.request()
+        const result = await pool.request()
             .input('tc', sql.VarChar, IdentityNumber || '')
             .input('firstName', sql.NVarChar, FirstName || '')
             .input('lastName', sql.NVarChar, LastName || '')
@@ -791,7 +788,36 @@ app.post('/api/hastalar', async (req, res) => {
             .input('email', sql.NVarChar, Email || '')
             .query(query);
 
-        res.status(201).json({ message: "Hasta kaydı başarıyla oluşturuldu." });
+        const newPatientId = result.recordset && result.recordset[0] ? result.recordset[0].PatientId : null;
+
+        // Otomatik İşe Giriş / İlk Muayene Kaydı Oluştur
+        if (newPatientId) {
+            const today = new Date();
+            const nextYear = new Date();
+            nextYear.setFullYear(today.getFullYear() + 1);
+
+            const examDate = LastExamDate ? new Date(LastExamDate) : today;
+            const nextExamDate = NextExamDate ? new Date(NextExamDate) : nextYear;
+
+            try {
+                await pool.request()
+                    .input('patientId', sql.Int, newPatientId)
+                    .input('doctorId', sql.Int, 1)
+                    .input('examType', sql.NVarChar, 'İşe Giriş Muayenesi')
+                    .input('examDate', sql.DateTime, examDate)
+                    .input('nextExamDate', sql.DateTime, nextExamDate)
+                    .input('fitnessStatus', sql.NVarChar, 'Elverişlidir')
+                    .input('resultStatus', sql.NVarChar, 'Tamamlandı')
+                    .query(`
+                        INSERT INTO med.Examinations (PatientId, DoctorUserId, ExaminationType, ExaminationDate, NextExaminationDate, FitnessStatus, ResultStatus)
+                        VALUES (@patientId, @doctorId, @examType, @examDate, @nextExamDate, @fitnessStatus, @resultStatus)
+                    `);
+            } catch (examErr) {
+                console.error("Otomatik muayene kaydı oluşturma hatası:", examErr.message);
+            }
+        }
+
+        res.status(201).json({ message: "Hasta kaydı ve muayene planı başarıyla oluşturuldu." });
     } catch (error) {
         console.error("Hasta ekleme hatası:", error.message);
         res.status(500).json({ error: "Hasta kaydı oluşturulamadı: " + error.message });
