@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>MedTrack - İlaç Listesi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+  
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-error-container": "#93000a",
+            "secondary": "#566067",
+            "on-secondary": "#ffffff",
+            "inverse-on-surface": "#eff1f3",
+            "surface-container-low": "#f2f4f6",
+            "on-primary-fixed": "#001b3d",
+            "on-primary": "#ffffff",
+            "tertiary-fixed-dim": "#88d982",
+            "on-primary-container": "#c8daff",
+            "on-primary-fixed-variant": "#00468c",
+            "error-container": "#ffdad6",
+            "outline": "#727783",
+            "on-tertiary-container": "#9bee94",
+            "on-tertiary-fixed": "#002204",
+            "on-secondary-fixed": "#131d23",
+            "primary-fixed": "#d6e3ff",
+            "background": "#f7f9fb",
+            "on-tertiary-fixed-variant": "#005312",
+            "secondary-container": "#dae4ed",
+            "secondary-fixed-dim": "#bec8d0",
+            "surface-bright": "#f7f9fb",
+            "surface": "#f7f9fb",
+            "on-secondary-container": "#5c666d",
+            "on-background": "#191c1e",
+            "on-surface": "#191c1e",
+            "tertiary": "#005412",
+            "primary-fixed-dim": "#a9c7ff",
+            "on-tertiary": "#ffffff",
+            "on-secondary-fixed-variant": "#3e484f",
+            "on-error": "#ffffff",
+            "surface-dim": "#d8dadc",
+            "inverse-primary": "#a9c7ff",
+            "tertiary-container": "#1d6e25",
+            "surface-container": "#eceef0",
+            "surface-container-lowest": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-variant": "#e0e3e5",
+            "inverse-surface": "#2d3133",
+            "secondary-fixed": "#dae4ed",
+            "surface-container-high": "#e6e8ea",
+            "surface-tint": "#005db6",
+            "surface-container-highest": "#e0e3e5",
+            "outline-variant": "#c2c6d4",
+            "on-surface-variant": "#424752",
+            "tertiary-fixed": "#a3f69c",
+            "primary": "#00478d",
+            "primary-container": "#005eb8"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "row-height-dense": "40px",
+            "row-height-default": "56px",
+            "container-padding": "24px",
+            "gutter": "16px",
+            "unit": "4px"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "table-data": ["Inter"],
+            "display": ["Inter"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+            "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "table-data": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
+            "display": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+            "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+          }
+        },
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .glass-card { background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px); border: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body class="text-on-background">
+
+<!-- SideNavBar Anchor -->
+<aside class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50">
+  <div class="px-6 mb-10">
+    <h1 class="text-headline-md font-headline-md font-bold text-primary tracking-tight">MedTrack OHS</h1>
+    <p class="text-[10px] text-secondary font-bold uppercase tracking-widest mt-1">İlaç Takip Sistemi</p>
+  </div>
+  <nav class="flex-1 space-y-1 px-4">
+    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/dashboard">
+      <span class="material-symbols-outlined">dashboard</span>
+      <span class="font-body-md text-body-md">Anasayfa</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/patients">
+      <span class="material-symbols-outlined">group</span>
+      <span class="font-body-md text-body-md">Hastalar</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/examinations">
+      <span class="material-symbols-outlined">calendar_month</span>
+      <span class="font-body-md text-body-md">Muayene Planlama</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-primary font-bold border-l-4 border-primary bg-secondary-container" href="/medicines">
+      <span class="material-symbols-outlined">pill</span>
+      <span class="font-body-md text-body-md">İlaç Listesi</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/vaccinations">
+      <span class="material-symbols-outlined">vaccines</span>
+      <span class="font-body-md text-body-md">Aşı Takibi</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/referrals">
+      <span class="material-symbols-outlined text-purple-600">local_hospital</span>
+      <span class="font-body-md text-body-md">Sevk İşlemleri</span>
+    </a>
+    <a class="flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/lab-results">
+      <span class="material-symbols-outlined">biotech</span>
+      <span class="font-body-md text-body-md">Tetkikler</span>
+    </a>
+  </nav>
+  <div class="mt-auto px-4 space-y-1 border-t border-outline-variant pt-4">
+    <div class="p-3 bg-surface-container-low rounded-xl flex items-center gap-3">
+      <div class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center font-bold text-xs">
+        AY
+      </div>
+      <div class="overflow-hidden text-xs">
+        <p class="font-bold truncate text-on-surface">Dr. Ahmet Yılmaz</p>
+        <p class="text-[10px] text-secondary truncate">İş Yeri Hekimi</p>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- Main Content Area -->
+<main class="pl-64 min-h-screen">
+  <!-- TopNavBar Anchor -->
+  <header class="h-row-height-default sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-spacing-container-padding">
+    <div class="flex items-center flex-1 max-w-xl">
+      <div class="relative w-full">
+        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline">search</span>
+        <input id="medicine-search-input" class="w-full bg-surface-container border-none rounded-full pl-10 pr-4 py-2 focus:ring-2 focus:ring-primary text-body-md outline-none" placeholder="İlaç adı, etken madde veya barkod ile ara..." type="text"/>
+      </div>
+    </div>
+    <div class="flex items-center gap-4">
+      <button class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-opacity active:opacity-80" title="Bildirimler">
+        <span class="material-symbols-outlined">notifications</span>
+      </button>
+      <button onclick="document.getElementById('help-modal')?.classList.remove('hidden')" class="p-2 text-on-surface-variant hover:bg-surface-container-high rounded-full transition-opacity active:opacity-80" title="Yardım">
+        <span class="material-symbols-outlined">help_outline</span>
+      </button>
+      <div class="h-8 w-px bg-outline-variant mx-2"></div>
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <p class="font-label-md text-label-md text-on-surface">Dr. Ahmet Yılmaz</p>
+          <p class="text-[10px] text-secondary font-semibold">Başhekim / İSG Hekimi</p>
+        </div>
+        <div class="w-10 h-10 rounded-full border-2 border-primary bg-primary text-white flex items-center justify-center font-bold text-sm shadow-sm">
+          AY
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="p-spacing-container-padding space-y-8">
+    <!-- Page Header -->
+    <div class="flex justify-between items-end">
+      <div>
+        <h2 class="font-headline-lg text-headline-lg text-on-surface">İlaç Listesi</h2>
+        <p class="text-body-md text-secondary">Eczane stok durumu, medikal envanter ve ilaç rehberi paneli.</p>
+      </div>
+      <button id="btn-open-add-medicine" class="bg-primary text-on-primary px-6 py-2.5 rounded-lg flex items-center gap-2 font-label-md text-label-md shadow-sm hover:opacity-90 transition-all active:scale-[0.98]">
+        <span class="material-symbols-outlined text-[18px]">add</span>
+        Yeni İlaç Ekle
+      </button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter">
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined">inventory_2</span>
+        </div>
+        <div>
+          <p class="text-secondary font-label-md text-label-md uppercase tracking-wider">Toplam İlaç Kaydı</p>
+          <p id="stat-total-medicines" class="text-display font-display leading-none mt-1">0</p>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-tertiary-container/20 flex items-center justify-center text-tertiary">
+          <span class="material-symbols-outlined">check_circle</span>
+        </div>
+        <div>
+          <p class="text-secondary font-label-md text-label-md uppercase tracking-wider">Kayıtlı Etken Madde</p>
+          <p id="stat-ingredients-count" class="text-display font-display leading-none mt-1">0</p>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-secondary">
+          <span class="material-symbols-outlined">barcode</span>
+        </div>
+        <div>
+          <p class="text-secondary font-label-md text-label-md uppercase tracking-wider">Barkodlu Ürünler</p>
+          <p id="stat-barcoded-count" class="text-display font-display leading-none mt-1">0</p>
+        </div>
+      </div>
+      <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant shadow-sm flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-primary-fixed flex items-center justify-center text-primary">
+          <span class="material-symbols-outlined">medical_services</span>
+        </div>
+        <div>
+          <p class="text-secondary font-label-md text-label-md uppercase tracking-wider">ATC Kodlu İlaçlar</p>
+          <p id="stat-atc-count" class="text-display font-display leading-none mt-1">0</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Layout Grid -->
+    <div class="grid grid-cols-12 gap-gutter items-start">
+      <!-- Inventory Table -->
+      <div class="col-span-12 lg:col-span-8 bg-surface-container-lowest rounded-xl border border-outline-variant overflow-hidden shadow-sm">
+        <div class="p-6 border-b border-outline-variant flex justify-between items-center bg-white">
+          <div>
+            <h3 class="font-headline-md text-headline-md">İlaç Envanteri</h3>
+            <p class="text-xs text-secondary mt-0.5">med.Medicines veritabanı canlı tablosu.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="medicine-count-badge" class="px-3 py-1 bg-primary/10 text-primary font-bold text-xs rounded-full">0 Kayıt</span>
+          </div>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-background border-b border-outline-variant">
+                <th class="px-6 py-4 font-label-md text-label-md text-secondary">İLAÇ ADI / BARKOD</th>
+                <th class="px-6 py-4 font-label-md text-label-md text-secondary">ETKEN MADDE</th>
+                <th class="px-6 py-4 font-label-md text-label-md text-secondary">ATC KODU</th>
+                <th class="px-6 py-4 font-label-md text-label-md text-secondary text-right">İŞLEMLER</th>
+              </tr>
+            </thead>
+            <tbody id="medicines-tbody" class="divide-y divide-outline-variant">
+              <tr>
+                <td colspan="4" class="px-6 py-8 text-center text-secondary font-medium">
+                  <span class="material-symbols-outlined animate-spin mr-2">sync</span> Veritabanından ilaç verileri yükleniyor...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="p-4 border-t border-outline-variant bg-white flex justify-between items-center text-label-md text-secondary">
+          <span id="table-footer-info">Toplam kayıtlar listeleniyor</span>
+        </div>
+      </div>
+
+      <!-- Right Sidebar / Secondary Info -->
+      <div class="col-span-12 lg:col-span-4 space-y-gutter">
+        <!-- Most Used Bar Chart Placeholder -->
+        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
+          <h3 class="font-headline-md text-headline-md mb-6">Öne Çıkan Etken Maddeler</h3>
+          <div class="space-y-4">
+            <div class="space-y-1">
+              <div class="flex justify-between text-label-md font-label-md">
+                <span>Parasetamol</span>
+                <span class="text-primary font-bold">Ağrı Kesici / Ateş Düşürücü</span>
+              </div>
+              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 85%;"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-label-md font-label-md">
+                <span>Deksketoprofen</span>
+                <span class="text-primary font-bold">NSAİİ Anti-enflamatuar</span>
+              </div>
+              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 65%;"></div>
+              </div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-label-md font-label-md">
+                <span>Amoksisilin + Klavulanik Asit</span>
+                <span class="text-primary font-bold">Geniş Spektrumlu Antibiyotik</span>
+              </div>
+              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 50%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Card -->
+        <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="font-headline-md text-headline-md">İlaç & Eczane Bilgilendirmesi</h3>
+            <span class="material-symbols-outlined text-primary">info</span>
+          </div>
+          <div class="space-y-3 text-xs text-secondary leading-relaxed">
+            <p><strong>med.Medicines Tablosu:</strong> İlaç kayıtları doğrudan veritabanındaki `MedicineID`, `Barcode`, `MedicineName`, `ActiveIngredient` ve `ATC_Code` sütunları ile senkronize edilmektedir.</p>
+            <p>Yeni ilaç kayıtları eklendiğinde anında veritabanına `INSERT` işlemi gerçekleşir.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Yeni İlaç Ekle Modalı -->
+<div id="add-medicine-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
+    <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+      <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+        <span class="material-symbols-outlined">pill</span> Yeni İlaç Kaydı Ekle
+      </h3>
+      <button onclick="document.getElementById('add-medicine-modal').classList.add('hidden')" class="text-secondary hover:text-error">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <form id="add-medicine-form" class="space-y-4">
+      <div>
+        <label class="block text-xs font-bold text-on-surface mb-1">İlaç Adı (MedicineName) *</label>
+        <input id="modal-MedicineName" type="text" required placeholder="Örn: Arveles 25mg Tablet" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-on-surface mb-1">Barkod (Barcode)</label>
+        <input id="modal-Barcode" type="text" placeholder="Örn: 8699540010012" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono focus:ring-2 focus:ring-primary outline-none"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-on-surface mb-1">Etken Madde (ActiveIngredient)</label>
+        <input id="modal-ActiveIngredient" type="text" placeholder="Örn: Deksketoprofen" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none"/>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-on-surface mb-1">ATC Kodu (ATC_Code)</label>
+        <input id="modal-ATC_Code" type="text" placeholder="Örn: M01AE17" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm font-mono uppercase focus:ring-2 focus:ring-primary outline-none"/>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+        <button type="button" onclick="document.getElementById('add-medicine-modal').classList.add('hidden')" class="px-4 py-2 rounded-lg border border-outline-variant text-sm font-semibold hover:bg-surface-container-low">İptal</button>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-white text-sm font-bold shadow-sm hover:opacity-90">Veritabanına Kaydet</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- İlaç Detay Modalı -->
+<div id="detail-medicine-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl relative">
+    <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+      <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+        <span class="material-symbols-outlined">medication</span> İlaç Detay Kartı
+      </h3>
+      <button onclick="document.getElementById('detail-medicine-modal').classList.add('hidden')" class="text-secondary hover:text-error">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-3 text-xs">
+      <div class="bg-primary/5 p-4 rounded-xl border border-primary/10">
+        <h4 id="dm-name" class="font-bold text-base text-primary mb-1">-</h4>
+        <p id="dm-barcode" class="font-mono text-secondary">Barkod: -</p>
+      </div>
+      <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+        <span class="text-secondary font-bold block mb-1">Etken Madde:</span>
+        <p id="dm-ingredient" class="font-semibold text-on-surface text-sm">-</p>
+      </div>
+      <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+        <span class="text-secondary font-bold block mb-1">ATC Kodu:</span>
+        <p id="dm-atc" class="font-mono font-bold text-on-surface text-sm">-</p>
+      </div>
+      <div class="flex justify-end pt-3">
+        <button onclick="document.getElementById('detail-medicine-modal').classList.add('hidden')" class="px-4 py-2 rounded-lg bg-surface-container-high font-bold text-on-surface">Kapat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let allMedicines = [];
+  let isLoading = true;
+
+  const searchInput = document.getElementById('medicine-search-input');
+  const tbody = document.getElementById('medicines-tbody');
+  const countBadge = document.getElementById('medicine-count-badge');
+  const footerInfo = document.getElementById('table-footer-info');
+
+  const modal = document.getElementById('add-medicine-modal');
+  const btnOpenModal = document.getElementById('btn-open-add-medicine');
+  const addForm = document.getElementById('add-medicine-form');
+
+  btnOpenModal?.addEventListener('click', () => modal?.classList.remove('hidden'));
+
+  async function fetchMedicines() {
+    isLoading = true;
+    if (tbody) {
+      tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-secondary font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span> Veritabanından ilaç verileri yükleniyor...</td></tr>`;
+    }
+
+    try {
+      const res = await fetch('/api/medicines');
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          allMedicines = data;
+        } else {
+          allMedicines = [];
+        }
+      } else {
+        console.error("İlaç API hatası:", res.status);
+        allMedicines = [];
+      }
+    } catch (err) {
+      console.error("API'den ilaç verisi çekilirken hata:", err);
+      allMedicines = [];
+    } finally {
+      isLoading = false;
+      updateStatCards();
+      filterAndRender();
+    }
+  }
+
+  function updateStatCards() {
+    const totalCount = allMedicines?.length || 0;
+    let barcodedCount = 0;
+    let atcCount = 0;
+    const ingredients = new Set();
+
+    allMedicines.forEach(m => {
+      if (m?.Barcode && m.Barcode !== '-') barcodedCount++;
+      if (m?.ATC_Code && m.ATC_Code !== '-') atcCount++;
+      if (m?.ActiveIngredient && m.ActiveIngredient !== '-') ingredients.add(m.ActiveIngredient.toLowerCase().trim());
+    });
+
+    const elTotal = document.getElementById('stat-total-medicines');
+    const elIng = document.getElementById('stat-ingredients-count');
+    const elBar = document.getElementById('stat-barcoded-count');
+    const elAtc = document.getElementById('stat-atc-count');
+
+    if (elTotal) elTotal.innerText = totalCount;
+    if (elIng) elIng.innerText = ingredients.size;
+    if (elBar) elBar.innerText = barcodedCount;
+    if (elAtc) elAtc.innerText = atcCount;
+  }
+
+  function trNormalize(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/İ/g, 'i').replace(/I/g, 'ı').replace(/Ğ/g, 'ğ')
+      .replace(/Ü/g, 'ü').replace(/Ş/g, 'ş').replace(/Ö/g, 'ö').replace(/Ç/g, 'ç')
+      .toLowerCase().trim();
+  }
+
+  function filterAndRender() {
+    const query = searchInput ? trNormalize(searchInput.value) : '';
+    const filtered = allMedicines.filter(m => {
+      const name = trNormalize(m?.MedicineName);
+      const ingredient = trNormalize(m?.ActiveIngredient);
+      const barcode = trNormalize(m?.Barcode);
+      const atc = trNormalize(m?.ATC_Code);
+
+      return !query || name.includes(query) || ingredient.includes(query) || barcode.includes(query) || atc.includes(query);
+    });
+
+    renderTable(filtered);
+  }
+
+  searchInput?.addEventListener('input', filterAndRender);
+
+  function renderTable(list) {
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (countBadge) countBadge.innerText = `${list?.length || 0} Kayıt`;
+    if (footerInfo) footerInfo.innerText = `Toplam ${list?.length || 0} kayıt listeleniyor`;
+
+    if (isLoading) {
+      tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-secondary font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span> Veritabanından ilaç verileri yükleniyor...</td></tr>`;
+      return;
+    }
+
+    if (allMedicines.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-secondary font-bold">Henüz veritabanında kayıtlı ilaç bulunmamaktadır.</td></tr>`;
+      return;
+    }
+
+    if (!list || list.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" class="px-6 py-8 text-center text-secondary font-bold">Arama kriterlerine uygun ilaç bulunamadı.</td></tr>`;
+      return;
+    }
+
+    list.forEach(m => {
+      const id = m?.MedicineID || 0;
+      const name = m?.MedicineName || 'İsimsiz İlaç';
+      const barcode = m?.Barcode || '-';
+      const ingredient = m?.ActiveIngredient || '-';
+      const atc = m?.ATC_Code || '-';
+
+      const tr = document.createElement('tr');
+      tr.className = "hover:bg-background transition-colors group";
+      tr.innerHTML = `
+        <td class="px-6 py-4">
+          <p class="font-body-md text-body-md font-semibold text-on-surface">${name}</p>
+          <p class="text-[11px] text-secondary font-mono">Barkod: ${barcode}</p>
+        </td>
+        <td class="px-6 py-4 text-table-data text-secondary font-medium">${ingredient}</td>
+        <td class="px-6 py-4 text-table-data font-mono font-bold text-primary">${atc}</td>
+        <td class="px-6 py-4 text-right">
+          <div class="flex items-center justify-end gap-1">
+            <button onclick="openMedicineDetail('${id}')" title="İlaç Detayını Gör" class="p-1.5 text-secondary hover:text-primary transition-colors rounded-lg hover:bg-surface-container-high">
+              <span class="material-symbols-outlined text-[18px]">visibility</span>
+            </button>
+            <button onclick="deleteMedicine('${id}')" title="İlaç Kaydını Sil" class="p-1.5 text-secondary hover:text-error transition-colors rounded-lg hover:bg-error-container/30">
+              <span class="material-symbols-outlined text-[18px]">delete</span>
+            </button>
+          </div>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.openMedicineDetail = function(id) {
+    const item = allMedicines.find(x => String(x.MedicineID) === String(id));
+    if (!item) return;
+
+    document.getElementById('dm-name').innerText = item?.MedicineName || '-';
+    document.getElementById('dm-barcode').innerText = `Barkod: ${item?.Barcode || '-'}`;
+    document.getElementById('dm-ingredient').innerText = item?.ActiveIngredient || '-';
+    document.getElementById('dm-atc').innerText = item?.ATC_Code || '-';
+
+    document.getElementById('detail-medicine-modal')?.classList.remove('hidden');
+  };
+
+  window.deleteMedicine = async function(id) {
+    const item = allMedicines.find(x => String(x.MedicineID) === String(id));
+    const name = item ? item.MedicineName : 'İlaç';
+    if (!confirm(`${name} ilacını veritabanından silmek istediğinizden emin misiniz?`)) return;
+
+    try {
+      const res = await fetch(`/api/medicines/${id}`, { method: 'DELETE' });
+      if (res.ok) {
+        alert('İlaç kaydı başarıyla silindi.');
+        fetchMedicines();
+      } else {
+        alert('Silme işlemi başarısız oldu.');
+      }
+    } catch (err) {
+      alert('Sunucu hatası: ' + err.message);
+    }
+  };
+
+  addForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('modal-MedicineName')?.value || '';
+    const barcode = document.getElementById('modal-Barcode')?.value || '';
+    const ingredient = document.getElementById('modal-ActiveIngredient')?.value || '';
+    const atc = document.getElementById('modal-ATC_Code')?.value || '';
+
+    try {
+      const res = await fetch('/api/medicines', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          MedicineName: name,
+          Barcode: barcode,
+          ActiveIngredient: ingredient,
+          ATC_Code: atc
+        })
+      });
+
+      if (res.ok) {
+        alert('Yeni ilaç başarıyla veritabanına eklendi!');
+        modal?.classList.add('hidden');
+        addForm.reset();
+        fetchMedicines();
+      } else {
+        const errData = await res.json();
+        alert('Hata: ' + (errData.error || 'İlaç eklenemedi.'));
+      }
+    } catch (err) {
+      alert('Bağlantı hatası: ' + err.message);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', fetchMedicines);
+</script>
+</body>
+</html>
