@@ -1226,12 +1226,6 @@
         filterAndRender();
       });
 
-      btnClearSearch?.addEventListener('click', () => {
-        if (searchInput) searchInput.value = '';
-        btnClearSearch?.classList.add('hidden');
-        filterAndRender();
-      });
-
       btnResetFilters?.addEventListener('click', () => {
         if (searchInput) searchInput.value = '';
         if (filterDept) filterDept.value = '';
@@ -1245,15 +1239,7 @@
       filterStatus?.addEventListener('change', filterAndRender);
 
       await fetchPatients();
-    });alue = '';
-        btnClearSearch?.classList.add('hidden');
-        filterAndRender();
-      });
-
-      filterDept?.addEventListener('change', filterAndRender);
-      filterStatus?.addEventListener('change', filterAndRender);
-
-      await fetchPatients();
+    });
     <!-- Yardım & Destek Modalı -->
     <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
       <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
