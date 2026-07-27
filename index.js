@@ -168,9 +168,9 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                     EXEC('ALTER TABLE med.Medicines ADD ExpirationDate DATE NULL;');
             `);
 
-                const checkMed = await pool.request().query("SELECT COUNT(*) AS total FROM med.Medicines");
-                if (checkMed.recordset[0].total === 0) {
-                    await pool.request().query(`
+            const checkMed = await pool.request().query("SELECT COUNT(*) AS total FROM med.Medicines");
+            if (checkMed.recordset[0].total === 0) {
+                await pool.request().query(`
                         INSERT INTO med.Medicines (Barcode, MedicineName, ActiveIngredient, ATC_Code, StockQuantity, CriticalStockLevel, ExpirationDate)
                         VALUES 
                         (N'8699540010012', N'Arveles 25mg Tablet', N'Deksketoprofen', N'M01AE17', 420, 30, '2026-12-31'),
@@ -179,20 +179,20 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         (N'8699530040045', N'Adrenalin 1mg/ml Ampul', N'Adrenalin (Epinefrin)', N'C01CA24', 0, 10, '2025-11-01'),
                         (N'8699560050056', N'Ventolin Inhaler 100mcg', N'Salbutamol', N'R03AC02', 5, 20, '2025-09-30');
                     `);
-                    console.log('💊 [medtrack] med.Medicines tablosu stoklu verilerle otomatik dolduruldu.');
-                }
+                console.log('💊 [medtrack] med.Medicines tablosu stoklu verilerle otomatik dolduruldu.');
+            }
 
-                const checkOcc = await pool.request().query("SELECT COUNT(*) AS total FROM med.OccupationalDiseases");
-                if (checkOcc.recordset[0].total === 0) {
-                    await pool.request().query(`
+            const checkOcc = await pool.request().query("SELECT COUNT(*) AS total FROM med.OccupationalDiseases");
+            if (checkOcc.recordset[0].total === 0) {
+                await pool.request().query(`
                         INSERT INTO med.OccupationalDiseases (PatientId, DiagnosisDate, DiseaseName, DiagnosedHospital, DisabilityRate, Notes)
                         VALUES 
                         (1, '2023-10-12', N'Pnömokonyoz', N'Ankara Meslek Hastalıkları Hastanesi', 15.00, N'Maden tozu maruziyeti sonrası evre-1 pnömokonyoz teşhisi koyuldu.'),
                         (2, '2023-10-05', N'Silikozis', N'İstanbul Meslek Hastalıkları Hastanesi', 20.50, N'Kumlama departmanı tozu maruziyeti.'),
                         (1, '2023-09-28', N'Mesleki İşitme Kaybı', N'Hacettepe Üniversitesi Tıp Fakültesi', NULL, N'Yüksek gürültülü alan çalışanı.');
                     `);
-                    console.log('🦠 [medtrack] med.OccupationalDiseases tablosu otomatik örnek verilerle dolduruldu.');
-                }
+                console.log('🦠 [medtrack] med.OccupationalDiseases tablosu otomatik örnek verilerle dolduruldu.');
+            }
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
             if (checkVac.recordset[0].total === 0) {
@@ -262,7 +262,7 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
 
                     const hasDestCol = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'ReferralDestination'");
                     const hasReasonCol = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'ReferralReason'");
-                    
+
                     let insertQuery = '';
                     if (hasDestCol.recordset.length > 0 && hasReasonCol.recordset.length > 0) {
                         insertQuery = `
@@ -649,7 +649,7 @@ app.post('/api/referrals', async (req, res) => {
             .input('urgencyLevel', sql.NVarChar, UrgencyLevel || 'Normal')
             .query(query);
 
-        res.status(201).json({ 
+        res.status(201).json({
             message: "Sevk kaydı başarıyla oluşturuldu.",
             referralId: result.recordset[0].ReferralID
         });
@@ -1294,7 +1294,7 @@ app.post('/api/lab-results', async (req, res) => {
                 OUTPUT INSERTED.ExaminationId
                 VALUES (@patientId, @examType, @status, GETDATE())
             `);
-        
+
         const examinationId = examResult.recordset[0].ExaminationId;
 
         // 2. Lab Sonucu Ekle
