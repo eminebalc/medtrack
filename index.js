@@ -34,6 +34,7 @@ app.get('/vaccinations', (req, res) => res.sendFile(path.join(__dirname, 'public
 app.get('/referrals', (req, res) => res.sendFile(path.join(__dirname, 'public', 'referrals.html')));
 app.get('/lab-results', (req, res) => res.sendFile(path.join(__dirname, 'public', 'lab-results.html')));
 app.get('/medicines', (req, res) => res.sendFile(path.join(__dirname, 'public', 'medicines.html')));
+app.get('/occupational-diseases', (req, res) => res.sendFile(path.join(__dirname, 'public', 'occupational-diseases.html')));
 
 // Tarayıcı & CDN Önbelleğini Devre Dışı Bırak (Canlıda Anında Güncellenme İçin)
 app.use((req, res, next) => {
@@ -91,6 +92,20 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         StockQuantity INT NULL DEFAULT 0,
                         CriticalStockLevel INT NULL DEFAULT 10,
                         ExpirationDate DATE NULL,
+                        CreatedAt DATETIME DEFAULT GETDATE()
+                    );
+                END
+
+                IF OBJECT_ID('med.OccupationalDiseases', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.OccupationalDiseases (
+                        DiseaseId INT IDENTITY(1,1) PRIMARY KEY,
+                        PatientId INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
+                        DiagnosisDate DATE NOT NULL,
+                        DiseaseName NVARCHAR(150) NOT NULL,
+                        DiagnosedHospital NVARCHAR(150) NULL,
+                        DisabilityRate DECIMAL(5,2) NULL,
+                        Notes NVARCHAR(MAX) NULL,
                         CreatedAt DATETIME DEFAULT GETDATE()
                     );
                 END
@@ -165,6 +180,18 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         (N'8699560050056', N'Ventolin Inhaler 100mcg', N'Salbutamol', N'R03AC02', 5, 20, '2025-09-30');
                     `);
                     console.log('💊 [medtrack] med.Medicines tablosu stoklu verilerle otomatik dolduruldu.');
+                }
+
+                const checkOcc = await pool.request().query("SELECT COUNT(*) AS total FROM med.OccupationalDiseases");
+                if (checkOcc.recordset[0].total === 0) {
+                    await pool.request().query(`
+                        INSERT INTO med.OccupationalDiseases (PatientId, DiagnosisDate, DiseaseName, DiagnosedHospital, DisabilityRate, Notes)
+                        VALUES 
+                        (1, '2023-10-12', N'Pnömokonyoz', N'Ankara Meslek Hastalıkları Hastanesi', 15.00, N'Maden tozu maruziyeti sonrası evre-1 pnömokonyoz teşhisi koyuldu.'),
+                        (2, '2023-10-05', N'Silikozis', N'İstanbul Meslek Hastalıkları Hastanesi', 20.50, N'Kumlama departmanı tozu maruziyeti.'),
+                        (1, '2023-09-28', N'Mesleki İşitme Kaybı', N'Hacettepe Üniversitesi Tıp Fakültesi', NULL, N'Yüksek gürültülü alan çalışanı.');
+                    `);
+                    console.log('🦠 [medtrack] med.OccupationalDiseases tablosu otomatik örnek verilerle dolduruldu.');
                 }
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
@@ -868,6 +895,91 @@ app.delete('/api/medicines/:id', async (req, res) => {
     } catch (err) {
         console.error("DELETE /api/medicines SQL Hatası:", err.message);
         return res.status(500).json({ error: "İlaç silinirken hata oluştu: " + err.message });
+    }
+});
+
+// 🦠 Meslek Hastalıkları API Endpoints (med.OccupationalDiseases)
+app.get('/api/occupational-diseases', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const result = await pool.request().query(`
+            SELECT 
+                d.DiseaseId,
+                d.PatientId,
+                p.IdentityNumber,
+                p.FirstName,
+                p.LastName,
+                ISNULL(p.Department, N'Belirtilmedi') AS Department,
+                ISNULL(p.JobTitle, N'-') AS JobTitle,
+                CONVERT(VARCHAR(10), d.DiagnosisDate, 120) AS DiagnosisDate,
+                CONVERT(VARCHAR(10), d.DiagnosisDate, 104) AS DiagnosisDateDisplay,
+                d.DiseaseName,
+                ISNULL(d.DiagnosedHospital, N'-') AS DiagnosedHospital,
+                d.DisabilityRate,
+                ISNULL(d.Notes, N'-') AS Notes,
+                CONVERT(VARCHAR(10), d.CreatedAt, 104) AS CreatedAt
+            FROM med.OccupationalDiseases d
+            INNER JOIN med.Patients p ON d.PatientId = p.PatientId
+            ORDER BY d.DiseaseId DESC;
+        `);
+        return res.json(result.recordset);
+    } catch (err) {
+        console.error("GET /api/occupational-diseases SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Veritabanından meslek hastalıkları çekilemedi: " + err.message });
+    }
+});
+
+app.post('/api/occupational-diseases', async (req, res) => {
+    const { PatientId, DiagnosisDate, DiseaseName, DiagnosedHospital, DisabilityRate, Notes } = req.body;
+
+    if (!PatientId || !DiagnosisDate || !DiseaseName || !DiseaseName.trim()) {
+        return res.status(400).json({ error: "Hasta (PatientId), Tanı Tarihi ve Hastalık Adı alanları zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('PatientId', sql.Int, parseInt(PatientId));
+        request.input('DiagnosisDate', sql.Date, DiagnosisDate);
+        request.input('DiseaseName', sql.NVarChar(150), DiseaseName.trim());
+        request.input('DiagnosedHospital', sql.NVarChar(150), DiagnosedHospital ? DiagnosedHospital.trim() : null);
+        request.input('DisabilityRate', sql.Decimal(5, 2), DisabilityRate && !isNaN(parseFloat(DisabilityRate)) ? parseFloat(DisabilityRate) : null);
+        request.input('Notes', sql.NVarChar(sql.MAX), Notes ? Notes.trim() : null);
+
+        const result = await request.query(`
+            INSERT INTO med.OccupationalDiseases (PatientId, DiagnosisDate, DiseaseName, DiagnosedHospital, DisabilityRate, Notes)
+            VALUES (@PatientId, @DiagnosisDate, @DiseaseName, @DiagnosedHospital, @DisabilityRate, @Notes);
+            SELECT SCOPE_IDENTITY() AS DiseaseId;
+        `);
+
+        return res.status(201).json({
+            message: "Yeni meslek hastalığı kaydı başarıyla eklendi",
+            DiseaseId: result.recordset[0].DiseaseId
+        });
+    } catch (err) {
+        console.error("POST /api/occupational-diseases SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Meslek hastalığı kaydı eklenirken hata oluştu: " + err.message });
+    }
+});
+
+app.delete('/api/occupational-diseases/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('DiseaseId', sql.Int, parseInt(id));
+        await request.query(`DELETE FROM med.OccupationalDiseases WHERE DiseaseId = @DiseaseId;`);
+
+        return res.json({ message: "Meslek hastalığı kaydı başarıyla silindi." });
+    } catch (err) {
+        console.error("DELETE /api/occupational-diseases SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Meslek hastalığı kaydı silinemedi: " + err.message });
     }
 });
 
