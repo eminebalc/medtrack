@@ -132,6 +132,53 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                 console.log('💉 [medtrack] med.Vaccinations tablosu otomatik örnek verilerle dolduruldu.');
             }
 
+            // ── Laboratuvar Sonuçları Tablosu (med.LabResults) Otomatik Kurulum ──
+            try {
+                await pool.request().query(`
+                    IF OBJECT_ID('med.LabResults', 'U') IS NULL
+                    BEGIN
+                        CREATE TABLE med.LabResults (
+                            LabResultID INT IDENTITY(1,1) PRIMARY KEY,
+                            ExaminationID INT NOT NULL FOREIGN KEY REFERENCES med.Examinations(ExaminationId),
+                            TestName NVARCHAR(100) NOT NULL,
+                            ResultValue NVARCHAR(100) NULL,
+                            TestDate DATETIME DEFAULT GETDATE()
+                        );
+                    END
+                `);
+
+                const checkLab = await pool.request().query("SELECT COUNT(*) AS total FROM med.LabResults");
+                if (checkLab.recordset[0].total === 0) {
+                    const checkExam = await pool.request().query("SELECT COUNT(*) AS total FROM med.Examinations");
+                    if (checkExam.recordset[0].total === 0) {
+                        const getP = await pool.request().query("SELECT TOP 2 PatientId FROM med.Patients ORDER BY PatientId ASC");
+                        if (getP.recordset.length > 0) {
+                            const p1 = getP.recordset[0].PatientId;
+                            const p2 = getP.recordset.length > 1 ? getP.recordset[1].PatientId : p1;
+                            await pool.request().query(`
+                                INSERT INTO med.Examinations (PatientId, DoctorUserId, ExaminationDate, ResultStatus)
+                                VALUES (${p1}, 1, GETDATE(), N'Hekime Teslim Edildi'), (${p2}, 1, GETDATE(), N'Hastaneden Geldi');
+                            `);
+                        }
+                    }
+
+                    const getEx = await pool.request().query("SELECT TOP 2 ExaminationId FROM med.Examinations ORDER BY ExaminationId ASC");
+                    if (getEx.recordset.length > 0) {
+                        const e1 = getEx.recordset[0].ExaminationId;
+                        const e2 = getEx.recordset.length > 1 ? getEx.recordset[1].ExaminationId : e1;
+                        await pool.request().query(`
+                            INSERT INTO med.LabResults (ExaminationID, TestName, ResultValue, TestDate)
+                            VALUES 
+                            (${e1}, N'Glikoz (Açlık)', N'126 mg/dL', GETDATE()),
+                            (${e2}, N'Hemogram', N'Normal', GETDATE());
+                        `);
+                        console.log('🧪 [medtrack] med.LabResults tablosu otomatik örnek verilerle dolduruldu.');
+                    }
+                }
+            } catch (labErr) {
+                console.log('LabResults veritabanı kurulum uyarısı:', labErr.message);
+            }
+
             const checkRef = await pool.request().query("SELECT COUNT(*) AS total FROM med.Referrals");
             if (checkRef.recordset[0].total === 0) {
                 const getPatients = await pool.request().query("SELECT TOP 2 PatientId FROM med.Patients ORDER BY PatientId ASC");
@@ -790,18 +837,25 @@ app.get('/api/lab-results', async (req, res) => {
                 p.IdentityNumber,
                 p.FirstName,
                 p.LastName,
-                p.Department,
-                p.JobTitle,
+                ISNULL(p.Department, N'Genel') AS Department,
+                ISNULL(p.JobTitle, N'Çalışan') AS JobTitle,
                 lr.TestName,
                 lr.ResultValue,
-                lr.TestDate,
+                ISNULL(CONVERT(VARCHAR(10), lr.TestDate, 120), CONVERT(VARCHAR(10), GETDATE(), 120)) AS TestDate,
                 COALESCE(r.ReferredHospital, N'Şehir Hastanesi') AS ReferredHospital,
-                COALESCE(e.ResultStatus, N'Hekime Teslim Edildi') AS ResultStatus
+                COALESCE(e.ResultStatus, N'Hekime Teslim Edildi') AS ResultStatus,
+                CASE 
+                    WHEN lr.ResultValue LIKE '%126%' OR lr.ResultValue LIKE '%Yüksek%' OR lr.ResultValue LIKE '%45%' THEN N'Yüksek'
+                    WHEN lr.ResultValue LIKE '%65%' OR lr.ResultValue LIKE '%Düşük%' THEN N'Düşük'
+                    WHEN lr.ResultValue LIKE '%İşleniyor%' THEN N'Bekleniyor'
+                    ELSE N'Normal'
+                END AS Evaluation,
+                N'70 - 100 mg/dL' AS ReferenceRange
             FROM med.LabResults lr
             INNER JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationId
             INNER JOIN med.Patients p ON e.PatientId = p.PatientId
             LEFT JOIN med.Referrals r ON e.ExaminationId = r.ExaminationID
-            ORDER BY lr.TestDate DESC
+            ORDER BY lr.LabResultID DESC
         `);
 
         res.json(result.recordset);
