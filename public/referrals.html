@@ -1010,15 +1010,22 @@ document.addEventListener('DOMContentLoaded', async ()=>{
 
     async function loadReferralsList() {
         const tbody = document.getElementById('referrals-table-body');
+        if (tbody) {
+            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından sevk verileri yükleniyor...</td></tr>';
+        }
+
         try {
             const res = await fetch('/api/referrals');
             if (res.ok) {
                 allReferralsList = await res.json();
                 renderReferralsTable(allReferralsList);
+            } else {
+                console.error('Sevk API yanıt hatası:', res.status, res.statusText);
+                if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>';
             }
         } catch (e) {
-            console.error('Sevk verileri yüklenemedi:', e);
-            tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-6 text-center text-error">Sevk verileri yüklenemedi.</td></tr>';
+            console.error('Sevk verileri yüklenemedi bağlantı hatası:', e);
+            if (tbody) tbody.innerHTML = '<tr><td colspan="6" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı.</td></tr>';
         }
     }
 

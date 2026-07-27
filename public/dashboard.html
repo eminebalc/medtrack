@@ -523,32 +523,39 @@
         let currentFilter = 'all';
 
         async function loadHastalarData() {
+            const tbody = document.getElementById('tableBody');
+            if (tbody) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından muayene ve çalışan verileri yükleniyor...</td></tr>';
+            }
+
+            let fetchFailed = false;
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 3000);
+                const timeoutId = setTimeout(() => controller.abort(), 8000);
 
                 const response = await fetch('/api/hastalar', { signal: controller.signal });
                 clearTimeout(timeoutId);
 
                 if (response.ok) {
                     const hastalar = await response.json();
-                    if (Array.isArray(hastalar) && hastalar.length > 0) {
+                    if (Array.isArray(hastalar)) {
                         allHastalar = hastalar;
+                        updateStatCounts();
+                        filterCategory(currentFilter);
+                        return;
                     }
+                } else {
+                    fetchFailed = true;
+                    console.error("Dashboard hastalar API yanıt hatası:", response.status, response.statusText);
                 }
             } catch (err) {
-                console.log('API veri çekme bekleniyor, örnek veriler yükleniyor...', err);
+                fetchFailed = true;
+                console.error('API veri çekme bağlantı hatası:', err);
             }
 
-            if (!allHastalar || allHastalar.length === 0) {
-                allHastalar = [
-                    { PatientId: 1, IdentityNumber: '12345678901', FirstName: 'Mehmet', LastName: 'Kaya', Department: 'Üretim', JobTitle: 'Teknisyen', lastExam: '15.01.2025', nextExam: '15.01.2026', durum: 'SÜRESİ GEÇMİŞ', hasActiveReferral: 1, referralHospital: 'Ankara Şehir Hastanesi', referralSpecialty: 'Kardiyoloji Polikliniği', referralReason: 'Eforlu EKG sonrası ileri tetkik ve değerlendirme amacıyla sevk edilmiştir.', referralUrgency: 'Normal', referralDate: '24.07.2026' },
-                    { PatientId: 2, IdentityNumber: '98765432109', FirstName: 'Ayşe', LastName: 'Demir', Department: 'Lojistik', JobTitle: 'Sürücü', lastExam: '20.07.2025', nextExam: '30.07.2026', durum: 'YAKLAŞAN', hasActiveReferral: 1, referralHospital: 'Hacettepe Üniversitesi Hastanesi', referralSpecialty: 'Göz Hastalıkları', referralReason: 'Periyodik görme alanı testi sonrası ileri muayene.', referralUrgency: 'Normal', referralDate: '24.07.2026' }
-                ];
+            if (fetchFailed && tbody) {
+                tbody.innerHTML = '<tr><td colspan="7" class="px-6 py-8 text-center text-error font-medium"><span class="material-symbols-outlined mr-2">error</span>Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.</td></tr>';
             }
-
-            updateStatCounts();
-            filterCategory(currentFilter);
         }
 
         document.addEventListener('DOMContentLoaded', async () => {

@@ -124,9 +124,7 @@
               <div class="relative">
                 <input id="patient-search-input" list="patients-list" class="w-full border border-outline-variant rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary bg-surface-container-low/30" placeholder="TC Kimlik No veya İsim yazarak seçin..." required/>
                 <datalist id="patients-list">
-                  <!-- API'den gelen hastalar buraya eklenecek -->
-                  <option data-id="1" value="22222222222 - Mehmet Kaya"></option>
-                  <option data-id="2" value="33333333333 - Ayşe Demir"></option>
+                  <!-- Dynamic SQL Patients -->
                 </datalist>
               </div>
             </div>
@@ -256,15 +254,45 @@
       btnFit.className = "flex items-center justify-center gap-2 p-2.5 border border-outline-variant rounded-lg text-sm font-medium hover:border-tertiary transition-all";
     });
 
-    // 3. Hasta Seçiminde PatientId Yakalama
+    // 3. Hasta Seçiminde PatientId Yakalama (Dinamik SQL /api/hastalar)
     const patientInput = document.getElementById('patient-search-input');
     const hiddenPatientId = document.getElementById('PatientId');
+    const datalist = document.getElementById('patients-list');
+    let fetchedPatients = [];
+
+    async function loadPatientsForExam() {
+      try {
+        const res = await fetch('/api/hastalar');
+        if (res.ok) {
+          fetchedPatients = await res.json();
+          if (datalist && Array.isArray(fetchedPatients)) {
+            datalist.innerHTML = fetchedPatients.map(p => {
+              const tc = p.IdentityNumber || p.tc_no || p.tc || '';
+              const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '');
+              return `<option data-id="${p.PatientId}" value="${tc} - ${name}"></option>`;
+            }).join('');
+          }
+        } else {
+          console.error('Hastalar API yanıt hatası:', res.status, res.statusText);
+        }
+      } catch (err) {
+        console.error('Hastalar listesi çekilemedi:', err);
+      }
+    }
+    loadPatientsForExam();
 
     patientInput.addEventListener('change', (e) => {
       const val = e.target.value;
-      if (val.includes('Mehmet Kaya')) hiddenPatientId.value = "1";
-      else if (val.includes('Ayşe Demir')) hiddenPatientId.value = "2";
-      else hiddenPatientId.value = "1"; // Default/fallback
+      const found = fetchedPatients.find(p => {
+        const tc = p.IdentityNumber || p.tc_no || p.tc || '';
+        const name = p.FirstName ? `${p.FirstName} ${p.LastName || ''}` : (p.ad_soyad || p.name || '');
+        return `${tc} - ${name}` === val || val.includes(tc);
+      });
+      if (found) {
+        hiddenPatientId.value = found.PatientId;
+      } else {
+        hiddenPatientId.value = '';
+      }
     });
 
     // 4. Form Gönderimi (Node.js API Entegrasyonu)
