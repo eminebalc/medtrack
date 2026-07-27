@@ -88,6 +88,9 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         MedicineName NVARCHAR(200) NOT NULL,
                         ActiveIngredient NVARCHAR(200) NULL,
                         ATC_Code VARCHAR(20) NULL,
+                        StockQuantity INT NULL DEFAULT 0,
+                        CriticalStockLevel INT NULL DEFAULT 10,
+                        ExpirationDate DATE NULL,
                         CreatedAt DATETIME DEFAULT GETDATE()
                     );
                 END
@@ -140,20 +143,28 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                     EXEC('ALTER TABLE med.Referrals ADD DocumentFileName NVARCHAR(255) NULL;');
                 IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'FeedbackDate')
                     EXEC('ALTER TABLE med.Referrals ADD FeedbackDate DATETIME NULL;');
+
+                -- med.Medicines Stok ve SKT Sütunları Kontrolü
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Medicines') AND name = 'StockQuantity')
+                    EXEC('ALTER TABLE med.Medicines ADD StockQuantity INT NULL DEFAULT 0;');
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Medicines') AND name = 'CriticalStockLevel')
+                    EXEC('ALTER TABLE med.Medicines ADD CriticalStockLevel INT NULL DEFAULT 10;');
+                IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Medicines') AND name = 'ExpirationDate')
+                    EXEC('ALTER TABLE med.Medicines ADD ExpirationDate DATE NULL;');
             `);
 
                 const checkMed = await pool.request().query("SELECT COUNT(*) AS total FROM med.Medicines");
                 if (checkMed.recordset[0].total === 0) {
                     await pool.request().query(`
-                        INSERT INTO med.Medicines (Barcode, MedicineName, ActiveIngredient, ATC_Code)
+                        INSERT INTO med.Medicines (Barcode, MedicineName, ActiveIngredient, ATC_Code, StockQuantity, CriticalStockLevel, ExpirationDate)
                         VALUES 
-                        (N'8699540010012', N'Arveles 25mg Tablet', N'Deksketoprofen', N'M01AE17'),
-                        (N'8699520020023', N'Augmentin BID 1000mg Film Tablet', N'Amoksisilin + Klavulanik Asit', N'J01CR02'),
-                        (N'8699510030034', N'Parol 500mg Tablet', N'Parasetamol', N'N02BE01'),
-                        (N'8699530040045', N'Adrenalin 1mg/ml Ampul', N'Adrenalin (Epinefrin)', N'C01CA24'),
-                        (N'8699560050056', N'Ventolin Inhaler 100mcg', N'Salbutamol', N'R03AC02');
+                        (N'8699540010012', N'Arveles 25mg Tablet', N'Deksketoprofen', N'M01AE17', 420, 30, '2026-12-31'),
+                        (N'8699520020023', N'Augmentin BID 1000mg Film Tablet', N'Amoksisilin + Klavulanik Asit', N'J01CR02', 12, 50, '2025-05-15'),
+                        (N'8699510030034', N'Parol 500mg Tablet', N'Parasetamol', N'N02BE01', 1250, 100, '2027-08-01'),
+                        (N'8699530040045', N'Adrenalin 1mg/ml Ampul', N'Adrenalin (Epinefrin)', N'C01CA24', 0, 10, '2025-11-01'),
+                        (N'8699560050056', N'Ventolin Inhaler 100mcg', N'Salbutamol', N'R03AC02', 5, 20, '2025-09-30');
                     `);
-                    console.log('💊 [medtrack] med.Medicines tablosu otomatik örnek verilerle dolduruldu.');
+                    console.log('💊 [medtrack] med.Medicines tablosu stoklu verilerle otomatik dolduruldu.');
                 }
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
@@ -752,6 +763,9 @@ app.get('/api/medicines', async (req, res) => {
                 MedicineName,
                 ISNULL(ActiveIngredient, N'-') AS ActiveIngredient,
                 ISNULL(ATC_Code, N'-') AS ATC_Code,
+                ISNULL(StockQuantity, 0) AS StockQuantity,
+                ISNULL(CriticalStockLevel, 10) AS CriticalStockLevel,
+                CONVERT(VARCHAR(10), ExpirationDate, 120) AS ExpirationDate,
                 CONVERT(VARCHAR(10), CreatedAt, 104) AS CreatedAt
             FROM med.Medicines
             ORDER BY MedicineName ASC;
@@ -764,7 +778,7 @@ app.get('/api/medicines', async (req, res) => {
 });
 
 app.post('/api/medicines', async (req, res) => {
-    const { Barcode, MedicineName, ActiveIngredient, ATC_Code } = req.body;
+    const { Barcode, MedicineName, ActiveIngredient, ATC_Code, StockQuantity, CriticalStockLevel, ExpirationDate } = req.body;
     if (!MedicineName || !MedicineName.trim()) {
         return res.status(400).json({ error: "İlaç Adı (MedicineName) zorunludur." });
     }
@@ -778,10 +792,13 @@ app.post('/api/medicines', async (req, res) => {
         request.input('MedicineName', sql.NVarChar(200), MedicineName.trim());
         request.input('ActiveIngredient', sql.NVarChar(200), ActiveIngredient ? ActiveIngredient.trim() : null);
         request.input('ATC_Code', sql.VarChar(20), ATC_Code ? ATC_Code.trim() : null);
+        request.input('StockQuantity', sql.Int, parseInt(StockQuantity) || 0);
+        request.input('CriticalStockLevel', sql.Int, parseInt(CriticalStockLevel) || 10);
+        request.input('ExpirationDate', sql.Date, ExpirationDate || null);
 
         const result = await request.query(`
-            INSERT INTO med.Medicines (Barcode, MedicineName, ActiveIngredient, ATC_Code)
-            VALUES (@Barcode, @MedicineName, @ActiveIngredient, @ATC_Code);
+            INSERT INTO med.Medicines (Barcode, MedicineName, ActiveIngredient, ATC_Code, StockQuantity, CriticalStockLevel, ExpirationDate)
+            VALUES (@Barcode, @MedicineName, @ActiveIngredient, @ATC_Code, @StockQuantity, @CriticalStockLevel, @ExpirationDate);
             SELECT SCOPE_IDENTITY() AS MedicineID;
         `);
 
@@ -792,6 +809,48 @@ app.post('/api/medicines', async (req, res) => {
     } catch (err) {
         console.error("POST /api/medicines SQL Hatası:", err.message);
         return res.status(500).json({ error: "İlaç eklenirken sunucu hatası oluştu: " + err.message });
+    }
+});
+
+app.put('/api/medicines/:id', async (req, res) => {
+    const { id } = req.params;
+    const { Barcode, MedicineName, ActiveIngredient, ATC_Code, StockQuantity, CriticalStockLevel, ExpirationDate } = req.body;
+
+    if (!MedicineName || !MedicineName.trim()) {
+        return res.status(400).json({ error: "İlaç Adı (MedicineName) zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('MedicineID', sql.Int, parseInt(id));
+        request.input('Barcode', sql.VarChar(50), Barcode ? Barcode.trim() : null);
+        request.input('MedicineName', sql.NVarChar(200), MedicineName.trim());
+        request.input('ActiveIngredient', sql.NVarChar(200), ActiveIngredient ? ActiveIngredient.trim() : null);
+        request.input('ATC_Code', sql.VarChar(20), ATC_Code ? ATC_Code.trim() : null);
+        request.input('StockQuantity', sql.Int, parseInt(StockQuantity) || 0);
+        request.input('CriticalStockLevel', sql.Int, parseInt(CriticalStockLevel) || 10);
+        request.input('ExpirationDate', sql.Date, ExpirationDate || null);
+
+        await request.query(`
+            UPDATE med.Medicines
+            SET 
+                Barcode = @Barcode,
+                MedicineName = @MedicineName,
+                ActiveIngredient = @ActiveIngredient,
+                ATC_Code = @ATC_Code,
+                StockQuantity = @StockQuantity,
+                CriticalStockLevel = @CriticalStockLevel,
+                ExpirationDate = @ExpirationDate
+            WHERE MedicineID = @MedicineID;
+        `);
+
+        return res.json({ message: "İlaç bilgileri ve stok başarıyla güncellendi." });
+    } catch (err) {
+        console.error("PUT /api/medicines/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "İlaç güncellenirken sunucu hatası oluştu: " + err.message });
     }
 });
 
