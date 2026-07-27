@@ -667,6 +667,50 @@ app.post('/api/vaccinations', async (req, res) => {
     }
 });
 
+// 📌 Aşı Dozunu Tamamla / Güncelle API (PUT)
+app.put('/api/vaccinations/:id/complete', async (req, res) => {
+    const vaccinationId = req.params.id;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        await pool.request()
+            .input('vacId', sql.Int, parseInt(vaccinationId))
+            .query(`
+                UPDATE med.Vaccinations
+                SET AdministeredDate = GETDATE(),
+                    NextDoseDate = NULL
+                WHERE VaccinationId = @vacId
+            `);
+
+        res.json({ message: "Aşı dozu başarıyla tamamlandı." });
+    } catch (error) {
+        console.error("Aşı dozu güncelleme hatası:", error.message);
+        res.status(500).json({ error: "Aşı güncellenemedi." });
+    }
+});
+
+// 📌 Aşı Kaydı Silme API (DELETE)
+app.delete('/api/vaccinations/:id', async (req, res) => {
+    const vaccinationId = req.params.id;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        await pool.request()
+            .input('vacId', sql.Int, parseInt(vaccinationId))
+            .query(`
+                DELETE FROM med.Vaccinations
+                WHERE VaccinationId = @vacId
+            `);
+
+        res.json({ message: "Aşı kaydı başarıyla silindi." });
+    } catch (error) {
+        console.error("Aşı silme hatası:", error.message);
+        res.status(500).json({ error: "Aşı kaydı silinemedi." });
+    }
+});
+
 // 📋 Sevk Listesi API Endpoint'i (GET)
 app.get('/api/referrals', async (req, res) => {
     try {

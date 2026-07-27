@@ -361,6 +361,65 @@
         <p><strong>Doz Tarihleri:</strong> Gelecek doz tarihi belirtildiğinde sistem periyodik olarak kalan günü hesaplar ve uyarılar üretir.</p>
       </div>
     </div>
+  <!-- Aşı Detay İnceleme Modalı -->
+  <div id="vac-detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined">vaccines</span> Personel Aşı Takip Kartı
+        </h3>
+        <button onclick="document.getElementById('vac-detail-modal').classList.add('hidden')" class="text-on-surface-variant hover:text-error">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Kişi Kartı -->
+        <div class="bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-center gap-4">
+          <div id="vd-avatar" class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
+            ??
+          </div>
+          <div>
+            <h4 id="vd-name" class="font-bold text-base text-on-surface">Personel Ad Soyad</h4>
+            <p id="vd-tc-dept" class="text-xs text-on-surface-variant">TCKN: - • Departman: -</p>
+          </div>
+        </div>
+
+        <!-- Aşı Detay Izgarası -->
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Aşı Türü</span>
+            <p id="vd-vaccine" class="font-bold text-primary text-sm">-</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Doz Seviyesi</span>
+            <p id="vd-dose" class="font-bold text-on-surface text-sm">-</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Uygulama Tarihi</span>
+            <p id="vd-admin-date" class="font-bold text-on-surface text-sm">-</p>
+          </div>
+          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
+            <span class="text-on-surface-variant font-bold block mb-1">Gelecek Doz Tarihi</span>
+            <p id="vd-next-date" class="font-bold text-on-surface text-sm">-</p>
+          </div>
+        </div>
+
+        <!-- Durum Rozeti -->
+        <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant flex justify-between items-center">
+          <span class="text-xs font-bold text-on-surface-variant">Aşı Durumu:</span>
+          <span id="vd-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-tertiary-fixed text-tertiary">TAMAMLANDI</span>
+        </div>
+
+        <!-- Butonlar -->
+        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
+          <button onclick="document.getElementById('vac-detail-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-outline-variant text-xs font-bold hover:bg-surface-container-low">Kapat</button>
+          <button id="btn-vd-download-pdf" class="px-4 py-2 rounded-xl bg-error text-white text-xs font-bold flex items-center gap-1.5 shadow-sm hover:opacity-90">
+            <span class="material-symbols-outlined text-sm">picture_as_pdf</span> Aşı Kartı PDF İndir
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- JavaScript Kodları -->
@@ -587,6 +646,11 @@
             statusText = "YAKLAŞAN DOZ";
           }
 
+          const vacId = v.VaccinationId || v.id || 0;
+          const safeName = name.replace(/'/g, "\\'");
+          const safeDept = dept.replace(/'/g, "\\'");
+          const safeVaccine = vaccine.replace(/'/g, "\\'");
+
           const tr = document.createElement('tr');
           tr.className = "hover:bg-surface-container-low/50 transition-colors";
           tr.innerHTML = `
@@ -601,14 +665,145 @@
               <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${statusText}</span>
             </td>
             <td class="px-6 py-3.5 text-right">
-              <button title="Detay Gör" class="p-1.5 text-on-surface-variant hover:text-primary rounded-lg">
-                <span class="material-symbols-outlined text-[18px]">visibility</span>
-              </button>
+              <div class="flex items-center justify-end gap-1">
+                <button onclick="openVaccineDetailModal('${vacId}', '${tc}', '${safeName}', '${safeDept}', '${safeVaccine}', '${dose}', '${adminDate}', '${nextDate}', '${statusText}')" title="Aşı Detaylarını İncele" class="p-1.5 text-on-surface-variant hover:text-primary hover:bg-surface-container-high rounded-lg transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">visibility</span>
+                </button>
+                <button onclick="completeVaccineDose('${vacId}', '${safeVaccine}', '${safeName}')" title="Aşı Dozunu Tamamlandı İşaretle" class="p-1.5 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-lg transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                </button>
+                <button onclick="downloadVaccinePDF('${tc}', '${safeName}', '${safeDept}', '${safeVaccine}', '${dose}', '${adminDate}', '${nextDate}', '${statusText}')" title="Aşı Kartı PDF İndir" class="p-1.5 text-error hover:bg-error-container/50 rounded-lg transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                </button>
+                <button onclick="deleteVaccineRecord('${vacId}', '${safeVaccine}', '${safeName}')" title="Aşı Kaydını Sil" class="p-1.5 text-on-surface-variant hover:text-error hover:bg-error-container/30 rounded-lg transition-colors">
+                  <span class="material-symbols-outlined text-[18px]">delete</span>
+                </button>
+              </div>
             </td>
           `;
           tableBody.appendChild(tr);
         });
       }
+
+      // 📌 İşlemler Buton Fonksiyonları
+      window.openVaccineDetailModal = function(id, tc, name, dept, vaccine, dose, adminDate, nextDate, statusText) {
+        const initials = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+        document.getElementById('vd-avatar').innerText = initials;
+        document.getElementById('vd-name').innerText = name;
+        document.getElementById('vd-tc-dept').innerText = `TCKN: ${tc} • Departman: ${dept}`;
+        document.getElementById('vd-vaccine').innerText = vaccine;
+        document.getElementById('vd-dose').innerText = `${dose}. Doz`;
+        document.getElementById('vd-admin-date').innerText = adminDate;
+        document.getElementById('vd-next-date').innerText = nextDate;
+
+        const badge = document.getElementById('vd-status-badge');
+        badge.innerText = statusText;
+        if (statusText.includes('GEÇMİŞ')) {
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-error-container text-error";
+        } else if (statusText.includes('YAKLAŞAN')) {
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-secondary-fixed text-secondary";
+        } else {
+          badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-tertiary-fixed text-tertiary";
+        }
+
+        const pdfBtn = document.getElementById('btn-vd-download-pdf');
+        pdfBtn.onclick = function() {
+          downloadVaccinePDF(tc, name, dept, vaccine, dose, adminDate, nextDate, statusText);
+        };
+
+        document.getElementById('vac-detail-modal')?.classList.remove('hidden');
+      };
+
+      window.completeVaccineDose = async function(id, vaccine, name) {
+        if (!confirm(`${name} isimli personelin ${vaccine} aşısı için bu dozu TAMAMLANDI olarak işaretlemek istiyor musunuz?`)) return;
+        try {
+          const res = await fetch(`/api/vaccinations/${id}/complete`, { method: 'PUT' });
+          if (res.ok) {
+            alert('Aşı dozu başarıyla tamamlandı!');
+            fetchVaccinations();
+          } else {
+            alert('Güncelleme yapılırken bir hata oluştu.');
+          }
+        } catch (err) {
+          alert('Sunucu hatası: ' + err.message);
+        }
+      };
+
+      window.deleteVaccineRecord = async function(id, vaccine, name) {
+        if (!confirm(`${name} kullanıcısına ait ${vaccine} aşı kaydını silmek istediğinizden emin misiniz?`)) return;
+        try {
+          const res = await fetch(`/api/vaccinations/${id}`, { method: 'DELETE' });
+          if (res.ok) {
+            alert('Aşı kaydı başarıyla silindi.');
+            fetchVaccinations();
+          } else {
+            alert('Silme işlemi başarısız oldu.');
+          }
+        } catch (err) {
+          alert('Sunucu hatası: ' + err.message);
+        }
+      };
+
+      window.downloadVaccinePDF = function(tc, name, dept, vaccine, dose, adminDate, nextDate, statusText) {
+        const printWin = window.open('', '_blank', 'width=800,height=900');
+        const printContent = `
+          <!DOCTYPE html>
+          <html lang="tr">
+          <head>
+            <meta charset="utf-8">
+            <title>Aşı Takip & Bağışıklama Kartı - ${name}</title>
+            <style>
+              body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 40px; color: #1f2937; }
+              .header { text-align: center; border-bottom: 3px double #00478d; padding-bottom: 15px; margin-bottom: 25px; }
+              .header h1 { color: #00478d; margin: 0; font-size: 22px; }
+              .header h2 { color: #4b5563; margin: 5px 0 0 0; font-size: 14px; font-weight: 500; }
+              .box { border: 1px solid #e5e7eb; border-radius: 12px; padding: 20px; background: #f9fafb; margin-bottom: 20px; }
+              .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+              .item { background: #ffffff; padding: 12px; border-radius: 8px; border: 1px solid #f3f4f6; }
+              .item label { font-size: 11px; color: #6b7280; font-weight: bold; text-transform: uppercase; display: block; margin-bottom: 4px; }
+              .item p { margin: 0; font-size: 14px; font-weight: 600; color: #111827; }
+              .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; background: #d1fae5; color: #065f46; }
+              .footer { margin-top: 50px; display: flex; justify-content: space-between; align-items: flex-end; }
+              .stamp-box { border: 2px dashed #9ca3af; padding: 25px 40px; text-align: center; color: #6b7280; font-size: 11px; border-radius: 8px; }
+              @media print { body { padding: 0; } }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>T.C. İŞ SAĞLIĞI VE GÜVENLİĞİ BİRİMİ</h1>
+              <h2>PERSONEL AŞI TAKİP & BAĞIŞIKLAMA KARTI</h2>
+            </div>
+
+            <div class="box">
+              <h3 style="margin: 0 0 10px 0; font-size: 15px; color: #00478d;">Personel ve Aşı Bilgileri</h3>
+              <div class="grid">
+                <div class="item"><label>Personel Adı Soyadı</label><p>${name}</p></div>
+                <div class="item"><label>T.C. Kimlik Numarası</label><p>${tc}</p></div>
+                <div class="item"><label>Departman / Görev</label><p>${dept}</p></div>
+                <div class="item"><label>Aşı Türü / Adı</label><p style="color: #00478d;">${vaccine}</p></div>
+                <div class="item"><label>Uygulanan Doz</label><p>${dose}. Doz</p></div>
+                <div class="item"><label>Aşı Durumu</label><p><span class="status-badge">${statusText}</span></p></div>
+                <div class="item"><label>Uygulama Tarihi</label><p>${adminDate}</p></div>
+                <div class="item"><label>Gelecek Doz Tarihi</label><p>${nextDate}</p></div>
+              </div>
+            </div>
+
+            <div class="footer">
+              <div>
+                <p style="font-size: 11px; color: #6b7280; margin: 0;">Düzenleme Tarihi: ${new Date().toLocaleDateString('tr-TR')}</p>
+                <p style="font-size: 11px; color: #6b7280; margin: 5px 0 0 0;">MedTrack OHS Otomatik Bağışıklama Kartı</p>
+              </div>
+              <div class="stamp-box">
+                İSG İşyeri Hekimi Kaşe / İmza
+              </div>
+            </div>
+            <script>window.onload = function() { window.print(); };<\/script>
+          </body>
+          </html>
+        `;
+        printWin.document.write(printContent);
+        printWin.document.close();
+      };
 
       // Event Listeners
       searchInput?.addEventListener('input', () => {
