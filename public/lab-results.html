@@ -592,8 +592,24 @@
       setupEventListeners();
     });
 
+    let allPatientsState = [];
+
     // Backend'den Veri Çekme Fonksiyonu (Fetch API)
     async function loadLabData() {
+      // 1. Tüm Hastaları Çek (med.Patients)
+      try {
+        const pRes = await fetch('/api/hastalar');
+        if (pRes.ok) {
+          const pData = await pRes.json();
+          if (Array.isArray(pData) && pData.length > 0) {
+            allPatientsState = pData;
+          }
+        }
+      } catch (err) {
+        console.log("Hasta listesi çekilemedi.");
+      }
+
+      // 2. Tetkikleri Çek (med.LabResults)
       try {
         const response = await fetch('/api/lab-results');
         if (response.ok) {
@@ -607,7 +623,7 @@
       }
 
       populateTestFilterOptions();
-      populateModalPatients();
+      populateModalPatients(allPatientsState);
       renderApp();
     }
 
@@ -781,10 +797,20 @@
         uniqueTests.map(t => `<option value="${t}">${t}</option>`).join('');
     }
 
-    function populateModalPatients() {
+    function populateModalPatients(patientsList) {
       const select = document.getElementById('modal-patient-id');
+      const list = patientsList && patientsList.length > 0 ? patientsList : labResultsState;
+      const map = new Map();
+      const uniquePatients = [];
+      for (const item of list) {
+        if (item.PatientId && !map.has(item.PatientId)) {
+          map.set(item.PatientId, true);
+          uniquePatients.push(item);
+        }
+      }
+
       select.innerHTML = '<option value="">Çalışan Seçiniz...</option>' +
-        labResultsState.map(item => `<option value="${item.PatientId}">${item.FirstName} ${item.LastName} (${item.Department})</option>`).join('');
+        uniquePatients.map(item => `<option value="${item.PatientId}">${item.FirstName} ${item.LastName} (${item.Department || 'Genel'})</option>`).join('');
     }
 
     function setupEventListeners() {
