@@ -281,34 +281,8 @@
         <!-- Most Used Bar Chart Placeholder -->
         <div class="bg-surface-container-lowest rounded-xl border border-outline-variant p-6 shadow-sm">
           <h3 class="font-headline-md text-headline-md mb-6">Öne Çıkan Etken Maddeler</h3>
-          <div class="space-y-4">
-            <div class="space-y-1">
-              <div class="flex justify-between text-label-md font-label-md">
-                <span>Parasetamol</span>
-                <span class="text-primary font-bold">Ağrı Kesici / Ateş Düşürücü</span>
-              </div>
-              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                <div class="h-full bg-primary rounded-full" style="width: 85%;"></div>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <div class="flex justify-between text-label-md font-label-md">
-                <span>Deksketoprofen</span>
-                <span class="text-primary font-bold">NSAİİ Anti-enflamatuar</span>
-              </div>
-              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                <div class="h-full bg-primary rounded-full" style="width: 65%;"></div>
-              </div>
-            </div>
-            <div class="space-y-1">
-              <div class="flex justify-between text-label-md font-label-md">
-                <span>Amoksisilin + Klavulanik Asit</span>
-                <span class="text-primary font-bold">Geniş Spektrumlu Antibiyotik</span>
-              </div>
-              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                <div class="h-full bg-primary rounded-full" style="width: 50%;"></div>
-              </div>
-            </div>
+          <div id="top-ingredients-container" class="space-y-4">
+            <p class="text-xs text-secondary font-medium text-center py-4">Kayıtlı etken madde yükleniyor...</p>
           </div>
         </div>
 
@@ -446,12 +420,18 @@
     const totalCount = allMedicines?.length || 0;
     let barcodedCount = 0;
     let atcCount = 0;
-    const ingredients = new Set();
+    const ingredientsSet = new Set();
+    const ingredientCounts = {};
 
     allMedicines.forEach(m => {
       if (m?.Barcode && m.Barcode !== '-') barcodedCount++;
       if (m?.ATC_Code && m.ATC_Code !== '-') atcCount++;
-      if (m?.ActiveIngredient && m.ActiveIngredient !== '-') ingredients.add(m.ActiveIngredient.toLowerCase().trim());
+      
+      const ingRaw = m?.ActiveIngredient ? m.ActiveIngredient.trim() : '';
+      if (ingRaw && ingRaw !== '-') {
+        ingredientsSet.add(ingRaw.toLowerCase());
+        ingredientCounts[ingRaw] = (ingredientCounts[ingRaw] || 0) + 1;
+      }
     });
 
     const elTotal = document.getElementById('stat-total-medicines');
@@ -460,9 +440,43 @@
     const elAtc = document.getElementById('stat-atc-count');
 
     if (elTotal) elTotal.innerText = totalCount;
-    if (elIng) elIng.innerText = ingredients.size;
+    if (elIng) elIng.innerText = ingredientsSet.size;
     if (elBar) elBar.innerText = barcodedCount;
     if (elAtc) elAtc.innerText = atcCount;
+
+    renderTopIngredients(ingredientCounts);
+  }
+
+  function renderTopIngredients(countsObj) {
+    const container = document.getElementById('top-ingredients-container');
+    if (!container) return;
+
+    const list = Object.keys(countsObj)
+      .map(ing => ({ ingredient: ing, count: countsObj[ing] }))
+      .sort((a, b) => b.count - a.count);
+
+    if (list.length === 0) {
+      container.innerHTML = `<p class="text-xs text-secondary font-medium text-center py-4">Kayıtlı etken madde bulunamadı.</p>`;
+      return;
+    }
+
+    const maxCount = list[0].count;
+    const topItems = list.slice(0, 5);
+
+    container.innerHTML = topItems.map(item => {
+      const pct = Math.max(20, Math.round((item.count / maxCount) * 100));
+      return `
+        <div class="space-y-1">
+          <div class="flex justify-between text-label-md font-label-md">
+            <span class="font-bold text-on-surface">${item.ingredient}</span>
+            <span class="text-primary font-bold">${item.count} Kayıt</span>
+          </div>
+          <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+            <div class="h-full bg-primary rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
+          </div>
+        </div>
+      `;
+    }).join('');
   }
 
   function trNormalize(str) {
