@@ -8,10 +8,10 @@
     { path: '/patients', label: 'Hastalar', icon: 'group' },
     { path: '/examinations', label: 'Muayene Planlama', icon: 'calendar_month', altPaths: ['/new-examination'] },
     { path: '/occupational-diseases', label: 'Meslek Hastalıkları', icon: 'coronavirus' },
-    { path: '/medicines', label: 'İlaç Listesi', icon: 'pill' },
     { path: '/vaccinations', label: 'Aşı Takibi', icon: 'vaccines' },
     { path: '/referrals', label: 'Sevk İşlemleri', icon: 'local_hospital', iconClass: 'text-purple-600' },
-    { path: '/lab-results', label: 'Tetkikler', icon: 'biotech' }
+    { path: '/lab-results', label: 'Tetkikler', icon: 'biotech' },
+    { path: '/medicines', label: 'İlaç Listesi', icon: 'pill' }
   ];
 
   function initSidebar() {
@@ -36,7 +36,7 @@
       return `
         <a href="${item.path}" class="${isActive ? activeClass : inactiveClass}">
           <span class="material-symbols-outlined ${iconClass}">${item.icon}</span>
-          <span>${item.label}</span>
+          <span class="font-body-md text-body-md">${item.label}</span>
         </a>
       `;
     }).join('');
@@ -55,12 +55,12 @@
         ${navHTML}
       </nav>
       <div class="px-4 mt-auto pt-4 border-t border-outline-variant space-y-1">
-        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="#">
-          <span class="material-symbols-outlined">settings</span>
-          <span>Ayarlar</span>
+        <a class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors duration-200" href="/examinations">
+          <span class="material-symbols-outlined text-primary">add_circle</span>
+          <span class="font-bold text-primary text-sm">Muayene Planla</span>
         </a>
-        <div class="mt-4 p-4 bg-surface-container-low rounded-xl flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs">
+        <div class="mt-2 p-3 bg-surface-container-low rounded-xl flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs shrink-0">
             AY
           </div>
           <div class="overflow-hidden">
