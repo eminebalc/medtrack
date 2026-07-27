@@ -837,25 +837,17 @@ const getLabResultsHandler = async (req, res) => {
         const pool = await poolPromise;
         if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
 
-        const hasTestID = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.LabResults') AND name = 'TestID'");
-        const hasTestType = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.LabResults') AND name = 'TestType'");
-        const hasAttachment = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.LabResults') AND name = 'AttachmentPath'");
-
-        const testIdCol = hasTestID.recordset.length > 0 ? 'ISNULL(lr.TestID, lr.LabResultID)' : 'lr.LabResultID';
-        const testTypeCol = hasTestType.recordset.length > 0 ? 'COALESCE(lr.TestType, lr.TestName, N\'Tetkik\')' : 'ISNULL(lr.TestName, N\'Tetkik\')';
-        const attachCol = hasAttachment.recordset.length > 0 ? 'ISNULL(lr.AttachmentPath, N\'\')' : 'N\'\'';
-
         const query = `
             SELECT 
-                ${testIdCol} AS TestID,
-                ${testIdCol} AS LabResultID,
+                lr.LabResultID AS TestID,
+                lr.LabResultID,
                 lr.ExaminationID,
-                ${testTypeCol} AS TestType,
-                ${testTypeCol} AS TestName,
-                lr.ResultValue,
+                ISNULL(lr.TestName, N'Tetkik') AS TestType,
+                ISNULL(lr.TestName, N'Tetkik') AS TestName,
+                ISNULL(lr.ResultValue, N'Normal') AS ResultValue,
                 ISNULL(CONVERT(VARCHAR(10), lr.TestDate, 120), CONVERT(VARCHAR(10), GETDATE(), 120)) AS TestDate,
-                ${attachCol} AS AttachmentPath,
-                p.PatientID,
+                N'' AS AttachmentPath,
+                p.PatientId AS PatientID,
                 p.PatientId,
                 CONCAT(ISNULL(p.FirstName, N''), N' ', ISNULL(p.LastName, N'')) AS PatientFullName,
                 ISNULL(p.FirstName, N'') AS FirstName,
@@ -874,9 +866,9 @@ const getLabResultsHandler = async (req, res) => {
                 END AS Evaluation,
                 N'70 - 100 mg/dL' AS ReferenceRange
             FROM med.LabResults lr
-            LEFT JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationID OR lr.ExaminationID = e.ExaminationId
-            LEFT JOIN med.Patients p ON e.PatientID = p.PatientID OR e.PatientId = p.PatientId
-            LEFT JOIN med.Referrals r ON e.ExaminationID = r.ExaminationID OR e.ExaminationId = r.ExaminationID
+            LEFT JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationId
+            LEFT JOIN med.Patients p ON e.PatientId = p.PatientId
+            LEFT JOIN med.Referrals r ON e.ExaminationId = r.ExaminationID
             ORDER BY lr.TestDate DESC;
         `;
 
