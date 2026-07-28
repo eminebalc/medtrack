@@ -69,12 +69,13 @@ const dbConfig = {
     }
 };
 
-// SQL Bağlantı Havuzu
-let poolPromise = new sql.ConnectionPool(dbConfig)
-    .connect()
-    .then(async pool => {
-        console.log('⚡ [medtrack] Azure SQL Veritabanı bağlantısı başarıyla kuruldu!');
-        try {
+// SQL Bağlantı Havuzu & Otomatik Yeniden Bağlanma (Auto-Reconnect)
+let globalPool = null;
+let tablesInitialized = false;
+
+async function runInitialQueries(pool) {
+    if (tablesInitialized) return;
+    try {
             await pool.request().query(`
                 IF OBJECT_ID('med.Vaccinations', 'U') IS NULL
                 BEGIN
@@ -445,18 +446,50 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                     (1, N'Ankara Şehir Hastanesi', N'Kardiyoloji', N'Periyodik kardiyovasküler değerlendirme', N'Normal', N'Beklemede'),
                     (2, N'Hacettepe Üniversitesi Hastanesi', N'Göğüs Hastalıkları', N'Mesleki solunum testi', N'Acil', N'Kabul Edildi');
                 `);
-                console.log('📋 [medtrack] med.Referrals tablosu otomatik örnek verilerle dolduruldu.');
             }
         } catch (e) {
-            console.log('Sevk veritabanı otomatik kurulum uyarısı:', e.message);
+            console.log('Sevk veritabanı kurulurken uyarı:', e.message);
         }
 
-        return pool;
-    })
-    .catch(err => {
-        console.error('❌ Veritabanı bağlantı hatası:', err.message);
+        tablesInitialized = true;
+}
+
+async function getPool() {
+    if (globalPool && globalPool.connected) {
+        return globalPool;
+    }
+    try {
+        if (globalPool) {
+            try { await globalPool.close(); } catch(e) {}
+            globalPool = null;
+        }
+        console.log('🔄 Azure SQL veritabanına bağlanılıyor...');
+        const pool = new sql.ConnectionPool(dbConfig);
+        globalPool = await pool.connect();
+
+        globalPool.on('error', err => {
+            console.error('⚠️ SQL Pool Kopma Hatası:', err.message);
+            globalPool = null;
+        });
+
+        console.log('⚡ [medtrack] Azure SQL Veritabanı bağlantısı başarıyla kuruldu!');
+        await runInitialQueries(globalPool);
+        return globalPool;
+    } catch (err) {
+        console.error('❌ SQL Bağlantı Hatası:', err.message);
+        globalPool = null;
         return null;
-    });
+    }
+}
+
+// Otomatik İlk Bağlantı Başlatıcı
+getPool();
+
+// Geriye Dönük Uyumluluk (Retroactive Compatibility)
+const poolPromise = {
+    then: (resolve) => getPool().then(resolve),
+    catch: (reject) => getPool().catch(reject)
+};
 
 // ---------------------- ROTALAR (ROUTES) ----------------------
 
