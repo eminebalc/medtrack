@@ -1691,23 +1691,29 @@ app.post('/api/examinations', async (req, res) => {
         request.input('FitnessStatus', sql.NVarChar(50), FitnessStatus ? FitnessStatus.trim() : 'Elverişlidir');
         request.input('ResultStatus', sql.NVarChar(50), ResultStatus ? ResultStatus.trim() : 'Tamamlandı');
 
-        const hasDocCol = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Examinations') AND name = 'DoctorName'");
+        const colsRes = await pool.request().query("SELECT name FROM sys.columns WHERE object_id = OBJECT_ID('med.Examinations')");
+        const existingCols = colsRes.recordset.map(r => r.name);
 
-        let queryStr = "";
-        if (hasDocCol.recordset.length > 0) {
-            request.input('DoctorName', sql.NVarChar(100), 'Dr. Ahmet Yılmaz');
-            queryStr = `
-                INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName)
-                VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus, @DoctorName);
-                SELECT SCOPE_IDENTITY() AS ExaminationId;
-            `;
-        } else {
-            queryStr = `
-                INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus)
-                VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus);
-                SELECT SCOPE_IDENTITY() AS ExaminationId;
-            `;
+        let insertCols = ['PatientId', 'ExaminationType', 'ExaminationDate', 'NextExaminationDate', 'WorkRestrictions', 'FitnessStatus', 'ResultStatus'];
+        let insertVals = ['@PatientId', '@ExaminationType', '@ExaminationDate', '@NextExaminationDate', '@WorkRestrictions', '@FitnessStatus', '@ResultStatus'];
+
+        if (existingCols.includes('DoctorUserId')) {
+            insertCols.push('DoctorUserId');
+            insertVals.push('@DoctorUserId');
+            request.input('DoctorUserId', sql.Int, req.body.DoctorUserId ? parseInt(req.body.DoctorUserId) : 1);
         }
+
+        if (existingCols.includes('DoctorName')) {
+            insertCols.push('DoctorName');
+            insertVals.push('@DoctorName');
+            request.input('DoctorName', sql.NVarChar(100), req.body.DoctorName ? req.body.DoctorName.trim() : 'Dr. Ahmet Yılmaz');
+        }
+
+        const queryStr = `
+            INSERT INTO med.Examinations (${insertCols.join(', ')})
+            VALUES (${insertVals.join(', ')});
+            SELECT SCOPE_IDENTITY() AS ExaminationId;
+        `;
 
         const insertResult = await request.query(queryStr);
         const newExamId = insertResult.recordset[0].ExaminationId;
