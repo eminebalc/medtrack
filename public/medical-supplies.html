@@ -90,7 +90,7 @@
 </head>
 <body class="bg-background text-on-background min-h-screen flex overflow-hidden">
 
-<!-- Sidebar Container (Unified Navigation dynamically rendered via sidebar.js) -->
+<!-- Sidebar Container -->
 <aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0"></aside>
 
 <!-- Mobile Overlay -->
@@ -125,64 +125,134 @@
   <!-- Page Main Scrollable Container -->
   <main class="flex-1 overflow-y-auto p-4 lg:p-6 bg-surface-bright flex flex-col gap-6 custom-scrollbar">
     
-    <!-- Bento Grid Summary Cards -->
+    <!-- Header Banner & Info -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+      <div>
+        <h1 class="text-lg font-bold text-on-surface flex items-center gap-2">
+          <span>Tıbbi Malzeme & Stok Kontrol Paneli</span>
+        </h1>
+        <p class="text-xs text-secondary mt-0.5">
+          Stok miktarları, kritik ürün uyarıları, SKT takibi ve birim bazlı malzeme detayları.
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportCSV()" class="px-3 py-1.5 bg-tertiary-fixed/40 hover:bg-tertiary-fixed text-tertiary rounded-lg font-bold text-xs flex items-center gap-1 border border-tertiary-fixed transition-colors">
+          <span class="material-symbols-outlined text-sm">download</span> Excel / CSV Aktar
+        </button>
+      </div>
+    </div>
+
+    <!-- Bento Grid Summary Cards (Clickable for Instant Filter & Details) -->
     <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      
       <!-- Card 1: Toplam Ürün -->
-      <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between clinical-shadow hover:border-primary/40 transition-colors">
+      <div id="card-total-box" onclick="setCardFilter('all')" class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary/20 hover:border-primary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
         <div class="flex justify-between items-start">
-          <div class="p-2.5 bg-primary/10 text-primary rounded-xl">
+          <div class="p-2.5 bg-primary/10 text-primary rounded-xl group-hover:scale-110 transition-transform">
             <span class="material-symbols-outlined text-xl">inventory</span>
           </div>
-          <span class="text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full">Stok Kaydı</span>
+          <span class="text-[11px] font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span>Tüm Listeyi Gör</span>
+            <span class="material-symbols-outlined text-xs">arrow_forward</span>
+          </span>
         </div>
         <div class="mt-3">
-          <p class="text-on-surface-variant text-xs font-semibold uppercase tracking-wider">Toplam Malzeme</p>
-          <p id="stat-total-count" class="text-2xl font-bold text-primary mt-0.5">0</p>
+          <p class="text-on-surface-variant text-xs font-bold uppercase tracking-wider">Toplam Malzeme</p>
+          <p id="stat-total-count" class="text-2xl font-black text-primary mt-0.5">0</p>
+          <p class="text-[11px] text-secondary mt-1 flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs text-primary">check_circle</span> Kayıtlı tüm malzeme çeşitleri
+          </p>
         </div>
       </div>
 
-      <!-- Card 2: Kritik Stok -->
-      <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between clinical-shadow hover:border-error/40 transition-colors">
+      <!-- Card 2: Kritik Stok Uyarısı -->
+      <div id="card-critical-box" onclick="setCardFilter('critical')" class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-error/20 hover:border-error flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
         <div class="flex justify-between items-start">
-          <div class="p-2.5 bg-error/10 text-error rounded-xl">
+          <div class="p-2.5 bg-error/10 text-error rounded-xl group-hover:scale-110 transition-transform">
             <span class="material-symbols-outlined text-xl">warning</span>
           </div>
-          <span id="stat-critical-badge" class="text-xs font-bold text-error bg-error-container/60 px-2 py-0.5 rounded-full">0 Ürün</span>
+          <span id="stat-critical-badge" class="text-[11px] font-bold text-error bg-error-container/60 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span>Filtrele</span>
+            <span class="material-symbols-outlined text-xs">arrow_forward</span>
+          </span>
         </div>
         <div class="mt-3">
-          <p class="text-on-surface-variant text-xs font-semibold uppercase tracking-wider">Kritik Stok Uyarısı</p>
-          <p id="stat-critical-count" class="text-2xl font-bold text-error mt-0.5">0</p>
+          <p class="text-on-surface-variant text-xs font-bold uppercase tracking-wider">Kritik Stok Uyarısı</p>
+          <p id="stat-critical-count" class="text-2xl font-black text-error mt-0.5">0</p>
+          <p class="text-[11px] text-error mt-1 flex items-center gap-1 font-semibold">
+            <span class="material-symbols-outlined text-xs">release_alert</span> Stok sınırı altına düşenler
+          </p>
         </div>
       </div>
 
-      <!-- Card 3: Yaklaşan SKT -->
-      <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between clinical-shadow hover:border-amber-400 transition-colors">
+      <!-- Card 3: Yaklaşan / Dolmuş SKT -->
+      <div id="card-expiring-box" onclick="setCardFilter('expiring')" class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-300 hover:border-amber-500 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
         <div class="flex justify-between items-start">
-          <div class="p-2.5 bg-amber-500/10 text-amber-700 rounded-xl">
+          <div class="p-2.5 bg-amber-500/10 text-amber-700 rounded-xl group-hover:scale-110 transition-transform">
             <span class="material-symbols-outlined text-xl">event_busy</span>
           </div>
-          <span id="stat-expiring-badge" class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">30 Gün İçinde</span>
+          <span id="stat-expiring-badge" class="text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span>Filtrele</span>
+            <span class="material-symbols-outlined text-xs">arrow_forward</span>
+          </span>
         </div>
         <div class="mt-3">
-          <p class="text-on-surface-variant text-xs font-semibold uppercase tracking-wider">Yaklaşan / Dolmuş SKT</p>
-          <p id="stat-expiring-count" class="text-2xl font-bold text-amber-800 mt-0.5">0</p>
+          <p class="text-on-surface-variant text-xs font-bold uppercase tracking-wider">Yaklaşan / Dolmuş SKT</p>
+          <p id="stat-expiring-count" class="text-2xl font-black text-amber-800 mt-0.5">0</p>
+          <p class="text-[11px] text-amber-700 mt-1 flex items-center gap-1 font-semibold">
+            <span class="material-symbols-outlined text-xs">schedule</span> 30 gün kalan & tarihi geçenler
+          </p>
         </div>
       </div>
 
-      <!-- Card 4: Toplam Miktar -->
-      <div class="bg-surface-container-lowest p-5 rounded-xl border border-outline-variant flex flex-col justify-between clinical-shadow hover:border-tertiary/40 transition-colors">
+      <!-- Card 4: Toplam Birim Adedi & Detaylar -->
+      <div id="card-units-box" onclick="openUnitDetailsModal()" class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-tertiary/20 hover:border-tertiary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
         <div class="flex justify-between items-start">
-          <div class="p-2.5 bg-tertiary/10 text-tertiary rounded-xl">
-            <span class="material-symbols-outlined text-xl">grid_view</span>
+          <div class="p-2.5 bg-tertiary/10 text-tertiary rounded-xl group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined text-xl">view_in_ar</span>
           </div>
-          <span id="stat-category-count" class="text-xs font-bold text-tertiary bg-tertiary-fixed/60 px-2 py-0.5 rounded-full">0 Kategori</span>
+          <span class="text-[11px] font-bold text-tertiary bg-tertiary-fixed/60 px-2 py-0.5 rounded-full flex items-center gap-1">
+            <span>Birim Detayları</span>
+            <span class="material-symbols-outlined text-xs">open_in_new</span>
+          </span>
         </div>
         <div class="mt-3">
-          <p class="text-on-surface-variant text-xs font-semibold uppercase tracking-wider">Toplam Birim Adedi</p>
-          <p id="stat-total-units" class="text-2xl font-bold text-tertiary mt-0.5">0</p>
+          <p class="text-on-surface-variant text-xs font-bold uppercase tracking-wider">Toplam Birim Adedi</p>
+          <p id="stat-total-units" class="text-2xl font-black text-tertiary mt-0.5">0</p>
+          <p id="stat-unit-summary" class="text-[11px] text-tertiary font-semibold mt-1 truncate">
+            Birim dağılımını görüntülemek için tıklayın
+          </p>
         </div>
       </div>
+
     </section>
+
+    <!-- Filter Tabs & Active Indicator Bar -->
+    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-secondary uppercase tracking-wider mr-1">Filtrele:</span>
+        
+        <button id="tab-filter-all" onclick="setCardFilter('all')" class="filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-white transition-all flex items-center gap-1.5 shadow-xs">
+          <span class="material-symbols-outlined text-sm">inventory</span> Tüm Malzemeler (<span id="pill-count-all">0</span>)
+        </button>
+
+        <button id="tab-filter-critical" onclick="setCardFilter('critical')" class="filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-error hover:bg-error-container/40 transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-error">warning</span> Kritik Stok (<span id="pill-count-critical">0</span>)
+        </button>
+
+        <button id="tab-filter-expiring" onclick="setCardFilter('expiring')" class="filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-amber-800 hover:bg-amber-100 transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-amber-700">event_busy</span> SKT Yaklaşan / Dolmuş (<span id="pill-count-expiring">0</span>)
+        </button>
+
+        <button id="tab-filter-units" onclick="openUnitDetailsModal()" class="filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-tertiary hover:bg-tertiary-fixed/40 transition-all flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-sm text-tertiary">analytics</span> Birim Dağılım Detayı ➔
+        </button>
+      </div>
+
+      <div id="active-filter-indicator" class="text-xs font-semibold text-secondary hidden sm:block">
+        Filtre: <span class="font-bold text-primary" id="active-filter-text">Tüm Malzemeler</span>
+      </div>
+    </div>
 
     <!-- Table Section & Sidebar -->
     <div class="flex flex-col lg:flex-row gap-6">
@@ -281,9 +351,9 @@
               <span class="material-symbols-outlined text-lg">update</span>
               <span>Hızlı Stok Ekle / Düş</span>
             </button>
-            <button onclick="exportCSV()" class="w-full flex items-center gap-3 p-3 border border-primary text-primary rounded-xl hover:bg-primary/5 transition-colors active:scale-[0.98] text-xs font-bold">
-              <span class="material-symbols-outlined text-lg">file_download</span>
-              <span>Stok Raporu Al</span>
+            <button onclick="openUnitDetailsModal()" class="w-full flex items-center gap-3 p-3 bg-tertiary-fixed/30 text-tertiary rounded-xl hover:bg-tertiary-fixed/60 transition-colors active:scale-[0.98] text-xs font-bold">
+              <span class="material-symbols-outlined text-lg">analytics</span>
+              <span>Birim Raporu Detayları</span>
             </button>
           </div>
         </section>
@@ -305,6 +375,58 @@
       </div>
     </div>
   </main>
+</div>
+
+<!-- 📌 BİRİM ADEDİ & DAĞILIMI DETAY MODALI -->
+<div id="unit-details-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl fade-in relative">
+    <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+      <h3 class="text-base font-bold text-tertiary flex items-center gap-2">
+        <span class="material-symbols-outlined">view_in_ar</span> Birim Bazlı Stok Dağılım Detayları
+      </h3>
+      <button onclick="closeModal('unit-details-modal')" class="text-on-surface-variant hover:text-error transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <p class="text-xs text-secondary">
+        Veritabanında kayıtlı tıbbi malzemelerin birim bazında (Kutu, Paket, Bidon, Adet vb.) miktar dağılımı:
+      </p>
+
+      <div id="unit-breakdown-list" class="space-y-2.5 max-h-60 overflow-y-auto custom-scrollbar pr-1"></div>
+
+      <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant flex items-center justify-between text-xs">
+        <span class="font-bold text-on-surface">Genel Toplam Birim Adedi:</span>
+        <span id="unit-modal-total-sum" class="font-black text-tertiary text-sm">0</span>
+      </div>
+    </div>
+
+    <div class="flex justify-end pt-4 mt-4 border-t border-outline-variant">
+      <button onclick="closeModal('unit-details-modal')" class="px-5 py-2 rounded-lg bg-tertiary text-white text-xs font-bold shadow-sm hover:opacity-90">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- 📌 MALZEME DETAY İNCELEME MODALI -->
+<div id="item-detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl fade-in relative">
+    <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+      <h3 class="text-base font-bold text-primary flex items-center gap-2">
+        <span class="material-symbols-outlined">info</span> Malzeme Detay Kartı
+      </h3>
+      <button onclick="closeModal('item-detail-modal')" class="text-on-surface-variant hover:text-error transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <div id="item-detail-content" class="space-y-3 text-xs"></div>
+
+    <div class="flex justify-end gap-3 pt-4 mt-4 border-t border-outline-variant">
+      <button onclick="closeModal('item-detail-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold">Kapat</button>
+      <button id="item-detail-edit-btn" class="px-5 py-2 rounded-lg bg-primary text-white text-xs font-bold shadow-sm hover:opacity-90">Düzenle</button>
+    </div>
+  </div>
 </div>
 
 <!-- 📌 YENİ MALZEME EKLE / DÜZENLE MODAL -->
@@ -435,6 +557,7 @@
 
 <script>
   let allSupplies = [];
+  let currentCardFilter = 'all';
 
   document.addEventListener('DOMContentLoaded', () => {
     loadMedicalSupplies();
@@ -471,7 +594,7 @@
 
   function updateStatsAndAlerts() {
     const totalCount = allSupplies.length;
-    const criticalItems = allSupplies.filter(s => (s.StockQuantity || 0) <= (s.CriticalStockLevel || 10));
+    const criticalItems = allSupplies.filter(s => (parseInt(s.StockQuantity) || 0) <= (parseInt(s.CriticalStockLevel) || 10));
     
     // SKT Kontrolü (30 gün içinde veya dolmuş)
     const today = new Date();
@@ -483,15 +606,32 @@
     });
 
     const totalUnits = allSupplies.reduce((sum, s) => sum + (parseInt(s.StockQuantity) || 0), 0);
-    const categories = new Set(allSupplies.map(s => s.Category || 'Sarf Malzeme')).size;
+
+    // Birim Dağılım Özeti
+    const unitMap = {};
+    allSupplies.forEach(s => {
+      const u = s.Unit || 'Adet';
+      const q = parseInt(s.StockQuantity) || 0;
+      unitMap[u] = (unitMap[u] || 0) + q;
+    });
+
+    const unitSummaryText = Object.entries(unitMap)
+      .map(([u, q]) => `${q.toLocaleString('tr-TR')} ${u}`)
+      .slice(0, 3)
+      .join(', ');
 
     document.getElementById('stat-total-count').innerText = totalCount;
     document.getElementById('stat-critical-count').innerText = criticalItems.length;
-    document.getElementById('stat-critical-badge').innerText = `${criticalItems.length} Ürün`;
+    document.getElementById('stat-critical-badge').innerHTML = `<span>${criticalItems.length} Ürün</span><span class="material-symbols-outlined text-xs">arrow_forward</span>`;
     
     document.getElementById('stat-expiring-count').innerText = expiringItems.length;
     document.getElementById('stat-total-units').innerText = totalUnits.toLocaleString('tr-TR');
-    document.getElementById('stat-category-count').innerText = `${categories} Kategori`;
+    document.getElementById('stat-unit-summary').innerText = unitSummaryText ? `${unitSummaryText} (Detaylar için tıklayın)` : 'Birim dağılım detayları';
+
+    // Tab Pill counts
+    document.getElementById('pill-count-all').innerText = totalCount;
+    document.getElementById('pill-count-critical').innerText = criticalItems.length;
+    document.getElementById('pill-count-expiring').innerText = expiringItems.length;
 
     // Alert Panel
     const alertsContainer = document.getElementById('alerts-container');
@@ -515,8 +655,11 @@
         const isCrit = a.type === 'critical';
         const borderClass = isCrit ? 'border-error bg-error-container/30 text-error' : 'border-amber-500 bg-amber-50 text-amber-800';
         return `
-          <div class="p-2.5 border-l-4 ${borderClass} rounded-r-lg text-xs">
-            <p class="font-bold text-on-surface">${a.item.SupplyName}</p>
+          <div onclick="openItemDetailModal(${a.item.SupplyID})" class="p-2.5 border-l-4 ${borderClass} rounded-r-lg text-xs cursor-pointer hover:opacity-80 transition-opacity">
+            <p class="font-bold text-on-surface flex justify-between">
+              <span>${a.item.SupplyName}</span>
+              <span class="material-symbols-outlined text-xs">info</span>
+            </p>
             <p class="text-[11px] mt-0.5 font-semibold">${a.msg}</p>
           </div>
         `;
@@ -524,11 +667,44 @@
     }
   }
 
+  function setCardFilter(filterType) {
+    currentCardFilter = filterType;
+
+    // Reset card borders
+    document.getElementById('card-total-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary/20 hover:border-primary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+    document.getElementById('card-critical-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-error/20 hover:border-error flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+    document.getElementById('card-expiring-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-300 hover:border-amber-500 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+
+    // Reset filter tab buttons
+    document.querySelectorAll('.filter-tab-btn').forEach(btn => {
+      btn.className = "filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5";
+    });
+
+    const activeText = document.getElementById('active-filter-text');
+
+    if (filterType === 'all') {
+      document.getElementById('card-total-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary ring-2 ring-primary/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+      document.getElementById('tab-filter-all').className = "filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-white transition-all flex items-center gap-1.5 shadow-xs";
+      if (activeText) activeText.innerText = 'Tüm Malzemeler';
+    } else if (filterType === 'critical') {
+      document.getElementById('card-critical-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-error ring-2 ring-error/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+      document.getElementById('tab-filter-critical').className = "filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-error text-white transition-all flex items-center gap-1.5 shadow-xs";
+      if (activeText) activeText.innerText = 'Kritik Stok Uyarısı';
+    } else if (filterType === 'expiring') {
+      document.getElementById('card-expiring-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-500 ring-2 ring-amber-400/40 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+      document.getElementById('tab-filter-expiring').className = "filter-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white transition-all flex items-center gap-1.5 shadow-xs";
+      if (activeText) activeText.innerText = 'SKT Yaklaşan / Dolmuş';
+    }
+
+    applyFilters();
+  }
+
   function applyFilters() {
     const q = (document.getElementById('table-search-input').value || '').trim().toLowerCase();
     const gq = (document.getElementById('global-search-input')?.value || '').trim().toLowerCase();
     const searchVal = q || gq;
     const cat = document.getElementById('filter-category').value;
+    const today = new Date();
 
     const filtered = allSupplies.filter(s => {
       const name = (s.SupplyName || '').toLowerCase();
@@ -538,7 +714,22 @@
 
       const matchQ = !searchVal || name.includes(searchVal) || lot.includes(searchVal) || bar.includes(searchVal);
       const matchCat = !cat || category === cat;
-      return matchQ && matchCat;
+
+      // Card Filter matching
+      let matchCard = true;
+      if (currentCardFilter === 'critical') {
+        matchCard = (parseInt(s.StockQuantity) || 0) <= (parseInt(s.CriticalStockLevel) || 10);
+      } else if (currentCardFilter === 'expiring') {
+        if (!s.ExpirationDate || s.ExpirationDate === '-') {
+          matchCard = false;
+        } else {
+          const exp = new Date(s.ExpirationDate);
+          const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
+          matchCard = diffDays <= 30;
+        }
+      }
+
+      return matchQ && matchCat && matchCard;
     });
 
     renderTable(filtered);
@@ -550,9 +741,8 @@
     const pagInfo = document.getElementById('table-pagination-info');
 
     badgeCount.innerText = `${list.length} Kayıt`;
-    pagInfo.innerText = `Toplam ${allSupplies.length} kayıt arasından ${list.length} tanesi gösteriliyor.`;
+    pagInfo.innerText = `Toplam ${allSupplies.length} kayıt arasından ${list.length} tanesi filtrelendi.`;
 
-    // 📌 REQUIRED EMPTY STATE: If no supplies exist or list is empty
     if (!list || list.length === 0) {
       tbody.innerHTML = `
         <tr>
@@ -561,10 +751,10 @@
               <div class="w-12 h-12 rounded-full bg-surface-container-high flex items-center justify-center text-outline">
                 <span class="material-symbols-outlined text-2xl">inventory_2</span>
               </div>
-              <p class="text-sm font-semibold text-on-surface">Henüz kaydedilmiş tıbbi malzeme bulunmamaktadır.</p>
-              <p class="text-xs text-secondary max-w-sm">"Yeni Malzeme Ekle" butonunu kullanarak ilk tıbbi malzemenizi veritabanına ekleyebilirsiniz.</p>
-              <button onclick="openSupplyModal()" class="mt-2 bg-primary text-white px-4 py-2 rounded-lg font-bold text-xs flex items-center gap-1.5 hover:opacity-90 transition-opacity">
-                <span class="material-symbols-outlined text-sm">add</span> Yeni Malzeme Ekle
+              <p class="text-sm font-semibold text-on-surface">Seçilen kriterlere uygun tıbbi malzeme bulunamadı.</p>
+              <p class="text-xs text-secondary max-w-sm">Filtreleri sıfırlayarak tüm malzemeleri görüntüleyebilir veya yeni malzeme ekleyebilirsiniz.</p>
+              <button onclick="setCardFilter('all')" class="mt-2 border border-primary text-primary px-4 py-1.5 rounded-lg font-bold text-xs hover:bg-primary/5 transition-colors">
+                Filtreleri Sıfırla
               </button>
             </div>
           </td>
@@ -588,10 +778,17 @@
         const diffDays = Math.ceil((exp - today) / (1000 * 60 * 60 * 24));
         if (diffDays < 0) {
           expStatus = 'expired';
+          expText = `${s.ExpirationDate} (Tarihi Geçti)`;
         } else if (diffDays <= 30) {
           expStatus = 'warning';
+          expText = `${s.ExpirationDate} (${diffDays} gün kaldı)`;
         }
       }
+
+      // Row background highlight
+      let rowBgClass = 'hover:bg-primary/5';
+      if (isCritical) rowBgClass = 'bg-rose-50/60 hover:bg-rose-100/60';
+      else if (expStatus === 'expired' || expStatus === 'warning') rowBgClass = 'bg-amber-50/60 hover:bg-amber-100/60';
 
       // Status Badge Styling
       let badgeHTML = '';
@@ -609,10 +806,13 @@
       const expClass = (expStatus === 'expired' || expStatus === 'warning') ? 'font-bold text-error' : 'text-on-surface-variant';
 
       return `
-        <tr class="hover:bg-primary/5 transition-colors cursor-pointer group">
-          <td class="px-5 py-3 text-xs font-semibold text-on-surface">
+        <tr class="${rowBgClass} transition-colors cursor-pointer group">
+          <td class="px-5 py-3 text-xs font-semibold text-on-surface" onclick="openItemDetailModal(${s.SupplyID})">
             <div>
-              <p class="text-xs font-bold text-on-surface">${s.SupplyName}</p>
+              <p class="text-xs font-bold text-on-surface flex items-center gap-1 hover:text-primary">
+                ${s.SupplyName}
+                <span class="material-symbols-outlined text-xs text-outline opacity-0 group-hover:opacity-100 transition-opacity">info</span>
+              </p>
               <p class="text-[10px] text-secondary">Barkod: ${s.Barcode || '-'}</p>
             </div>
           </td>
@@ -622,8 +822,11 @@
           <td class="px-5 py-3 text-xs text-on-surface-variant">${s.Unit || 'Adet'}</td>
           <td class="px-5 py-3 text-xs ${expClass}">${expText}</td>
           <td class="px-5 py-3 text-right">
-            <div class="flex items-center justify-end gap-2">
+            <div class="flex items-center justify-end gap-1.5">
               ${badgeHTML}
+              <button onclick="openItemDetailModal(${s.SupplyID})" class="p-1 hover:bg-surface-container-high rounded text-secondary hover:text-primary transition-colors" title="Detayları İncele">
+                <span class="material-symbols-outlined text-base">visibility</span>
+              </button>
               <button onclick="editSupply(${s.SupplyID})" class="p-1 hover:bg-surface-container-high rounded text-secondary hover:text-primary transition-colors" title="Düzenle">
                 <span class="material-symbols-outlined text-base">edit</span>
               </button>
@@ -641,6 +844,108 @@
     document.getElementById('table-search-input').addEventListener('input', applyFilters);
     document.getElementById('global-search-input')?.addEventListener('input', applyFilters);
     document.getElementById('filter-category').addEventListener('change', applyFilters);
+  }
+
+  function openUnitDetailsModal() {
+    const unitMap = {};
+    let grandTotal = 0;
+
+    allSupplies.forEach(s => {
+      const u = s.Unit || 'Adet';
+      const q = parseInt(s.StockQuantity) || 0;
+      unitMap[u] = (unitMap[u] || 0) + q;
+      grandTotal += q;
+    });
+
+    const listEl = document.getElementById('unit-breakdown-list');
+    document.getElementById('unit-modal-total-sum').innerText = grandTotal.toLocaleString('tr-TR') + ' Toplam Birim';
+
+    const entries = Object.entries(unitMap);
+    if (entries.length === 0) {
+      listEl.innerHTML = '<p class="text-xs text-secondary text-center py-4">Kayıtlı tıbbi malzeme bulunmamaktadır.</p>';
+    } else {
+      listEl.innerHTML = entries.map(([unitName, count]) => {
+        const pct = grandTotal > 0 ? Math.round((count / grandTotal) * 100) : 0;
+        return `
+          <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant/60 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-lg bg-tertiary-fixed/60 text-tertiary font-bold text-xs flex items-center justify-center">
+                ${unitName.slice(0, 2).toUpperCase()}
+              </span>
+              <div>
+                <p class="text-xs font-bold text-on-surface">${unitName}</p>
+                <p class="text-[10px] text-secondary">Toplam stok içindeki oranı: %${pct}</p>
+              </div>
+            </div>
+            <span class="text-sm font-black text-tertiary">${count.toLocaleString('tr-TR')} ${unitName}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('unit-details-modal').classList.remove('hidden');
+  }
+
+  function openItemDetailModal(id) {
+    const s = allSupplies.find(x => x.SupplyID === id);
+    if (!s) return;
+
+    const contentEl = document.getElementById('item-detail-content');
+    const editBtn = document.getElementById('item-detail-edit-btn');
+
+    const stock = parseInt(s.StockQuantity) || 0;
+    const crit = parseInt(s.CriticalStockLevel) || 10;
+    const isCritical = stock <= crit;
+
+    editBtn.onclick = () => {
+      closeModal('item-detail-modal');
+      editSupply(id);
+    };
+
+    contentEl.innerHTML = `
+      <div class="p-3 bg-primary-fixed/40 rounded-xl border border-primary/20 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm shrink-0">
+          <span class="material-symbols-outlined">inventory_2</span>
+        </div>
+        <div>
+          <p class="text-sm font-bold text-primary">${s.SupplyName}</p>
+          <p class="text-[11px] text-secondary">Kategori: ${s.Category || 'Sarf Malzeme'}</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs pt-2">
+        <div class="p-2.5 bg-surface-container-low rounded-lg">
+          <p class="text-[10px] font-bold text-secondary uppercase">Mevcut Stok</p>
+          <p class="font-black ${isCritical ? 'text-error' : 'text-on-surface'} text-sm mt-0.5">${stock.toLocaleString('tr-TR')} ${s.Unit || 'Adet'}</p>
+        </div>
+        <div class="p-2.5 bg-surface-container-low rounded-lg">
+          <p class="text-[10px] font-bold text-secondary uppercase">Kritik Stok Sınırı</p>
+          <p class="font-bold text-on-surface text-sm mt-0.5">${crit} ${s.Unit || 'Adet'}</p>
+        </div>
+        <div class="p-2.5 bg-surface-container-low rounded-lg">
+          <p class="text-[10px] font-bold text-secondary uppercase">Lot / Parti No</p>
+          <p class="font-mono font-bold text-on-surface mt-0.5">${s.LotNumber || '-'}</p>
+        </div>
+        <div class="p-2.5 bg-surface-container-low rounded-lg">
+          <p class="text-[10px] font-bold text-secondary uppercase">Barkod No</p>
+          <p class="font-mono font-bold text-on-surface mt-0.5">${s.Barcode || '-'}</p>
+        </div>
+      </div>
+
+      <div class="p-2.5 bg-surface-container-low rounded-lg">
+        <p class="text-[10px] font-bold text-secondary uppercase">Son Kullanma Tarihi (SKT)</p>
+        <p class="font-bold ${s.ExpirationDate ? 'text-amber-800' : 'text-on-surface'} mt-0.5">${s.ExpirationDate || 'Belirtilmedi'}</p>
+      </div>
+
+      ${s.Notes ? `
+        <div class="p-2.5 bg-surface-container-low rounded-lg">
+          <p class="text-[10px] font-bold text-secondary uppercase">Açıklama & Saklama Notu</p>
+          <p class="text-xs text-on-surface mt-0.5">${s.Notes}</p>
+        </div>
+      ` : ''}
+    `;
+
+    document.getElementById('item-detail-modal').classList.remove('hidden');
   }
 
   function openSupplyModal() {
@@ -718,7 +1023,6 @@
       }
     } catch (err) {
       console.error('API isteği hatası:', err);
-      // Fallback local update
       if (id) {
         const idx = allSupplies.findIndex(x => String(x.SupplyID) === String(id));
         if (idx !== -1) allSupplies[idx] = { ...allSupplies[idx], ...payload };
