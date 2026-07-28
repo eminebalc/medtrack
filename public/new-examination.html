@@ -179,9 +179,15 @@
             <div class="space-y-5 text-xs">
               <!-- Patient Selection -->
               <div class="space-y-1.5">
-                <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
-                  <span class="material-symbols-outlined text-base">person_search</span> Hasta / Çalışan Seçiniz *
-                </label>
+                <div class="flex items-center justify-between">
+                  <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
+                    <span class="material-symbols-outlined text-base">person_search</span> Hasta / Çalışan Seçiniz *
+                  </label>
+                  <button type="button" onclick="openQuickAddPatientModal()" class="text-[11px] font-bold text-primary hover:underline flex items-center gap-1 bg-primary/10 px-2.5 py-1 rounded-md transition-colors">
+                    <span class="material-symbols-outlined text-sm">person_add</span> + Yeni Hasta Kaydı Oluştur
+                  </button>
+                </div>
+
                 <input type="hidden" id="PatientId" name="PatientId" required>
                 <div class="relative">
                   <input id="patient-search-input" list="patients-list" class="w-full border border-outline-variant rounded-lg p-3 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="TC Kimlik No veya İsim yazarak seçin..." required/>
@@ -196,8 +202,8 @@
                     <span class="material-symbols-outlined text-base">medical_services</span> Muayene Türü *
                   </label>
                   <select id="ExaminationType" name="ExaminationType" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none">
-                    <option value="Periyodik Muayene">Periyodik Muayene</option>
                     <option value="İşe Giriş Muayenesi">İşe Giriş Muayenesi</option>
+                    <option value="Periyodik Muayene">Periyodik Muayene</option>
                     <option value="Adli Muayene">Adli Muayene</option>
                     <option value="Kontrol Muayenesi">Kontrol Muayenesi</option>
                   </select>
@@ -285,6 +291,62 @@
 
   </div>
 </main>
+
+<!-- 📌 HIZLI HASTA EKLEME MODALI -->
+<div id="quick-add-patient-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl fade-in relative">
+    <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+      <h3 class="text-base font-bold text-primary flex items-center gap-2">
+        <span class="material-symbols-outlined">person_add</span> Yeni Hasta Kaydı Oluştur
+      </h3>
+      <button onclick="closeModal('quick-add-patient-modal')" class="text-on-surface-variant hover:text-error transition-colors">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+
+    <form id="quick-patient-form" class="space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-1">Ad *</label>
+          <input id="quick-patient-firstname" type="text" required placeholder="Örn: Ahmet" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-1">Soyad *</label>
+          <input id="quick-patient-lastname" type="text" required placeholder="Örn: Yılmaz" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold text-on-surface-variant mb-1">TC Kimlik No (11 Haneli)</label>
+        <input id="quick-patient-tc" type="text" maxlength="11" placeholder="11 Haneli TCKN" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs font-mono focus:ring-2 focus:ring-primary outline-none"/>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-1">Departman</label>
+          <select id="quick-patient-dept" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none">
+            <option value="Lojistik">Lojistik</option>
+            <option value="Üretim">Üretim</option>
+            <option value="İdari İşler">İdari İşler</option>
+            <option value="Kalite Kontrol">Kalite Kontrol</option>
+            <option value="Depo">Depo</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-on-surface-variant mb-1">Unvan / Görev</label>
+          <input id="quick-patient-title" type="text" placeholder="Örn: Şoför, Operator" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
+        </div>
+      </div>
+
+      <div id="quick-patient-error" class="hidden text-xs text-error font-semibold bg-error-container/50 p-2.5 rounded-lg"></div>
+
+      <div class="flex justify-end gap-3 pt-3 border-t border-outline-variant">
+        <button type="button" onclick="closeModal('quick-add-patient-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold hover:bg-surface-container-low">İptal</button>
+        <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-white text-xs font-bold shadow-sm hover:opacity-90">Hastayı Kaydet & Seç</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <!-- 📌 DETAY İNCELEME MODALI -->
 <div id="detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
@@ -426,6 +488,53 @@
     });
   }
 
+  function openQuickAddPatientModal() {
+    document.getElementById('quick-patient-form').reset();
+    document.getElementById('quick-patient-error').classList.add('hidden');
+    document.getElementById('quick-add-patient-modal').classList.remove('hidden');
+  }
+
+  document.getElementById('quick-patient-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('quick-patient-error');
+    errEl.classList.add('hidden');
+
+    const payload = {
+      FirstName: document.getElementById('quick-patient-firstname').value.trim(),
+      LastName: document.getElementById('quick-patient-lastname').value.trim(),
+      IdentityNumber: document.getElementById('quick-patient-tc').value.trim(),
+      Department: document.getElementById('quick-patient-dept').value,
+      JobTitle: document.getElementById('quick-patient-title').value.trim()
+    };
+
+    try {
+      const res = await fetch('/api/hastalar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.ok) {
+        const result = await res.json();
+        const newPatientId = result.PatientId;
+        closeModal('quick-add-patient-modal');
+
+        // Reload patients datalist and select new patient immediately!
+        await loadPatientsForDatalist();
+        document.getElementById('PatientId').value = newPatientId;
+        document.getElementById('patient-search-input').value = `${payload.IdentityNumber || ''} - ${payload.FirstName} ${payload.LastName} (${payload.Department})`;
+        document.getElementById('ExaminationType').value = 'İşe Giriş Muayenesi';
+      } else {
+        const errData = await res.json();
+        errEl.innerText = errData.error || 'Hasta kaydı eklenemedi.';
+        errEl.classList.remove('hidden');
+      }
+    } catch (err) {
+      console.error('Hızlı hasta kaydı hatası:', err);
+      closeModal('quick-add-patient-modal');
+    }
+  });
+
   function applyFilters() {
     const q = (document.getElementById('list-search-input').value || '').trim().toLowerCase();
     const hq = (document.getElementById('header-search-input')?.value || '').trim().toLowerCase();
@@ -524,7 +633,7 @@
     const hiddenPatientId = document.getElementById('PatientId').value;
     
     if (!hiddenPatientId) {
-      alert('Lütfen listeden geçerli bir hasta seçiniz.');
+      alert('Lütfen listeden geçerli bir hasta seçiniz veya "+ Yeni Hasta Kaydı Oluştur" butonunu kullanarak ekleyiniz.');
       return;
     }
 
