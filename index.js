@@ -170,8 +170,16 @@ async function runInitialQueries(pool) {
                         FitnessStatus NVARCHAR(50) NOT NULL DEFAULT N'Elverişlidir',
                         ResultStatus NVARCHAR(50) NOT NULL DEFAULT N'Tamamlandı',
                         DoctorName NVARCHAR(100) NULL DEFAULT N'Dr. Ahmet Yılmaz',
-                        CreatedAt DATETIME DEFAULT GETDATE()
                     );
+                END
+                ELSE
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Examinations') AND name = 'ExaminationType')
+                        ALTER TABLE med.Examinations ADD ExaminationType NVARCHAR(100) NULL DEFAULT N'Periyodik Muayene';
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Examinations') AND name = 'WorkRestrictions')
+                        ALTER TABLE med.Examinations ADD WorkRestrictions NVARCHAR(MAX) NULL;
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Examinations') AND name = 'FitnessStatus')
+                        ALTER TABLE med.Examinations ADD FitnessStatus NVARCHAR(50) NULL DEFAULT N'Elverişlidir';
                 END
 
                 IF OBJECT_ID('med.OccupationalDiseases', 'U') IS NULL
@@ -586,10 +594,10 @@ app.get('/api/dashboard/upcoming', async (req, res) => {
                 e.NextExaminationDate AS sonrakiMuayeneTarihi,
                 ISNULL(e.ResultStatus, CASE WHEN e.NextExaminationDate < GETDATE() THEN N'Süresi Geçen' ELSE N'Yaklaşan' END) AS durum,
                 CAST(CASE WHEN EXISTS (SELECT 1 FROM med.OccupationalDiseases od WHERE od.PatientId = e.PatientId) THEN 1 ELSE 0 END AS BIT) AS meslekHastaligiMi,
-                p.FirstName + ' ' + p.LastName AS hastaAdSoyad,
+                ISNULL(p.FirstName + ' ' + p.LastName, N'Bilinmeyen Hasta') AS hastaAdSoyad,
                 ISNULL(u.Title + ' ', '') + u.FirstName + ' ' + u.LastName AS doktorAdSoyad
             FROM med.Examinations e
-            INNER JOIN med.Patients p ON e.PatientId = p.PatientId
+            LEFT JOIN med.Patients p ON e.PatientId = p.PatientId
             LEFT JOIN med.Users u ON e.DoctorUserId = u.UserId
             ORDER BY e.NextExaminationDate ASC;
         `;
@@ -1590,22 +1598,22 @@ app.get('/api/examinations', async (req, res) => {
             SELECT 
                 e.ExaminationId,
                 e.PatientId,
-                p.FirstName,
-                p.LastName,
-                p.IdentityNumber,
+                ISNULL(p.FirstName, N'Bilinmeyen') AS FirstName,
+                ISNULL(p.LastName, N'Hasta') AS LastName,
+                ISNULL(p.IdentityNumber, N'-') AS IdentityNumber,
                 ISNULL(p.Department, N'Belirtilmedi') AS Department,
-                e.ExaminationType,
+                ISNULL(e.ExaminationType, N'Periyodik Muayene') AS ExaminationType,
                 CONVERT(VARCHAR(10), e.ExaminationDate, 120) AS ExaminationDate,
-                CONVERT(VARCHAR(10), e.ExaminationDate, 104) AS ExaminationDateDisplay,
+                CONVERT(VARCHAR(10), ISNULL(e.ExaminationDate, GETDATE()), 104) AS ExaminationDateDisplay,
                 CONVERT(VARCHAR(10), e.NextExaminationDate, 120) AS NextExaminationDate,
                 CONVERT(VARCHAR(10), e.NextExaminationDate, 104) AS NextExaminationDateDisplay,
                 ISNULL(e.WorkRestrictions, N'-') AS WorkRestrictions,
                 ISNULL(e.FitnessStatus, N'Elverişlidir') AS FitnessStatus,
                 ISNULL(e.ResultStatus, N'Tamamlandı') AS ResultStatus,
-                ISNULL(e.DoctorName, N'Dr. Ahmet Yılmaz') AS DoctorName,
+                N'Dr. Ahmet Yılmaz' AS DoctorName,
                 CONVERT(VARCHAR(10), e.CreatedAt, 104) AS CreatedAt
             FROM med.Examinations e
-            INNER JOIN med.Patients p ON e.PatientId = p.PatientId
+            LEFT JOIN med.Patients p ON e.PatientId = p.PatientId
             ORDER BY e.ExaminationId DESC;
         `);
         return res.json(result.recordset || []);
