@@ -37,6 +37,9 @@ app.get('/medicines', (req, res) => res.sendFile(path.join(__dirname, 'public', 
 app.get('/occupational-diseases', (req, res) => res.sendFile(path.join(__dirname, 'public', 'occupational-diseases.html')));
 app.get('/medical-supplies', (req, res) => res.sendFile(path.join(__dirname, 'public', 'medical-supplies.html')));
 app.get('/supplies', (req, res) => res.sendFile(path.join(__dirname, 'public', 'medical-supplies.html')));
+app.get('/infirmary-visits', (req, res) => res.sendFile(path.join(__dirname, 'public', 'infirmary-visits.html')));
+app.get('/revir', (req, res) => res.sendFile(path.join(__dirname, 'public', 'infirmary-visits.html')));
+app.get('/clinic-visits', (req, res) => res.sendFile(path.join(__dirname, 'public', 'infirmary-visits.html')));
 
 // Tarayıcı & CDN Önbelleğini Devre Dışı Bırak (Canlıda Anında Güncellenme İçin)
 app.use((req, res, next) => {
@@ -111,6 +114,23 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         CriticalStockLevel INT NULL DEFAULT 10,
                         ExpirationDate DATE NULL,
                         Notes NVARCHAR(MAX) NULL,
+                        CreatedAt DATETIME DEFAULT GETDATE()
+                    );
+                END
+
+                IF OBJECT_ID('med.InfirmaryVisits', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.InfirmaryVisits (
+                        VisitID INT IDENTITY(1,1) PRIMARY KEY,
+                        PatientID INT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
+                        EmployeeName NVARCHAR(150) NOT NULL,
+                        Department NVARCHAR(100) NULL DEFAULT N'Belirtilmedi',
+                        Complaint NVARCHAR(MAX) NOT NULL,
+                        ActionTaken NVARCHAR(MAX) NULL,
+                        MedicineGiven NVARCHAR(150) NULL DEFAULT N'-',
+                        VisitTime VARCHAR(10) NULL,
+                        VisitDate DATE DEFAULT GETDATE(),
+                        Status NVARCHAR(50) NULL DEFAULT N'TAMAMLANDI',
                         CreatedAt DATETIME DEFAULT GETDATE()
                     );
                 END
@@ -211,6 +231,20 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         (1, '2023-09-28', N'Mesleki İşitme Kaybı', N'Hacettepe Üniversitesi Tıp Fakültesi', NULL, N'Yüksek gürültülü alan çalışanı.');
                     `);
                 console.log('🦠 [medtrack] med.OccupationalDiseases tablosu otomatik örnek verilerle dolduruldu.');
+            }
+
+            const checkInf = await pool.request().query("SELECT COUNT(*) AS total FROM med.InfirmaryVisits");
+            if (checkInf.recordset[0].total === 0) {
+                await pool.request().query(`
+                    INSERT INTO med.InfirmaryVisits (EmployeeName, Department, Complaint, ActionTaken, MedicineGiven, VisitTime, VisitDate, Status)
+                    VALUES 
+                    (N'Ahmet Yılmaz', N'Lojistik', N'Şiddetli Baş Ağrısı', N'Tansiyon Ölçümü', N'Parol 500mg', '09:15', CAST(GETDATE() AS DATE), N'TAMAMLANDI'),
+                    (N'Mehmet Efe', N'Üretim-B', N'Parmak Kesilmesi', N'Pansuman & Bandaj', N'-', '10:30', CAST(GETDATE() AS DATE), N'MÜŞAHEDE'),
+                    (N'Selin Demir', N'İnsan Kaynakları', N'Mide Bulantısı', N'Genel Kontrol', N'Metpamid', '11:05', CAST(GETDATE() AS DATE), N'SEVK EDİLDİ'),
+                    (N'Caner Öz', N'Depo', N'Bel Ağrısı', N'Kas Gevşetici Jel', N'Bengay', '11:45', CAST(GETDATE() AS DATE), N'TAMAMLANDI'),
+                    (N'Hülya Tekin', N'Pazarlama', N'Göz Yanması', N'Göz Damlası', N'Visine', '13:20', CAST(GETDATE() AS DATE), N'TAMAMLANDI');
+                `);
+                console.log('🏥 [medtrack] med.InfirmaryVisits tablosu otomatik örnek verilerle dolduruldu.');
             }
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
@@ -1178,6 +1212,136 @@ app.put('/api/occupational-diseases/:id', async (req, res) => {
     } catch (err) {
         console.error("PUT /api/occupational-diseases/:id SQL Hatası:", err.message);
         return res.status(500).json({ error: "Meslek hastalığı kaydı güncellenemedi: " + err.message });
+    }
+});
+
+// 🏥 Revir Ziyaretleri API Endpoints (med.InfirmaryVisits)
+app.get('/api/infirmary-visits', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const result = await pool.request().query(`
+            SELECT 
+                VisitID,
+                PatientID,
+                EmployeeName,
+                ISNULL(Department, N'Belirtilmedi') AS Department,
+                Complaint,
+                ISNULL(ActionTaken, N'Genel Kontrol') AS ActionTaken,
+                ISNULL(MedicineGiven, N'-') AS MedicineGiven,
+                ISNULL(VisitTime, CONVERT(VARCHAR(5), CreatedAt, 108)) AS VisitTime,
+                CONVERT(VARCHAR(10), VisitDate, 120) AS VisitDate,
+                CONVERT(VARCHAR(10), VisitDate, 104) AS VisitDateDisplay,
+                ISNULL(Status, N'TAMAMLANDI') AS Status,
+                CONVERT(VARCHAR(10), CreatedAt, 104) AS CreatedAt
+            FROM med.InfirmaryVisits
+            ORDER BY VisitID DESC;
+        `);
+        return res.json(result.recordset || []);
+    } catch (err) {
+        console.error("GET /api/infirmary-visits SQL Hatası:", err.message);
+        return res.json([]);
+    }
+});
+
+app.post('/api/infirmary-visits', async (req, res) => {
+    const { PatientID, EmployeeName, Department, Complaint, ActionTaken, MedicineGiven, VisitTime, VisitDate, Status } = req.body;
+
+    if (!EmployeeName || !EmployeeName.trim() || !Complaint || !Complaint.trim()) {
+        return res.status(400).json({ error: "Çalışan Adı ve Şikayet alanları zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('PatientID', sql.Int, PatientID ? parseInt(PatientID) : null);
+        request.input('EmployeeName', sql.NVarChar(150), EmployeeName.trim());
+        request.input('Department', sql.NVarChar(100), Department ? Department.trim() : 'Belirtilmedi');
+        request.input('Complaint', sql.NVarChar(sql.MAX), Complaint.trim());
+        request.input('ActionTaken', sql.NVarChar(sql.MAX), ActionTaken ? ActionTaken.trim() : 'Genel Kontrol');
+        request.input('MedicineGiven', sql.NVarChar(150), MedicineGiven ? MedicineGiven.trim() : '-');
+        request.input('VisitTime', sql.VarChar(10), VisitTime ? VisitTime.trim() : new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
+        request.input('VisitDate', sql.Date, VisitDate || new Date().toISOString().slice(0, 10));
+        request.input('Status', sql.NVarChar(50), Status ? Status.trim() : 'TAMAMLANDI');
+
+        const result = await request.query(`
+            INSERT INTO med.InfirmaryVisits (PatientID, EmployeeName, Department, Complaint, ActionTaken, MedicineGiven, VisitTime, VisitDate, Status)
+            VALUES (@PatientID, @EmployeeName, @Department, @Complaint, @ActionTaken, @MedicineGiven, @VisitTime, @VisitDate, @Status);
+            SELECT SCOPE_IDENTITY() AS VisitID;
+        `);
+
+        return res.status(201).json({
+            message: "Yeni revir ziyareti kaydı başarıyla eklendi.",
+            VisitID: result.recordset[0].VisitID
+        });
+    } catch (err) {
+        console.error("POST /api/infirmary-visits SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Revir ziyareti eklenirken hata oluştu: " + err.message });
+    }
+});
+
+app.put('/api/infirmary-visits/:id', async (req, res) => {
+    const { id } = req.params;
+    const { EmployeeName, Department, Complaint, ActionTaken, MedicineGiven, VisitTime, VisitDate, Status } = req.body;
+
+    if (!EmployeeName || !EmployeeName.trim()) {
+        return res.status(400).json({ error: "Çalışan Adı zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('VisitID', sql.Int, parseInt(id));
+        request.input('EmployeeName', sql.NVarChar(150), EmployeeName.trim());
+        request.input('Department', sql.NVarChar(100), Department ? Department.trim() : 'Belirtilmedi');
+        request.input('Complaint', sql.NVarChar(sql.MAX), Complaint ? Complaint.trim() : '');
+        request.input('ActionTaken', sql.NVarChar(sql.MAX), ActionTaken ? ActionTaken.trim() : 'Genel Kontrol');
+        request.input('MedicineGiven', sql.NVarChar(150), MedicineGiven ? MedicineGiven.trim() : '-');
+        request.input('VisitTime', sql.VarChar(10), VisitTime ? VisitTime.trim() : '09:00');
+        request.input('VisitDate', sql.Date, VisitDate || null);
+        request.input('Status', sql.NVarChar(50), Status ? Status.trim() : 'TAMAMLANDI');
+
+        let updateSql = `
+            UPDATE med.InfirmaryVisits
+            SET EmployeeName = @EmployeeName,
+                Department = @Department,
+                Complaint = @Complaint,
+                ActionTaken = @ActionTaken,
+                MedicineGiven = @MedicineGiven,
+                VisitTime = @VisitTime,
+                Status = @Status
+        `;
+        if (VisitDate) updateSql += `, VisitDate = @VisitDate`;
+        updateSql += ` WHERE VisitID = @VisitID;`;
+
+        await request.query(updateSql);
+
+        return res.json({ message: "Revir ziyareti kaydı başarıyla güncellendi." });
+    } catch (err) {
+        console.error("PUT /api/infirmary-visits/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Güncelleme hatası: " + err.message });
+    }
+});
+
+app.delete('/api/infirmary-visits/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        await pool.request()
+            .input('VisitID', sql.Int, parseInt(id))
+            .query("DELETE FROM med.InfirmaryVisits WHERE VisitID = @VisitID;");
+
+        return res.json({ message: "Revir ziyareti kaydı silindi." });
+    } catch (err) {
+        console.error("DELETE /api/infirmary-visits/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Silme hatası: " + err.message });
     }
 });
 
