@@ -1624,7 +1624,7 @@ app.get('/api/examinations', async (req, res) => {
 });
 
 app.post('/api/examinations', async (req, res) => {
-    const { PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName } = req.body;
+    const { PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus } = req.body;
 
     if (!PatientId) {
         return res.status(400).json({ error: "Hasta seçimi zorunludur." });
@@ -1642,23 +1642,36 @@ app.post('/api/examinations', async (req, res) => {
         request.input('WorkRestrictions', sql.NVarChar(sql.MAX), WorkRestrictions ? WorkRestrictions.trim() : null);
         request.input('FitnessStatus', sql.NVarChar(50), FitnessStatus ? FitnessStatus.trim() : 'Elverişlidir');
         request.input('ResultStatus', sql.NVarChar(50), ResultStatus ? ResultStatus.trim() : 'Tamamlandı');
-        request.input('DoctorName', sql.NVarChar(100), DoctorName ? DoctorName.trim() : 'Dr. Ahmet Yılmaz');
 
-        const result = await request.query(`
-            INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName)
-            VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus, @DoctorName);
-            
-            -- Hasta Tablosundaki Son/Gelecek Muayene Tarihlerini Otomatik Güncelle
+        const hasDocCol = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Examinations') AND name = 'DoctorName'");
+
+        let queryStr = "";
+        if (hasDocCol.recordset.length > 0) {
+            request.input('DoctorName', sql.NVarChar(100), 'Dr. Ahmet Yılmaz');
+            queryStr = `
+                INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName)
+                VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus, @DoctorName);
+            `;
+        } else {
+            queryStr = `
+                INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus)
+                VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus);
+            `;
+        }
+
+        queryStr += `
             UPDATE med.Patients
-            SET ExaminationDate = @ExaminationDate,
-                NextExaminationDate = @NextExaminationDate
+            SET ExaminationDate = CASE WHEN @ExaminationDate >= ISNULL(ExaminationDate, '1900-01-01') THEN @ExaminationDate ELSE ExaminationDate END,
+                NextExaminationDate = CASE WHEN @NextExaminationDate IS NOT NULL AND (@NextExaminationDate >= ISNULL(NextExaminationDate, '1900-01-01')) THEN @NextExaminationDate ELSE NextExaminationDate END
             WHERE PatientId = @PatientId;
 
             SELECT SCOPE_IDENTITY() AS ExaminationId;
-        `);
+        `;
+
+        const result = await request.query(queryStr);
 
         return res.status(201).json({
-            message: "Muayene kaydı başarıyla oluşturuldu ve hastaya işlendi.",
+            message: "Muayene kaydı başarıyla oluşturuldu.",
             ExaminationId: result.recordset[0].ExaminationId
         });
     } catch (err) {
