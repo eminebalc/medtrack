@@ -35,6 +35,8 @@ app.get('/referrals', (req, res) => res.sendFile(path.join(__dirname, 'public', 
 app.get('/lab-results', (req, res) => res.sendFile(path.join(__dirname, 'public', 'lab-results.html')));
 app.get('/medicines', (req, res) => res.sendFile(path.join(__dirname, 'public', 'medicines.html')));
 app.get('/occupational-diseases', (req, res) => res.sendFile(path.join(__dirname, 'public', 'occupational-diseases.html')));
+app.get('/medical-supplies', (req, res) => res.sendFile(path.join(__dirname, 'public', 'medical-supplies.html')));
+app.get('/supplies', (req, res) => res.sendFile(path.join(__dirname, 'public', 'medical-supplies.html')));
 
 // Tarayıcı & CDN Önbelleğini Devre Dışı Bırak (Canlıda Anında Güncellenme İçin)
 app.use((req, res, next) => {
@@ -92,6 +94,23 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         StockQuantity INT NULL DEFAULT 0,
                         CriticalStockLevel INT NULL DEFAULT 10,
                         ExpirationDate DATE NULL,
+                        CreatedAt DATETIME DEFAULT GETDATE()
+                    );
+                END
+
+                IF OBJECT_ID('med.MedicalSupplies', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.MedicalSupplies (
+                        SupplyID INT IDENTITY(1,1) PRIMARY KEY,
+                        Barcode VARCHAR(50) NULL,
+                        SupplyName NVARCHAR(200) NOT NULL,
+                        Category NVARCHAR(100) NULL DEFAULT N'Sarf Malzeme',
+                        LotNumber VARCHAR(50) NULL,
+                        StockQuantity INT NULL DEFAULT 0,
+                        Unit NVARCHAR(30) NULL DEFAULT N'Adet',
+                        CriticalStockLevel INT NULL DEFAULT 10,
+                        ExpirationDate DATE NULL,
+                        Notes NVARCHAR(MAX) NULL,
                         CreatedAt DATETIME DEFAULT GETDATE()
                     );
                 END
@@ -899,6 +918,138 @@ app.delete('/api/medicines/:id', async (req, res) => {
     } catch (err) {
         console.error("DELETE /api/medicines SQL Hatası:", err.message);
         return res.status(500).json({ error: "İlaç silinirken hata oluştu: " + err.message });
+    }
+});
+
+// 📦 Tıbbi Malzeme Takibi API Endpoints (med.MedicalSupplies)
+const getMedicalSuppliesHandler = async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const result = await pool.request().query(`
+            SELECT 
+                SupplyID,
+                ISNULL(Barcode, N'-') AS Barcode,
+                SupplyName,
+                ISNULL(Category, N'Sarf Malzeme') AS Category,
+                ISNULL(LotNumber, N'-') AS LotNumber,
+                ISNULL(StockQuantity, 0) AS StockQuantity,
+                ISNULL(Unit, N'Adet') AS Unit,
+                ISNULL(CriticalStockLevel, 10) AS CriticalStockLevel,
+                CONVERT(VARCHAR(10), ExpirationDate, 120) AS ExpirationDate,
+                ISNULL(Notes, N'') AS Notes,
+                CONVERT(VARCHAR(10), CreatedAt, 104) AS CreatedAt
+            FROM med.MedicalSupplies
+            ORDER BY SupplyName ASC;
+        `);
+        return res.json(result.recordset || []);
+    } catch (err) {
+        console.error("GET /api/medical-supplies SQL Hatası:", err.message);
+        return res.json([]);
+    }
+};
+
+app.get('/api/medical-supplies', getMedicalSuppliesHandler);
+app.get('/api/supplies', getMedicalSuppliesHandler);
+
+app.post('/api/medical-supplies', async (req, res) => {
+    const { Barcode, SupplyName, Category, LotNumber, StockQuantity, Unit, CriticalStockLevel, ExpirationDate, Notes } = req.body;
+    if (!SupplyName || !SupplyName.trim()) {
+        return res.status(400).json({ error: "Malzeme Adı (SupplyName) zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('Barcode', sql.VarChar(50), Barcode ? Barcode.trim() : null);
+        request.input('SupplyName', sql.NVarChar(200), SupplyName.trim());
+        request.input('Category', sql.NVarChar(100), Category ? Category.trim() : 'Sarf Malzeme');
+        request.input('LotNumber', sql.VarChar(50), LotNumber ? LotNumber.trim() : null);
+        request.input('StockQuantity', sql.Int, parseInt(StockQuantity) || 0);
+        request.input('Unit', sql.NVarChar(30), Unit ? Unit.trim() : 'Adet');
+        request.input('CriticalStockLevel', sql.Int, parseInt(CriticalStockLevel) || 10);
+        request.input('ExpirationDate', sql.Date, ExpirationDate || null);
+        request.input('Notes', sql.NVarChar(sql.MAX), Notes ? Notes.trim() : null);
+
+        const result = await request.query(`
+            INSERT INTO med.MedicalSupplies (Barcode, SupplyName, Category, LotNumber, StockQuantity, Unit, CriticalStockLevel, ExpirationDate, Notes)
+            VALUES (@Barcode, @SupplyName, @Category, @LotNumber, @StockQuantity, @Unit, @CriticalStockLevel, @ExpirationDate, @Notes);
+            SELECT SCOPE_IDENTITY() AS SupplyID;
+        `);
+
+        return res.status(201).json({
+            message: "Yeni tıbbi malzeme başarıyla veritabanına eklendi.",
+            SupplyID: result.recordset[0].SupplyID
+        });
+    } catch (err) {
+        console.error("POST /api/medical-supplies SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Malzeme eklenirken sunucu hatası oluştu: " + err.message });
+    }
+});
+
+app.put('/api/medical-supplies/:id', async (req, res) => {
+    const { id } = req.params;
+    const { Barcode, SupplyName, Category, LotNumber, StockQuantity, Unit, CriticalStockLevel, ExpirationDate, Notes } = req.body;
+
+    if (!SupplyName || !SupplyName.trim()) {
+        return res.status(400).json({ error: "Malzeme Adı (SupplyName) zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('SupplyID', sql.Int, parseInt(id));
+        request.input('Barcode', sql.VarChar(50), Barcode ? Barcode.trim() : null);
+        request.input('SupplyName', sql.NVarChar(200), SupplyName.trim());
+        request.input('Category', sql.NVarChar(100), Category ? Category.trim() : 'Sarf Malzeme');
+        request.input('LotNumber', sql.VarChar(50), LotNumber ? LotNumber.trim() : null);
+        request.input('StockQuantity', sql.Int, parseInt(StockQuantity) || 0);
+        request.input('Unit', sql.NVarChar(30), Unit ? Unit.trim() : 'Adet');
+        request.input('CriticalStockLevel', sql.Int, parseInt(CriticalStockLevel) || 10);
+        request.input('ExpirationDate', sql.Date, ExpirationDate || null);
+        request.input('Notes', sql.NVarChar(sql.MAX), Notes ? Notes.trim() : null);
+
+        await request.query(`
+            UPDATE med.MedicalSupplies
+            SET 
+                Barcode = @Barcode,
+                SupplyName = @SupplyName,
+                Category = @Category,
+                LotNumber = @LotNumber,
+                StockQuantity = @StockQuantity,
+                Unit = @Unit,
+                CriticalStockLevel = @CriticalStockLevel,
+                ExpirationDate = @ExpirationDate,
+                Notes = @Notes
+            WHERE SupplyID = @SupplyID;
+        `);
+
+        return res.json({ message: "Tıbbi malzeme kaydı başarıyla güncellendi." });
+    } catch (err) {
+        console.error("PUT /api/medical-supplies/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Güncelleme sırasında hata oluştu: " + err.message });
+    }
+});
+
+app.delete('/api/medical-supplies/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        await pool.request()
+            .input('SupplyID', sql.Int, parseInt(id))
+            .query("DELETE FROM med.MedicalSupplies WHERE SupplyID = @SupplyID;");
+
+        return res.json({ message: "Tıbbi malzeme kaydı silindi." });
+    } catch (err) {
+        console.error("DELETE /api/medical-supplies/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Silme hatası: " + err.message });
     }
 });
 

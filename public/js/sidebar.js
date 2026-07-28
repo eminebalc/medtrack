@@ -11,7 +11,8 @@
     { path: '/vaccinations', label: 'Aşı Takibi', icon: 'vaccines' },
     { path: '/referrals', label: 'Sevk İşlemleri', icon: 'local_hospital', iconClass: 'text-purple-600' },
     { path: '/lab-results', label: 'Tetkikler', icon: 'biotech' },
-    { path: '/medicines', label: 'İlaç Listesi', icon: 'pill' }
+    { path: '/medicines', label: 'İlaç Listesi', icon: 'pill' },
+    { path: '/medical-supplies', label: 'Tıbbi Malzeme Takibi', icon: 'inventory_2', altPaths: ['/supplies'] }
   ];
 
   function initSidebar() {
