@@ -583,7 +583,11 @@ app.post('/api/referrals/:id/feedback', async (req, res) => {
                 WorkFitnessStatus = @workFitnessStatus,
                 DocumentFileName = @documentFileName,
                 FeedbackDate = GETDATE(),
-                Status = CASE WHEN @feedbackDocumentStatus = N'Evrak Yüklendi' THEN N'TAMAMLANDI' ELSE Status END
+                Status = CASE 
+                    WHEN @feedbackDocumentStatus = N'Evrak Yüklendi' THEN N'TAMAMLANDI' 
+                    WHEN @feedbackDocumentStatus = N'Evrak Getirmedi' THEN N'EVRAK GETİRMEDİ'
+                    ELSE Status 
+                END
             WHERE ReferralID = @referralId
         `;
 
