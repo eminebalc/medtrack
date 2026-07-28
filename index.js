@@ -157,6 +157,22 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                     );
                 END
 
+                IF OBJECT_ID('med.Examinations', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.Examinations (
+                        ExaminationId INT IDENTITY(1,1) PRIMARY KEY,
+                        PatientId INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
+                        ExaminationType NVARCHAR(100) NOT NULL DEFAULT N'Periyodik Muayene',
+                        ExaminationDate DATE NOT NULL DEFAULT GETDATE(),
+                        NextExaminationDate DATE NULL,
+                        WorkRestrictions NVARCHAR(MAX) NULL,
+                        FitnessStatus NVARCHAR(50) NOT NULL DEFAULT N'Elverişlidir',
+                        ResultStatus NVARCHAR(50) NOT NULL DEFAULT N'Tamamlandı',
+                        DoctorName NVARCHAR(100) NULL DEFAULT N'Dr. Ahmet Yılmaz',
+                        CreatedAt DATETIME DEFAULT GETDATE()
+                    );
+                END
+
                 IF OBJECT_ID('med.OccupationalDiseases', 'U') IS NULL
                 BEGIN
                     CREATE TABLE med.OccupationalDiseases (
@@ -281,6 +297,18 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                     (N'Caner Öz', N'Bakım Onarım', '2024-04-18', '10:00', N'Elektrik Çarpması', N'Tüm Vücut', 3, N'İncelemede', N'SGK Bildirildi', N'Pano bakımında Düşük voltaj ark maruziyeti.');
                 `);
                 console.log('⚠️ [medtrack] med.WorkAccidents tablosu otomatik örnek verilerle dolduruldu.');
+            }
+
+            const checkExam = await pool.request().query("SELECT COUNT(*) AS total FROM med.Examinations");
+            if (checkExam.recordset[0].total === 0) {
+                await pool.request().query(`
+                    INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName)
+                    VALUES 
+                    (1, N'Periyodik Muayene', CAST(GETDATE() AS DATE), DATEADD(year, 1, GETDATE()), N'Yüksekte çalışma kısıtlaması yoktur. Solunum fonksiyonları normal.', N'Elverişlidir', N'Tamamlandı', N'Dr. Ahmet Yılmaz'),
+                    (2, N'İşe Giriş Muayenesi', CAST(GETDATE() AS DATE), DATEADD(year, 1, GETDATE()), N'Gözlük kullanımı zorunludur.', N'Elverişlidir', N'Tamamlandı', N'Dr. Ahmet Yılmaz'),
+                    (1, N'Kontrol Muayenesi', DATEADD(month, -3, GETDATE()), DATEADD(month, 9, GETDATE()), N'Kulak koruyucu kullanımı şarttır.', N'Kısıtlı Çalışabilir', N'Tamamlandı', N'Dr. Selim Yılmaz');
+                `);
+                console.log('📅 [medtrack] med.Examinations tablosu otomatik örnek verilerle dolduruldu.');
             }
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
@@ -1515,6 +1543,102 @@ app.delete('/api/work-accidents/:id', async (req, res) => {
         return res.json({ message: "İş kazası kaydı silindi." });
     } catch (err) {
         console.error("DELETE /api/work-accidents/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Silme hatası: " + err.message });
+    }
+});
+
+// 📅 Muayene Kayıtları API Endpoints (med.Examinations & med.Patients)
+app.get('/api/examinations', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const result = await pool.request().query(`
+            SELECT 
+                e.ExaminationId,
+                e.PatientId,
+                p.FirstName,
+                p.LastName,
+                p.IdentityNumber,
+                ISNULL(p.Department, N'Belirtilmedi') AS Department,
+                e.ExaminationType,
+                CONVERT(VARCHAR(10), e.ExaminationDate, 120) AS ExaminationDate,
+                CONVERT(VARCHAR(10), e.ExaminationDate, 104) AS ExaminationDateDisplay,
+                CONVERT(VARCHAR(10), e.NextExaminationDate, 120) AS NextExaminationDate,
+                CONVERT(VARCHAR(10), e.NextExaminationDate, 104) AS NextExaminationDateDisplay,
+                ISNULL(e.WorkRestrictions, N'-') AS WorkRestrictions,
+                ISNULL(e.FitnessStatus, N'Elverişlidir') AS FitnessStatus,
+                ISNULL(e.ResultStatus, N'Tamamlandı') AS ResultStatus,
+                ISNULL(e.DoctorName, N'Dr. Ahmet Yılmaz') AS DoctorName,
+                CONVERT(VARCHAR(10), e.CreatedAt, 104) AS CreatedAt
+            FROM med.Examinations e
+            INNER JOIN med.Patients p ON e.PatientId = p.PatientId
+            ORDER BY e.ExaminationId DESC;
+        `);
+        return res.json(result.recordset || []);
+    } catch (err) {
+        console.error("GET /api/examinations SQL Hatası:", err.message);
+        return res.json([]);
+    }
+});
+
+app.post('/api/examinations', async (req, res) => {
+    const { PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName } = req.body;
+
+    if (!PatientId) {
+        return res.status(400).json({ error: "Hasta seçimi zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('PatientId', sql.Int, parseInt(PatientId));
+        request.input('ExaminationType', sql.NVarChar(100), ExaminationType ? ExaminationType.trim() : 'Periyodik Muayene');
+        request.input('ExaminationDate', sql.Date, ExaminationDate || new Date().toISOString().slice(0, 10));
+        request.input('NextExaminationDate', sql.Date, NextExaminationDate || null);
+        request.input('WorkRestrictions', sql.NVarChar(sql.MAX), WorkRestrictions ? WorkRestrictions.trim() : null);
+        request.input('FitnessStatus', sql.NVarChar(50), FitnessStatus ? FitnessStatus.trim() : 'Elverişlidir');
+        request.input('ResultStatus', sql.NVarChar(50), ResultStatus ? ResultStatus.trim() : 'Tamamlandı');
+        request.input('DoctorName', sql.NVarChar(100), DoctorName ? DoctorName.trim() : 'Dr. Ahmet Yılmaz');
+
+        const result = await request.query(`
+            INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName)
+            VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus, @DoctorName);
+            
+            -- Hasta Tablosundaki Son/Gelecek Muayene Tarihlerini Otomatik Güncelle
+            UPDATE med.Patients
+            SET ExaminationDate = @ExaminationDate,
+                NextExaminationDate = @NextExaminationDate
+            WHERE PatientId = @PatientId;
+
+            SELECT SCOPE_IDENTITY() AS ExaminationId;
+        `);
+
+        return res.status(201).json({
+            message: "Muayene kaydı başarıyla oluşturuldu ve hastaya işlendi.",
+            ExaminationId: result.recordset[0].ExaminationId
+        });
+    } catch (err) {
+        console.error("POST /api/examinations SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Muayene eklenirken hata oluştu: " + err.message });
+    }
+});
+
+app.delete('/api/examinations/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        await pool.request()
+            .input('ExaminationId', sql.Int, parseInt(id))
+            .query("DELETE FROM med.Examinations WHERE ExaminationId = @ExaminationId;");
+
+        return res.json({ message: "Muayene kaydı silindi." });
+    } catch (err) {
+        console.error("DELETE /api/examinations/:id SQL Hatası:", err.message);
         return res.status(500).json({ error: "Silme hatası: " + err.message });
     }
 });
