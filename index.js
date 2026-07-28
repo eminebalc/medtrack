@@ -40,6 +40,9 @@ app.get('/supplies', (req, res) => res.sendFile(path.join(__dirname, 'public', '
 app.get('/infirmary-visits', (req, res) => res.sendFile(path.join(__dirname, 'public', 'infirmary-visits.html')));
 app.get('/revir', (req, res) => res.sendFile(path.join(__dirname, 'public', 'infirmary-visits.html')));
 app.get('/clinic-visits', (req, res) => res.sendFile(path.join(__dirname, 'public', 'infirmary-visits.html')));
+app.get('/work-accidents', (req, res) => res.sendFile(path.join(__dirname, 'public', 'work-accidents.html')));
+app.get('/accidents', (req, res) => res.sendFile(path.join(__dirname, 'public', 'work-accidents.html')));
+app.get('/kaza', (req, res) => res.sendFile(path.join(__dirname, 'public', 'work-accidents.html')));
 
 // Tarayıcı & CDN Önbelleğini Devre Dışı Bırak (Canlıda Anında Güncellenme İçin)
 app.use((req, res, next) => {
@@ -131,6 +134,25 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                         VisitTime VARCHAR(10) NULL,
                         VisitDate DATE DEFAULT GETDATE(),
                         Status NVARCHAR(50) NULL DEFAULT N'TAMAMLANDI',
+                        CreatedAt DATETIME DEFAULT GETDATE()
+                    );
+                END
+
+                IF OBJECT_ID('med.WorkAccidents', 'U') IS NULL
+                BEGIN
+                    CREATE TABLE med.WorkAccidents (
+                        AccidentID INT IDENTITY(1,1) PRIMARY KEY,
+                        PatientID INT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
+                        EmployeeName NVARCHAR(150) NOT NULL,
+                        Department NVARCHAR(100) NULL DEFAULT N'Belirtilmedi',
+                        AccidentDate DATE DEFAULT GETDATE(),
+                        AccidentTime VARCHAR(10) NULL,
+                        AccidentType NVARCHAR(100) NOT NULL,
+                        InjuryBodyPart NVARCHAR(100) NULL DEFAULT N'Belirtilmedi',
+                        LostWorkDays INT NULL DEFAULT 0,
+                        Status NVARCHAR(50) NULL DEFAULT N'İncelemede',
+                        SgkStatus NVARCHAR(50) NULL DEFAULT N'SGK Bildirildi',
+                        Description NVARCHAR(MAX) NULL,
                         CreatedAt DATETIME DEFAULT GETDATE()
                     );
                 END
@@ -245,6 +267,20 @@ let poolPromise = new sql.ConnectionPool(dbConfig)
                     (N'Hülya Tekin', N'Pazarlama', N'Göz Yanması', N'Göz Damlası', N'Visine', '13:20', CAST(GETDATE() AS DATE), N'TAMAMLANDI');
                 `);
                 console.log('🏥 [medtrack] med.InfirmaryVisits tablosu otomatik örnek verilerle dolduruldu.');
+            }
+
+            const checkAcc = await pool.request().query("SELECT COUNT(*) AS total FROM med.WorkAccidents");
+            if (checkAcc.recordset[0].total === 0) {
+                await pool.request().query(`
+                    INSERT INTO med.WorkAccidents (EmployeeName, Department, AccidentDate, AccidentTime, AccidentType, InjuryBodyPart, LostWorkDays, Status, SgkStatus, Description)
+                    VALUES 
+                    (N'Ahmet Yılmaz', N'Üretim Hattı A', '2024-05-12', '14:20', N'Düşme', N'Sağ Bacak', 12, N'Kapandı', N'SGK Bildirildi', N'Kaygan zeminde kayarak düşme, hafif burkulma.'),
+                    (N'Mehmet Can', N'Lojistik / Depo', '2024-05-08', '09:45', N'Ezilme', N'Sol El Parmak', 18, N'İncelemede', N'SGK Bildirildi', N'Palet taşıma esnasında sıkışma.'),
+                    (N'Ayşe Kaya', N'Paketleme', '2024-05-02', '11:30', N'Kesilme', N'Sağ El', 5, N'SGK Bildirildi', N'SGK Bildirildi', N'Kutu açma bıçağıyla yüzeysel kesik.'),
+                    (N'Fatma Demir', N'Üretim Hattı B', '2024-04-25', '16:10', N'Düşme', N'Bilek', 7, N'Kapandı', N'SGK Bildirildi', N'Merdivenden basamak kaçırarak düşme.'),
+                    (N'Caner Öz', N'Bakım Onarım', '2024-04-18', '10:00', N'Elektrik Çarpması', N'Tüm Vücut', 3, N'İncelemede', N'SGK Bildirildi', N'Pano bakımında Düşük voltaj ark maruziyeti.');
+                `);
+                console.log('⚠️ [medtrack] med.WorkAccidents tablosu otomatik örnek verilerle dolduruldu.');
             }
 
             const checkVac = await pool.request().query("SELECT COUNT(*) AS total FROM med.Vaccinations");
@@ -1341,6 +1377,144 @@ app.delete('/api/infirmary-visits/:id', async (req, res) => {
         return res.json({ message: "Revir ziyareti kaydı silindi." });
     } catch (err) {
         console.error("DELETE /api/infirmary-visits/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Silme hatası: " + err.message });
+    }
+});
+
+// ⚠️ İş Kazaları Takibi API Endpoints (med.WorkAccidents)
+app.get('/api/work-accidents', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const result = await pool.request().query(`
+            SELECT 
+                AccidentID,
+                PatientID,
+                EmployeeName,
+                ISNULL(Department, N'Belirtilmedi') AS Department,
+                CONVERT(VARCHAR(10), AccidentDate, 120) AS AccidentDate,
+                CONVERT(VARCHAR(10), AccidentDate, 104) AS AccidentDateDisplay,
+                ISNULL(AccidentTime, '00:00') AS AccidentTime,
+                AccidentType,
+                ISNULL(InjuryBodyPart, N'Belirtilmedi') AS InjuryBodyPart,
+                ISNULL(LostWorkDays, 0) AS LostWorkDays,
+                ISNULL(Status, N'İncelemede') AS Status,
+                ISNULL(SgkStatus, N'SGK Bildirildi') AS SgkStatus,
+                ISNULL(Description, N'-') AS Description,
+                CONVERT(VARCHAR(10), CreatedAt, 104) AS CreatedAt
+            FROM med.WorkAccidents
+            ORDER BY AccidentID DESC;
+        `);
+        return res.json(result.recordset || []);
+    } catch (err) {
+        console.error("GET /api/work-accidents SQL Hatası:", err.message);
+        return res.json([]);
+    }
+});
+
+app.post('/api/work-accidents', async (req, res) => {
+    const { PatientID, EmployeeName, Department, AccidentDate, AccidentTime, AccidentType, InjuryBodyPart, LostWorkDays, Status, SgkStatus, Description } = req.body;
+
+    if (!EmployeeName || !EmployeeName.trim() || !AccidentType || !AccidentType.trim()) {
+        return res.status(400).json({ error: "Çalışan Adı ve Kaza Tipi alanları zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('PatientID', sql.Int, PatientID ? parseInt(PatientID) : null);
+        request.input('EmployeeName', sql.NVarChar(150), EmployeeName.trim());
+        request.input('Department', sql.NVarChar(100), Department ? Department.trim() : 'Belirtilmedi');
+        request.input('AccidentDate', sql.Date, AccidentDate || new Date().toISOString().slice(0, 10));
+        request.input('AccidentTime', sql.VarChar(10), AccidentTime ? AccidentTime.trim() : '09:00');
+        request.input('AccidentType', sql.NVarChar(100), AccidentType.trim());
+        request.input('InjuryBodyPart', sql.NVarChar(100), InjuryBodyPart ? InjuryBodyPart.trim() : 'Belirtilmedi');
+        request.input('LostWorkDays', sql.Int, LostWorkDays && !isNaN(parseInt(LostWorkDays)) ? parseInt(LostWorkDays) : 0);
+        request.input('Status', sql.NVarChar(50), Status ? Status.trim() : 'İncelemede');
+        request.input('SgkStatus', sql.NVarChar(50), SgkStatus ? SgkStatus.trim() : 'SGK Bildirildi');
+        request.input('Description', sql.NVarChar(sql.MAX), Description ? Description.trim() : '-');
+
+        const result = await request.query(`
+            INSERT INTO med.WorkAccidents (PatientID, EmployeeName, Department, AccidentDate, AccidentTime, AccidentType, InjuryBodyPart, LostWorkDays, Status, SgkStatus, Description)
+            VALUES (@PatientID, @EmployeeName, @Department, @AccidentDate, @AccidentTime, @AccidentType, @InjuryBodyPart, @LostWorkDays, @Status, @SgkStatus, @Description);
+            SELECT SCOPE_IDENTITY() AS AccidentID;
+        `);
+
+        return res.status(201).json({
+            message: "Yeni iş kazası kaydı başarıyla eklendi.",
+            AccidentID: result.recordset[0].AccidentID
+        });
+    } catch (err) {
+        console.error("POST /api/work-accidents SQL Hatası:", err.message);
+        return res.status(500).json({ error: "İş kazası eklenirken hata oluştu: " + err.message });
+    }
+});
+
+app.put('/api/work-accidents/:id', async (req, res) => {
+    const { id } = req.params;
+    const { EmployeeName, Department, AccidentDate, AccidentTime, AccidentType, InjuryBodyPart, LostWorkDays, Status, SgkStatus, Description } = req.body;
+
+    if (!EmployeeName || !EmployeeName.trim()) {
+        return res.status(400).json({ error: "Çalışan Adı zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('AccidentID', sql.Int, parseInt(id));
+        request.input('EmployeeName', sql.NVarChar(150), EmployeeName.trim());
+        request.input('Department', sql.NVarChar(100), Department ? Department.trim() : 'Belirtilmedi');
+        request.input('AccidentDate', sql.Date, AccidentDate || null);
+        request.input('AccidentTime', sql.VarChar(10), AccidentTime ? AccidentTime.trim() : '09:00');
+        request.input('AccidentType', sql.NVarChar(100), AccidentType ? AccidentType.trim() : 'Diğer');
+        request.input('InjuryBodyPart', sql.NVarChar(100), InjuryBodyPart ? InjuryBodyPart.trim() : 'Belirtilmedi');
+        request.input('LostWorkDays', sql.Int, LostWorkDays && !isNaN(parseInt(LostWorkDays)) ? parseInt(LostWorkDays) : 0);
+        request.input('Status', sql.NVarChar(50), Status ? Status.trim() : 'İncelemede');
+        request.input('SgkStatus', sql.NVarChar(50), SgkStatus ? SgkStatus.trim() : 'SGK Bildirildi');
+        request.input('Description', sql.NVarChar(sql.MAX), Description ? Description.trim() : '-');
+
+        let updateSql = `
+            UPDATE med.WorkAccidents
+            SET EmployeeName = @EmployeeName,
+                Department = @Department,
+                AccidentTime = @AccidentTime,
+                AccidentType = @AccidentType,
+                InjuryBodyPart = @InjuryBodyPart,
+                LostWorkDays = @LostWorkDays,
+                Status = @Status,
+                SgkStatus = @SgkStatus,
+                Description = @Description
+        `;
+        if (AccidentDate) updateSql += `, AccidentDate = @AccidentDate`;
+        updateSql += ` WHERE AccidentID = @AccidentID;`;
+
+        await request.query(updateSql);
+
+        return res.json({ message: "İş kazası kaydı başarıyla güncellendi." });
+    } catch (err) {
+        console.error("PUT /api/work-accidents/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Güncelleme hatası: " + err.message });
+    }
+});
+
+app.delete('/api/work-accidents/:id', async (req, res) => {
+    const { id } = req.params;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        await pool.request()
+            .input('AccidentID', sql.Int, parseInt(id))
+            .query("DELETE FROM med.WorkAccidents WHERE AccidentID = @AccidentID;");
+
+        return res.json({ message: "İş kazası kaydı silindi." });
+    } catch (err) {
+        console.error("DELETE /api/work-accidents/:id SQL Hatası:", err.message);
         return res.status(500).json({ error: "Silme hatası: " + err.message });
     }
 });

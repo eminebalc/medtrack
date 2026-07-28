@@ -13,7 +13,8 @@
     { path: '/lab-results', label: 'Tetkikler', icon: 'biotech' },
     { path: '/medicines', label: 'İlaç Listesi', icon: 'pill' },
     { path: '/medical-supplies', label: 'Tıbbi Malzeme Takibi', icon: 'inventory_2', altPaths: ['/supplies'] },
-    { path: '/infirmary-visits', label: 'Revir Ziyaretleri', icon: 'local_hospital', altPaths: ['/revir', '/clinic-visits'] }
+    { path: '/infirmary-visits', label: 'Revir Ziyaretleri', icon: 'local_hospital', altPaths: ['/revir', '/clinic-visits'] },
+    { path: '/work-accidents', label: 'İş Kazaları Takibi', icon: 'warning', altPaths: ['/accidents', '/kaza'] }
   ];
 
   function initSidebar() {
