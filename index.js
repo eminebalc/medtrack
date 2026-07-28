@@ -1138,6 +1138,49 @@ app.delete('/api/occupational-diseases/:id', async (req, res) => {
     }
 });
 
+app.put('/api/occupational-diseases/:id', async (req, res) => {
+    const { id } = req.params;
+    const { PatientId, DiagnosisDate, DiseaseName, DiagnosedHospital, DisabilityRate, Notes } = req.body;
+
+    if (!DiseaseName || !DiseaseName.trim()) {
+        return res.status(400).json({ error: "Hastalık Adı (DiseaseName) zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        const request = pool.request();
+        request.input('DiseaseId', sql.Int, parseInt(id));
+        if (PatientId) request.input('PatientId', sql.Int, parseInt(PatientId));
+        request.input('DiagnosisDate', sql.Date, DiagnosisDate || null);
+        request.input('DiseaseName', sql.NVarChar(150), DiseaseName.trim());
+        request.input('DiagnosedHospital', sql.NVarChar(150), DiagnosedHospital ? DiagnosedHospital.trim() : null);
+        request.input('DisabilityRate', sql.Decimal(5, 2), DisabilityRate && !isNaN(parseFloat(DisabilityRate)) ? parseFloat(DisabilityRate) : null);
+        request.input('Notes', sql.NVarChar(sql.MAX), Notes ? Notes.trim() : null);
+
+        let setSql = `
+            DiseaseName = @DiseaseName,
+            DiagnosedHospital = @DiagnosedHospital,
+            DisabilityRate = @DisabilityRate,
+            Notes = @Notes
+        `;
+        if (DiagnosisDate) setSql += `, DiagnosisDate = @DiagnosisDate`;
+        if (PatientId) setSql += `, PatientId = @PatientId`;
+
+        await request.query(`
+            UPDATE med.OccupationalDiseases
+            SET ${setSql}
+            WHERE DiseaseId = @DiseaseId;
+        `);
+
+        return res.json({ message: "Meslek hastalığı kaydı başarıyla güncellendi." });
+    } catch (err) {
+        console.error("PUT /api/occupational-diseases/:id SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Meslek hastalığı kaydı güncellenemedi: " + err.message });
+    }
+});
+
 // 📋 Sevk Listesi API Endpoint'i (GET)
 app.get('/api/referrals', async (req, res) => {
     try {
