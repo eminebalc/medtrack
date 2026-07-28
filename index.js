@@ -680,6 +680,46 @@ app.get('/api/hastalar', async (req, res) => {
     }
 });
 
+// 📌 Yeni Hasta Ekleme API Endpoint'i (POST /api/hastalar)
+app.post('/api/hastalar', async (req, res) => {
+    const { FirstName, LastName, IdentityNumber, Department, JobTitle, Phone, Email } = req.body;
+
+    if (!FirstName || !LastName) {
+        return res.status(400).json({ error: "Hasta Adı ve Soyadı zorunludur." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+
+        const request = pool.request();
+        request.input('FirstName', sql.NVarChar(100), FirstName.trim());
+        request.input('LastName', sql.NVarChar(100), LastName.trim());
+        request.input('IdentityNumber', sql.VarChar(11), IdentityNumber ? IdentityNumber.trim() : null);
+        request.input('Department', sql.NVarChar(100), Department ? Department.trim() : 'Belirtilmedi');
+        request.input('JobTitle', sql.NVarChar(100), JobTitle ? JobTitle.trim() : null);
+        request.input('Phone', sql.VarChar(20), Phone ? Phone.trim() : null);
+        request.input('Email', sql.VarChar(100), Email ? Email.trim() : null);
+
+        const result = await request.query(`
+            INSERT INTO med.Patients (FirstName, LastName, IdentityNumber, Department, JobTitle, Phone, Email, CreatedAt)
+            VALUES (@FirstName, @LastName, @IdentityNumber, @Department, @JobTitle, @Phone, @Email, GETDATE());
+
+            SELECT SCOPE_IDENTITY() AS PatientId;
+        `);
+
+        return res.status(201).json({
+            message: "Yeni hasta veritabanına başarıyla eklendi.",
+            PatientId: result.recordset[0].PatientId
+        });
+    } catch (err) {
+        console.error("POST /api/hastalar SQL Hatası:", err.message);
+        return res.status(500).json({ error: "Hasta veritabanına eklenirken hata oluştu: " + err.message });
+    }
+});
+
 // 📌 Sevk Listesi API Endpoint'i (GET)
 app.get('/api/referrals', async (req, res) => {
     try {
