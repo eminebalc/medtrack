@@ -182,6 +182,14 @@ async function runInitialQueries(pool) {
                         ALTER TABLE med.Examinations ADD FitnessStatus NVARCHAR(50) NULL DEFAULT N'Elverişlidir';
                 END
 
+                IF EXISTS (SELECT 1 FROM sys.tables WHERE object_id = OBJECT_ID('med.Patients'))
+                BEGIN
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Patients') AND name = 'ExaminationDate')
+                        ALTER TABLE med.Patients ADD ExaminationDate DATE NULL;
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Patients') AND name = 'NextExaminationDate')
+                        ALTER TABLE med.Patients ADD NextExaminationDate DATE NULL;
+                END
+
                 IF OBJECT_ID('med.OccupationalDiseases', 'U') IS NULL
                 BEGIN
                     CREATE TABLE med.OccupationalDiseases (
@@ -1691,28 +1699,42 @@ app.post('/api/examinations', async (req, res) => {
             queryStr = `
                 INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus, DoctorName)
                 VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus, @DoctorName);
+                SELECT SCOPE_IDENTITY() AS ExaminationId;
             `;
         } else {
             queryStr = `
                 INSERT INTO med.Examinations (PatientId, ExaminationType, ExaminationDate, NextExaminationDate, WorkRestrictions, FitnessStatus, ResultStatus)
                 VALUES (@PatientId, @ExaminationType, @ExaminationDate, @NextExaminationDate, @WorkRestrictions, @FitnessStatus, @ResultStatus);
+                SELECT SCOPE_IDENTITY() AS ExaminationId;
             `;
         }
 
-        queryStr += `
-            UPDATE med.Patients
-            SET ExaminationDate = CASE WHEN @ExaminationDate >= ISNULL(ExaminationDate, '1900-01-01') THEN @ExaminationDate ELSE ExaminationDate END,
-                NextExaminationDate = CASE WHEN @NextExaminationDate IS NOT NULL AND (@NextExaminationDate >= ISNULL(NextExaminationDate, '1900-01-01')) THEN @NextExaminationDate ELSE NextExaminationDate END
-            WHERE PatientId = @PatientId;
+        const insertResult = await request.query(queryStr);
+        const newExamId = insertResult.recordset[0].ExaminationId;
 
-            SELECT SCOPE_IDENTITY() AS ExaminationId;
-        `;
+        // Hastanın kartındaki muayene tarihlerini güvenli şekilde güncelle
+        try {
+            const hasExamDateCol = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Patients') AND name = 'ExaminationDate'");
+            const hasNextDateCol = await pool.request().query("SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Patients') AND name = 'NextExaminationDate'");
 
-        const result = await request.query(queryStr);
+            let updateParts = [];
+            if (hasExamDateCol.recordset.length > 0) updateParts.push("ExaminationDate = CASE WHEN @ExaminationDate >= ISNULL(ExaminationDate, '1900-01-01') THEN @ExaminationDate ELSE ExaminationDate END");
+            if (hasNextDateCol.recordset.length > 0) updateParts.push("NextExaminationDate = CASE WHEN @NextExaminationDate IS NOT NULL AND (@NextExaminationDate >= ISNULL(NextExaminationDate, '1900-01-01')) THEN @NextExaminationDate ELSE NextExaminationDate END");
+
+            if (updateParts.length > 0) {
+                const upReq = pool.request();
+                upReq.input('PatientId', sql.Int, parseInt(PatientId));
+                upReq.input('ExaminationDate', sql.Date, ExaminationDate || new Date().toISOString().slice(0, 10));
+                upReq.input('NextExaminationDate', sql.Date, NextExaminationDate || null);
+                await upReq.query(`UPDATE med.Patients SET ${updateParts.join(', ')} WHERE PatientId = @PatientId;`);
+            }
+        } catch (pErr) {
+            console.warn("Hasta kartı güncelleme uyarısı:", pErr.message);
+        }
 
         return res.status(201).json({
             message: "Muayene kaydı başarıyla oluşturuldu.",
-            ExaminationId: result.recordset[0].ExaminationId
+            ExaminationId: newExamId
         });
     } catch (err) {
         console.error("POST /api/examinations SQL Hatası:", err.message);
