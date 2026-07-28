@@ -1613,7 +1613,7 @@ app.get('/api/examinations', async (req, res) => {
                 N'Dr. Ahmet Yılmaz' AS DoctorName,
                 CONVERT(VARCHAR(10), e.CreatedAt, 104) AS CreatedAt
             FROM med.Examinations e
-            LEFT JOIN med.Patients p ON e.PatientId = p.PatientId
+            INNER JOIN med.Patients p ON e.PatientId = p.PatientId
             ORDER BY e.ExaminationId DESC;
         `);
         return res.json(result.recordset || []);
