@@ -66,13 +66,13 @@
             "table-data": ["Inter"]
           },
           fontSize: {
-            "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
-            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
             "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
             "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+            "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
             "table-data": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
-            "display": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-            "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
+            "display": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
           }
         }
       }
@@ -365,22 +365,26 @@
           </div>
         </section>
 
-        <!-- Kritik Notlar Kartı -->
-        <section class="bg-error-container/20 border border-error/20 rounded-xl p-5 clinical-shadow">
-          <div class="flex items-center gap-2 mb-3 text-error">
-            <span class="material-symbols-outlined text-lg">priority_high</span>
-            <h5 class="font-bold text-sm">Kritik Notlar</h5>
+        <!-- 📌 İNTERAKTİF KRİTİK DOKTOR NOTLARI KARTI -->
+        <section class="bg-error-container/20 border border-error/30 rounded-xl p-5 clinical-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2 text-error">
+              <span class="material-symbols-outlined text-lg">priority_high</span>
+              <h5 class="font-bold text-sm">Kritik Doktor Notları</h5>
+            </div>
+            <span id="critical-notes-count" class="bg-error text-white text-[10px] font-bold px-2 py-0.5 rounded-full">0</span>
           </div>
-          <ul class="space-y-2.5 text-xs">
-            <li class="flex gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-error mt-1.5 shrink-0"></span>
-              <p class="text-on-surface-variant">Depo bölümündeki artan bel ağrısı şikayetleri için ergonomi eğitimi planlanmalı.</p>
-            </li>
-            <li class="flex gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-error mt-1.5 shrink-0"></span>
-              <p class="text-on-surface-variant">Lojistik personeli A.Y. tansiyon takibi yarın sabah tekrarlanacak.</p>
-            </li>
-          </ul>
+
+          <!-- Doktor Notu Ekleme Formu -->
+          <form id="add-critical-note-form" class="flex gap-2 mb-3.5">
+            <input id="new-doctor-note-input" type="text" required placeholder="Yeni doktor notu yazın..." class="flex-1 bg-surface-container-lowest border border-error/30 rounded-lg px-3 py-1.5 text-xs focus:ring-2 focus:ring-error outline-none"/>
+            <button type="submit" class="bg-error text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-700 active:scale-95 transition-all shrink-0 flex items-center gap-1 shadow-xs">
+              <span class="material-symbols-outlined text-sm">add</span> Not Ekle
+            </button>
+          </form>
+
+          <!-- Dynamic Notes List Container -->
+          <div id="doctor-notes-list" class="space-y-2.5 max-h-52 overflow-y-auto custom-scrollbar"></div>
         </section>
 
       </aside>
@@ -483,10 +487,73 @@
   let allVisits = [];
   let currentTimeFilter = 'today';
 
+  // 📌 Doktor Notları Mantığı (Local Storage + Dinamik Liste)
+  let doctorNotes = JSON.parse(localStorage.getItem('medtrack_doctor_critical_notes')) || [
+    { id: 1, text: "Depo bölümündeki artan bel ağrısı şikayetleri için ergonomi eğitimi planlanmalı.", date: "Bugün, 08:30" },
+    { id: 2, text: "Lojistik personeli A.Y. tansiyon takibi yarın sabah tekrarlanacak.", date: "Bugün, 09:00" }
+  ];
+
   document.addEventListener('DOMContentLoaded', () => {
     loadInfirmaryVisits();
     setupSearchFilters();
+    renderDoctorNotes();
+    setupDoctorNotesForm();
   });
+
+  function renderDoctorNotes() {
+    const listEl = document.getElementById('doctor-notes-list');
+    const countEl = document.getElementById('critical-notes-count');
+    if (countEl) countEl.innerText = doctorNotes.length;
+
+    if (!listEl) return;
+
+    if (doctorNotes.length === 0) {
+      listEl.innerHTML = '<p class="text-xs text-secondary text-center py-3 bg-surface-container-lowest rounded-lg border border-outline-variant/40">Henüz doktor notu eklenmedi.</p>';
+      return;
+    }
+
+    listEl.innerHTML = doctorNotes.map(n => `
+      <div class="p-2.5 bg-surface-container-lowest border-l-4 border-error rounded-r-lg text-xs flex justify-between items-start gap-2 shadow-xs group fade-in">
+        <div class="flex-1">
+          <p class="text-on-surface font-medium leading-snug">${n.text}</p>
+          <span class="text-[10px] text-secondary mt-1 block font-semibold">${n.date || 'Bugün'}</span>
+        </div>
+        <button onclick="deleteDoctorNote(${n.id})" class="text-secondary hover:text-error transition-colors p-0.5 opacity-60 group-hover:opacity-100" title="Notu Sil">
+          <span class="material-symbols-outlined text-sm">close</span>
+        </button>
+      </div>
+    `).join('');
+  }
+
+  function setupDoctorNotesForm() {
+    const form = document.getElementById('add-critical-note-form');
+    if (!form) return;
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('new-doctor-note-input');
+      const text = input.value.trim();
+
+      if (!text) return;
+
+      const newNote = {
+        id: Date.now(),
+        text: text,
+        date: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' - Bugün'
+      };
+
+      doctorNotes.unshift(newNote);
+      localStorage.setItem('medtrack_doctor_critical_notes', JSON.stringify(doctorNotes));
+      input.value = '';
+      renderDoctorNotes();
+    });
+  }
+
+  function deleteDoctorNote(id) {
+    doctorNotes = doctorNotes.filter(n => n.id !== id);
+    localStorage.setItem('medtrack_doctor_critical_notes', JSON.stringify(doctorNotes));
+    renderDoctorNotes();
+  }
 
   async function loadInfirmaryVisits() {
     const tbody = document.getElementById('visits-table-body');
@@ -606,11 +673,9 @@
     }
 
     tbody.innerHTML = list.map(v => {
-      // Initials calculation for avatar
       const nameParts = (v.EmployeeName || 'A Y').trim().split(' ');
       const initials = (nameParts[0][0] + (nameParts.length > 1 ? nameParts[nameParts.length - 1][0] : '')).toUpperCase();
 
-      // Status badge styling
       const statusUpper = (v.Status || 'TAMAMLANDI').toUpperCase();
       let badgeHTML = '';
       if (statusUpper === 'MÜŞAHEDE') {
@@ -638,7 +703,6 @@
           <td class="px-6 py-4 text-table-data text-on-surface-variant font-mono">${v.VisitTime || '-'}</td>
           <td class="px-6 py-4">${badgeHTML}</td>
           
-          <!-- 📌 GELİŞTİRME: İşlemler / 3 Nokta Aksiyon Sütunu -->
           <td class="px-6 py-4 text-right">
             <div class="flex items-center justify-end gap-1">
               <button onclick="openDetailModal(${v.VisitID})" class="p-1 hover:bg-surface-container-high rounded text-secondary hover:text-primary transition-colors" title="Detayları Gör">
@@ -661,7 +725,6 @@
     document.getElementById('header-search-input')?.addEventListener('input', applyFilters);
   }
 
-  // Form submit: Hızlı Kayıt
   document.getElementById('quick-visit-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const payload = {
