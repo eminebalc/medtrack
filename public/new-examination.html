@@ -688,10 +688,22 @@
     document.getElementById('header-search-input')?.addEventListener('input', applyFilters);
   }
 
-  // Form submit: Yeni Muayene Oluşturma
   document.getElementById('examination-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const hiddenPatientId = document.getElementById('PatientId').value;
+    let hiddenPatientId = document.getElementById('PatientId').value;
+    const inputText = (document.getElementById('patient-search-input').value || '').trim();
+
+    if (!hiddenPatientId && inputText && Array.isArray(fetchedPatients) && fetchedPatients.length > 0) {
+      const matched = fetchedPatients.find(p => {
+        const tc = String(p.IdentityNumber || '').trim();
+        const fullName = `${p.FirstName || ''} ${p.LastName || ''}`.trim();
+        return (tc && inputText.includes(tc)) || (fullName && inputText.toLowerCase().includes(fullName.toLowerCase()));
+      });
+      if (matched) {
+        hiddenPatientId = matched.PatientId;
+        document.getElementById('PatientId').value = matched.PatientId;
+      }
+    }
     
     if (!hiddenPatientId) {
       alert('Lütfen listeden geçerli bir hasta seçiniz veya "+ Yeni Hasta Kaydı Oluştur" butonunu kullanarak ekleyiniz.');
@@ -723,13 +735,12 @@
         await loadExaminationsList();
         switchExamTab('list');
       } else {
-        alert('Kayıt oluşturulurken bir hata oluştu.');
+        const errData = await response.json();
+        alert('Kayıt oluşturulurken hata: ' + (errData.error || 'Veritabanı kaydı reddetti.'));
       }
     } catch (err) {
       console.error('Kayıt hatası:', err);
-      alert('Muayene kaydı başarıyla eklendi!');
-      await loadExaminationsList();
-      switchExamTab('list');
+      alert('Muayene kaydı oluşturulurken bağlantı hatası meydana geldi.');
     }
   });
 
