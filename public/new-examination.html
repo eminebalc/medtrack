@@ -190,9 +190,12 @@
 
                 <input type="hidden" id="PatientId" name="PatientId" required>
                 <div class="relative">
-                  <input id="patient-search-input" list="patients-list" class="w-full border border-outline-variant rounded-lg p-3 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="TC Kimlik No veya İsim yazarak seçin..." required/>
+                  <input id="patient-search-input" list="patients-list" class="w-full border border-outline-variant rounded-lg p-3 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="TC Kimlik No veya İsim yazarak listeden seçin..." required/>
                   <datalist id="patients-list"></datalist>
                 </div>
+                <p id="patient-select-feedback" class="text-[11px] text-tertiary font-bold hidden flex items-center gap-1 mt-1">
+                  <span class="material-symbols-outlined text-sm">check_circle</span> Seçilen Hasta: <span id="selected-patient-name-display"></span>
+                </p>
               </div>
 
               <!-- Row 2: Type and Date -->
@@ -202,8 +205,8 @@
                     <span class="material-symbols-outlined text-base">medical_services</span> Muayene Türü *
                   </label>
                   <select id="ExaminationType" name="ExaminationType" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none">
-                    <option value="İşe Giriş Muayenesi">İşe Giriş Muayenesi</option>
                     <option value="Periyodik Muayene">Periyodik Muayene</option>
+                    <option value="İşe Giriş Muayenesi">İşe Giriş Muayenesi</option>
                     <option value="Adli Muayene">Adli Muayene</option>
                     <option value="Kontrol Muayenesi">Kontrol Muayenesi</option>
                   </select>
@@ -372,11 +375,12 @@
   let allExaminations = [];
   let fetchedPatients = [];
 
-  document.addEventListener('DOMContentLoaded', () => {
-    loadExaminationsList();
-    loadPatientsForDatalist();
+  document.addEventListener('DOMContentLoaded', async () => {
+    await loadExaminationsList();
+    await loadPatientsForDatalist();
     setupFilters();
     initFormDates();
+    checkUrlParameters();
   });
 
   function switchExamTab(tab) {
@@ -423,6 +427,36 @@
     });
   }
 
+  function checkUrlParameters() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const pid = urlParams.get('patientId') || urlParams.get('pid');
+    if (pid && fetchedPatients.length > 0) {
+      const found = fetchedPatients.find(p => String(p.PatientId) === String(pid));
+      if (found) {
+        selectPatientForExam(found);
+      }
+    }
+  }
+
+  function selectPatientForExam(patient) {
+    const hiddenPatientId = document.getElementById('PatientId');
+    const patientInput = document.getElementById('patient-search-input');
+    const feedback = document.getElementById('patient-select-feedback');
+    const nameDisplay = document.getElementById('selected-patient-name-display');
+
+    hiddenPatientId.value = patient.PatientId;
+    const tc = patient.IdentityNumber || '';
+    const name = `${patient.FirstName || ''} ${patient.LastName || ''}`.trim();
+    patientInput.value = `${tc} - ${name} (${patient.Department || 'Belirtilmedi'})`;
+
+    if (feedback && nameDisplay) {
+      nameDisplay.innerText = `${name} (TC: ${tc || '-'})`;
+      feedback.classList.remove('hidden');
+    }
+
+    switchExamTab('new');
+  }
+
   async function loadExaminationsList() {
     const tbody = document.getElementById('examinations-table-body');
     tbody.innerHTML = `
@@ -456,6 +490,8 @@
     const patientInput = document.getElementById('patient-search-input');
     const hiddenPatientId = document.getElementById('PatientId');
     const datalist = document.getElementById('patients-list');
+    const feedback = document.getElementById('patient-select-feedback');
+    const nameDisplay = document.getElementById('selected-patient-name-display');
 
     try {
       const res = await fetch('/api/hastalar');
@@ -465,7 +501,7 @@
           datalist.innerHTML = fetchedPatients.map(p => {
             const tc = p.IdentityNumber || '';
             const name = `${p.FirstName || ''} ${p.LastName || ''}`.trim();
-            return `<option data-id="${p.PatientId}" value="${tc} - ${name} (${p.Department || 'Departman Belirtilmedi'})"></option>`;
+            return `<option data-id="${p.PatientId}" value="${tc} - ${name} (${p.Department || 'Belirtilmedi'})"></option>`;
           }).join('');
         }
       }
@@ -474,16 +510,36 @@
     }
 
     patientInput.addEventListener('input', (e) => {
-      const val = e.target.value;
+      const val = (e.target.value || '').trim();
+      if (!val) {
+        hiddenPatientId.value = '';
+        feedback?.classList.add('hidden');
+        return;
+      }
+
       const found = fetchedPatients.find(p => {
-        const tc = p.IdentityNumber || '';
+        const tc = String(p.IdentityNumber || '').trim();
         const name = `${p.FirstName || ''} ${p.LastName || ''}`.trim();
-        return val.includes(tc) || `${tc} - ${name}` === val;
+        const fullStr = `${tc} - ${name} (${p.Department || 'Belirtilmedi'})`;
+
+        if (String(p.PatientId) === val) return true;
+        if (tc && val === tc) return true;
+        if (tc && val.startsWith(tc)) return true;
+        if (name && val.toLowerCase() === name.toLowerCase()) return true;
+        if (val === fullStr) return true;
+
+        return false;
       });
+
       if (found) {
         hiddenPatientId.value = found.PatientId;
+        if (feedback && nameDisplay) {
+          nameDisplay.innerText = `${found.FirstName || ''} ${found.LastName || ''} (TC: ${found.IdentityNumber || '-'})`;
+          feedback.classList.remove('hidden');
+        }
       } else {
         hiddenPatientId.value = '';
+        feedback?.classList.add('hidden');
       }
     });
   }
@@ -519,11 +575,16 @@
         const newPatientId = result.PatientId;
         closeModal('quick-add-patient-modal');
 
-        // Reload patients datalist and select new patient immediately!
         await loadPatientsForDatalist();
-        document.getElementById('PatientId').value = newPatientId;
-        document.getElementById('patient-search-input').value = `${payload.IdentityNumber || ''} - ${payload.FirstName} ${payload.LastName} (${payload.Department})`;
-        document.getElementById('ExaminationType').value = 'İşe Giriş Muayenesi';
+        const newPatientObj = fetchedPatients.find(x => String(x.PatientId) === String(newPatientId)) || {
+          PatientId: newPatientId,
+          FirstName: payload.FirstName,
+          LastName: payload.LastName,
+          IdentityNumber: payload.IdentityNumber,
+          Department: payload.Department
+        };
+
+        selectPatientForExam(newPatientObj);
       } else {
         const errData = await res.json();
         errEl.innerText = errData.error || 'Hasta kaydı eklenemedi.';
@@ -657,6 +718,7 @@
       if (response.ok) {
         alert('Muayene kaydı veritabanına başarıyla eklendi!');
         document.getElementById('examination-form').reset();
+        document.getElementById('patient-select-feedback')?.classList.add('hidden');
         initFormDates();
         await loadExaminationsList();
         switchExamTab('list');
