@@ -122,10 +122,17 @@ BEGIN
         HasMusculoskeletal BIT DEFAULT 0,
         HasPsychiatric BIT DEFAULT 0,
         HasDisability BIT DEFAULT 0,
+        IsPregnant BIT DEFAULT 0,
         SmokerStatus NVARCHAR(100) NULL,
         AlcoholStatus NVARCHAR(100) NULL,
         Allergies NVARCHAR(MAX) NULL,
         RegularMedications NVARCHAR(MAX) NULL,
+        DisabilityNotes NVARCHAR(MAX) NULL,
+        PastSurgeries NVARCHAR(MAX) NULL,
+        PreviousJobsHazard NVARCHAR(MAX) NULL,
+        VaccinationHistory NVARCHAR(MAX) NULL,
+        FamilyHistory NVARCHAR(MAX) NULL,
+        PregnancyNotes NVARCHAR(MAX) NULL,
         UpdatedAt DATETIME DEFAULT GETDATE()
     );
 END
@@ -157,33 +164,7 @@ BEGIN
 END
 GO
 
--- 9. PRESCRIPTIONS (Reçeteler)
-IF OBJECT_ID('med.Prescriptions', 'U') IS NULL
-BEGIN
-    CREATE TABLE med.Prescriptions (
-        PrescriptionId INT IDENTITY(1,1) PRIMARY KEY,
-        PatientId INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
-        DoctorUserId INT NULL FOREIGN KEY REFERENCES med.Users(UserId),
-        VisitDate DATETIME DEFAULT GETDATE(),
-        Complaint NVARCHAR(MAX) NULL,
-        Treatment NVARCHAR(MAX) NULL,
-        RestDays INT DEFAULT 0
-    );
-END
-GO
 
--- 10. PRESCRIPTIONDETAILS (Reçete Detayları)
-IF OBJECT_ID('med.PrescriptionDetails', 'U') IS NULL
-BEGIN
-    CREATE TABLE med.PrescriptionDetails (
-        PrescriptionDetailID INT IDENTITY(1,1) PRIMARY KEY,
-        PrescriptionID INT NOT NULL FOREIGN KEY REFERENCES med.Prescriptions(PrescriptionId),
-        MedicineID INT NOT NULL FOREIGN KEY REFERENCES med.Medicines(MedicineID),
-        Dosage NVARCHAR(50) NULL,
-        UsageInstructions NVARCHAR(250) NULL
-    );
-END
-GO
 
 -- 11. WORKACCIDENTS (İş Kazaları)
 IF OBJECT_ID('med.WorkAccidents', 'U') IS NULL
@@ -217,7 +198,8 @@ BEGIN
         DocumentId INT IDENTITY(1,1) PRIMARY KEY,
         PatientId INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
         ExaminationId INT NULL FOREIGN KEY REFERENCES med.Examinations(ExaminationId),
-        DocumentName NVARCHAR(150) NOT NULL,
+        DocumentName NVARCHAR(255) NOT NULL,
+        DocumentType NVARCHAR(100) NULL,
         FilePath NVARCHAR(500) NULL,
         UploadedDate DATETIME DEFAULT GETDATE()
     );

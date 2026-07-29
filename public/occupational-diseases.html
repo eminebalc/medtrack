@@ -1,13 +1,16 @@
 <!DOCTYPE html>
 <html class="light" lang="tr">
+
 <head>
-  <meta charset="utf-8"/>
-  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
   <title>MedTrack OHS | Meslek Hastalıkları Takibi</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
-  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap"
+    rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+
   <script id="tailwind-config">
     tailwind.config = {
       darkMode: "class",
@@ -66,507 +69,609 @@
             "table-data": ["Inter"]
           },
           fontSize: {
-            "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}],
-            "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
-            "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
-            "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
-            "table-data": ["13px", {"lineHeight": "18px", "fontWeight": "400"}],
-            "display": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
-            "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}]
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "table-data": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "display": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
           }
         }
       }
     }
   </script>
   <style>
-    body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; color: #191c1e; }
-    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; vertical-align: middle; }
-    .custom-scrollbar::-webkit-scrollbar { width: 6px; }
-    .custom-scrollbar::-webkit-scrollbar-thumb { background: #c2c6d4; border-radius: 10px; }
-    .clinical-shadow { box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.05); }
-    .case-table tr:hover { background-color: #f8fafc; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-    .fade-in { animation: fadeIn .2s ease-out; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f7f9fb;
+      color: #191c1e;
+    }
+
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #c2c6d4;
+      border-radius: 10px;
+    }
+
+    .clinical-shadow {
+      box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .case-table tr:hover {
+      background-color: #f8fafc;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(4px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeIn .2s ease-out;
+    }
   </style>
   <script src="/js/sidebar.js"></script>
 </head>
+
 <body class="bg-background text-on-surface min-h-screen flex overflow-hidden">
 
-<!-- Unified Sidebar Navigation dynamically rendered via sidebar.js -->
-<aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0"></aside>
+  <!-- Unified Sidebar Navigation dynamically rendered via sidebar.js -->
+  <aside id="main-sidebar"
+    class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0">
+  </aside>
 
-<!-- Mobile Sidebar Overlay -->
-<div id="sidebar-overlay" onclick="window.toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
+  <!-- Mobile Sidebar Overlay -->
+  <div id="sidebar-overlay" onclick="window.toggleSidebar()"
+    class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
 
-<!-- Main Content Area -->
-<div class="flex-1 flex flex-col h-screen overflow-hidden ml-0 lg:ml-64">
-  
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 flex justify-between items-center px-6 h-14 w-full bg-surface-container-lowest border-b border-outline-variant">
-    <div class="flex items-center gap-3 flex-1">
-      <button onclick="window.toggleSidebar()" class="lg:hidden text-primary p-1.5 rounded-lg hover:bg-surface-container-high transition-colors" title="Menü Aç">
-        <span class="material-symbols-outlined text-2xl">menu</span>
-      </button>
-      <div class="relative w-full max-w-md">
-        <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
-        <input id="header-search-input" class="w-full bg-surface-container-low border border-outline-variant/60 rounded-full py-1.5 pl-9 pr-4 text-xs focus:ring-2 focus:ring-primary outline-none" placeholder="Hızlı vaka, hasta veya tanı ara..." type="text"/>
-      </div>
-    </div>
-    
-    <div class="flex items-center gap-4">
-      <button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors relative" title="Bildirimler">
-        <span class="material-symbols-outlined">notifications</span>
-        <span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
-      </button>
-      <button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Ayarlar">
-        <span class="material-symbols-outlined">settings</span>
-      </button>
-      <div class="h-6 w-[1px] bg-outline-variant/60 mx-1"></div>
-      <div class="flex items-center gap-2 cursor-pointer hover:bg-surface-container-low p-1 pr-2 rounded-full transition-colors">
-        <div class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center font-bold text-xs">
-          SY
-        </div>
-        <div class="text-right hidden sm:block">
-          <p class="font-bold text-xs text-on-surface leading-tight">Dr. Selim Yılmaz</p>
-          <p class="text-[10px] text-secondary leading-tight">İşyeri Hekimi</p>
+  <!-- Main Content Area -->
+  <div class="flex-1 flex flex-col h-screen overflow-hidden ml-0 lg:ml-64">
+
+    <!-- Top Navigation Header -->
+    <header
+      class="sticky top-0 z-40 flex justify-between items-center px-6 h-14 w-full bg-surface-container-lowest border-b border-outline-variant">
+      <div class="flex items-center gap-3 flex-1">
+        <button onclick="window.toggleSidebar()"
+          class="lg:hidden text-primary p-1.5 rounded-lg hover:bg-surface-container-high transition-colors"
+          title="Menü Aç">
+          <span class="material-symbols-outlined text-2xl">menu</span>
+        </button>
+        <div class="relative w-full max-w-md">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+          <input id="header-search-input"
+            class="w-full bg-surface-container-low border border-outline-variant/60 rounded-full py-1.5 pl-9 pr-4 text-xs focus:ring-2 focus:ring-primary outline-none"
+            placeholder="Hızlı vaka, hasta veya tanı ara..." type="text" />
         </div>
       </div>
-    </div>
-  </header>
 
-  <!-- Page Content Canvas (Main Container) -->
-  <main class="flex-1 overflow-y-auto p-4 lg:p-6 bg-surface-bright flex flex-col gap-6 custom-scrollbar">
-    
-    <!-- Page Header Title & Actions -->
-    <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-      <div>
-        <h2 class="font-bold text-xl text-primary flex items-center gap-2">
-          <span class="material-symbols-outlined text-2xl" style="font-variation-settings: 'FILL' 1;">coronavirus</span>
-          <span>Meslek Hastalıkları Takibi</span>
-        </h2>
-        <p class="text-xs text-secondary mt-0.5">
-          İşyerindeki mesleki maruziyet risklerini, tanıları ve vaka süreçlerini yönetin.
-        </p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="exportCSV()" class="flex items-center gap-1.5 px-3.5 py-2 border border-outline-variant text-primary rounded-lg text-xs font-bold hover:bg-primary/5 transition-colors">
-          <span class="material-symbols-outlined text-base">download</span>
-          <span>Rapor Dışa Aktar</span>
+      <div class="flex items-center gap-4">
+        <button
+          class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors relative"
+          title="Bildirimler">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
         </button>
-        <button onclick="openOccModal()" class="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-lg text-xs font-bold shadow-sm hover:bg-primary-container active:scale-95 transition-all">
-          <span class="material-symbols-outlined text-base">add</span>
-          <span>Yeni Vaka Kaydı</span>
+        <button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors"
+          title="Ayarlar">
+          <span class="material-symbols-outlined">settings</span>
         </button>
-      </div>
-    </section>
-
-    <!-- Summary Cards (İnteraktif Filtreli İstatistik Kartları) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      
-      <!-- Card 1: Toplam Vaka -->
-      <div id="card-total-box" onclick="setOccCardFilter('all')" class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary/20 hover:border-primary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
-        <div class="flex justify-between items-start">
-          <span class="text-on-surface-variant font-bold text-xs uppercase tracking-wider">Toplam Vaka</span>
-          <div class="p-2 bg-primary/10 text-primary rounded-lg group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-lg">medical_services</span>
+        <div class="h-6 w-[1px] bg-outline-variant/60 mx-1"></div>
+        <div
+          class="flex items-center gap-2 cursor-pointer hover:bg-surface-container-low p-1 pr-2 rounded-full transition-colors">
+          <div
+            class="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center font-bold text-xs">
+            SY
+          </div>
+          <div class="text-right hidden sm:block">
+            <p class="font-bold text-xs text-on-surface leading-tight">Dr. Selim Yılmaz</p>
+            <p class="text-[10px] text-secondary leading-tight">İşyeri Hekimi</p>
           </div>
         </div>
-        <div class="mt-2">
-          <div class="flex items-baseline gap-2">
-            <span id="stat-total-cases" class="text-3xl font-black text-primary">0</span>
-            <span class="text-xs text-secondary font-semibold">Kayıtlı Vaka</span>
-          </div>
-          <button onclick="event.stopPropagation(); setOccCardFilter('all');" class="mt-3 w-full flex items-center justify-between text-xs font-bold text-primary hover:underline pt-2 border-t border-outline-variant/40">
-            <span>Detayları Gör</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
+      </div>
+    </header>
+
+    <!-- Page Content Canvas (Main Container) -->
+    <main class="flex-1 overflow-y-auto p-4 lg:p-6 bg-surface-bright flex flex-col gap-6 custom-scrollbar">
+
+      <!-- Page Header Title & Actions -->
+      <section class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h2 class="font-bold text-xl text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined text-2xl"
+              style="font-variation-settings: 'FILL' 1;">coronavirus</span>
+            <span>Meslek Hastalıkları Takibi</span>
+          </h2>
+          <p class="text-xs text-secondary mt-0.5">
+            İşyerindeki mesleki maruziyet risklerini, tanıları ve vaka süreçlerini yönetin.
+          </p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="exportCSV()"
+            class="flex items-center gap-1.5 px-3.5 py-2 border border-outline-variant text-primary rounded-lg text-xs font-bold hover:bg-primary/5 transition-colors">
+            <span class="material-symbols-outlined text-base">download</span>
+            <span>Rapor Dışa Aktar</span>
+          </button>
+          <button onclick="openOccModal()"
+            class="flex items-center gap-1.5 px-4 py-2 bg-primary text-white rounded-lg text-xs font-bold shadow-sm hover:bg-primary-container active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-base">add</span>
+            <span>Yeni Vaka Kaydı</span>
           </button>
         </div>
-      </div>
+      </section>
 
-      <!-- Card 2: Yüksek Riskli Çalışanlar -->
-      <div id="card-highrisk-box" onclick="setOccCardFilter('highrisk')" class="cursor-pointer bg-error-container/40 p-5 rounded-xl border-2 border-error/30 hover:border-error flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
-        <div class="flex justify-between items-start">
-          <span class="text-on-error-container font-bold text-xs uppercase tracking-wider flex items-center gap-1">
-            <span class="material-symbols-outlined text-sm">warning</span> Yüksek Riskli Çalışanlar
-          </span>
-          <div class="p-2 bg-error/10 text-error rounded-lg group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-lg">error_medication</span>
-          </div>
-        </div>
-        <div class="mt-2">
-          <div class="flex items-baseline gap-2">
-            <span id="stat-high-risk" class="text-3xl font-black text-error">0</span>
-            <span class="text-xs text-on-error-container font-semibold">Risk Altındaki Çalışan</span>
-          </div>
-          <button onclick="event.stopPropagation(); setOccCardFilter('highrisk');" class="mt-3 w-full flex items-center justify-between text-xs font-bold text-error hover:underline pt-2 border-t border-error/20">
-            <span>Detayları Gör</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </button>
-        </div>
-      </div>
+      <!-- Summary Cards (İnteraktif Filtreli İstatistik Kartları) -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
-      <!-- Card 3: Yeni Tanılar -->
-      <div id="card-new-box" onclick="setOccCardFilter('new')" class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-300 hover:border-amber-500 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
-        <div class="flex justify-between items-start">
-          <span class="text-on-surface-variant font-bold text-xs uppercase tracking-wider">Yeni Tanılar</span>
-          <div class="p-2 bg-amber-500/10 text-amber-700 rounded-lg group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-lg">new_releases</span>
-          </div>
-        </div>
-        <div class="mt-2">
-          <div class="flex items-baseline gap-2">
-            <span id="stat-new-diagnoses" class="text-3xl font-black text-on-surface">0</span>
-            <span class="text-xs text-secondary font-semibold">Son 30 Gün Tanı</span>
-          </div>
-          <button onclick="event.stopPropagation(); setOccCardFilter('new');" class="mt-3 w-full flex items-center justify-between text-xs font-bold text-amber-800 hover:underline pt-2 border-t border-outline-variant/40">
-            <span>Detayları Gör</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Card 4: Tedavi / Rehabilitasyon -->
-      <div id="card-rehab-box" onclick="setOccCardFilter('rehab')" class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-tertiary/20 hover:border-tertiary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
-        <div class="flex justify-between items-start">
-          <span class="text-on-surface-variant font-bold text-xs uppercase tracking-wider">Tedavi / Rehabilitasyon</span>
-          <div class="p-2 bg-tertiary/10 text-tertiary rounded-lg group-hover:scale-110 transition-transform">
-            <span class="material-symbols-outlined text-lg">task_alt</span>
-          </div>
-        </div>
-        <div class="mt-2">
-          <div class="flex items-baseline gap-2">
-            <span id="stat-rehab-count" class="text-3xl font-black text-tertiary">0</span>
-            <span class="text-xs text-secondary font-semibold">Tamamlanan Süreç</span>
-          </div>
-          <button onclick="event.stopPropagation(); setOccCardFilter('rehab');" class="mt-3 w-full flex items-center justify-between text-xs font-bold text-tertiary hover:underline pt-2 border-t border-outline-variant/40">
-            <span>Detayları Gör</span>
-            <span class="material-symbols-outlined text-sm">arrow_forward</span>
-          </button>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- Filter Pills / Active Status Bar -->
-    <div class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant flex flex-wrap items-center justify-between gap-3 shadow-xs">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-bold text-secondary uppercase tracking-wider mr-1">Filtrele:</span>
-        
-        <button id="tab-occ-all" onclick="setOccCardFilter('all')" class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-white transition-all flex items-center gap-1.5 shadow-xs">
-          <span class="material-symbols-outlined text-sm">medical_services</span> Tüm Vakalar (<span id="pill-count-all">0</span>)
-        </button>
-
-        <button id="tab-occ-highrisk" onclick="setOccCardFilter('highrisk')" class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-error hover:bg-error-container/40 transition-all flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-error">warning</span> Yüksek Riskli (<span id="pill-count-highrisk">0</span>)
-        </button>
-
-        <button id="tab-occ-new" onclick="setOccCardFilter('new')" class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-amber-800 hover:bg-amber-100 transition-all flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-amber-700">new_releases</span> Yeni Tanılar (<span id="pill-count-new">0</span>)
-        </button>
-
-        <button id="tab-occ-rehab" onclick="setOccCardFilter('rehab')" class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-tertiary hover:bg-tertiary-fixed/40 transition-all flex items-center gap-1.5">
-          <span class="material-symbols-outlined text-sm text-tertiary">task_alt</span> Tedavi / Rehab (<span id="pill-count-rehab">0</span>)
-        </button>
-      </div>
-
-      <div class="text-xs font-semibold text-secondary hidden sm:block">
-        Filtre: <span class="font-bold text-primary" id="occ-active-filter-text">Tüm Vakalar</span>
-      </div>
-    </div>
-
-    <!-- Main Content Row (Split View Layout) -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      
-      <!-- Vaka Takip Listesi Table (Left 8 Cols / 70%) -->
-      <div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden clinical-shadow flex flex-col">
-        
-        <!-- Table Controls Header -->
-        <div class="p-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3 bg-surface-container-low/40">
-          <div class="flex items-center gap-2">
-            <h3 class="font-bold text-sm text-primary flex items-center gap-1.5">
-              <span class="material-symbols-outlined text-base">format_list_bulleted</span> Vaka Takip Listesi
-            </h3>
-            <span id="table-badge-count" class="text-[11px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">0 Kayıt</span>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <div class="relative min-w-[200px]">
-              <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-xs">search</span>
-              <input id="table-search-input" type="text" placeholder="İsim, TCKN veya tanı ara..." class="w-full pl-8 pr-3 py-1.5 bg-surface border border-outline-variant/60 rounded-lg text-xs focus:ring-2 focus:ring-primary outline-none"/>
+        <!-- Card 1: Toplam Vaka -->
+        <div id="card-total-box" onclick="setOccCardFilter('all')"
+          class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary/20 hover:border-primary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <span class="text-on-surface-variant font-bold text-xs uppercase tracking-wider">Toplam Vaka</span>
+            <div class="p-2 bg-primary/10 text-primary rounded-lg group-hover:scale-110 transition-transform">
+              <span class="material-symbols-outlined text-lg">medical_services</span>
             </div>
-
-            <button onclick="loadOccupationalDiseases()" class="p-1.5 border border-outline-variant rounded-lg hover:bg-surface-container transition-colors" title="Yenile">
-              <span class="material-symbols-outlined text-base text-on-surface-variant">refresh</span>
+          </div>
+          <div class="mt-2">
+            <div class="flex items-baseline gap-2">
+              <span id="stat-total-cases" class="text-3xl font-black text-primary">0</span>
+              <span class="text-xs text-secondary font-semibold">Kayıtlı Vaka</span>
+            </div>
+            <button onclick="event.stopPropagation(); setOccCardFilter('all');"
+              class="mt-3 w-full flex items-center justify-between text-xs font-bold text-primary hover:underline pt-2 border-t border-outline-variant/40">
+              <span>Detayları Gör</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
             </button>
           </div>
         </div>
 
-        <!-- Table Container -->
-        <div class="overflow-x-auto min-h-[350px]">
-          <table class="w-full text-left border-collapse case-table">
-            <thead class="bg-surface-container text-on-surface-variant text-xs border-b border-outline-variant">
-              <tr>
-                <th class="px-5 py-3.5 font-bold">Çalışan Adı</th>
-                <th class="px-5 py-3.5 font-bold">Tanı / Hastalık</th>
-                <th class="px-5 py-3.5 font-bold">Departman</th>
-                <th class="px-5 py-3.5 font-bold">Maruziyet / Teşhis Yeri</th>
-                <th class="px-5 py-3.5 font-bold">Durum / Maluliyet</th>
-                <th class="px-5 py-3.5 font-bold">Teşhis Tarihi</th>
-                <!-- 📌 GELİŞTİRME: İşlemler (Üç Nokta / Aksiyonlar) Sütunu -->
-                <th class="px-5 py-3.5 font-bold text-right">İşlemler</th>
-              </tr>
-            </thead>
-            <tbody id="occ-table-body" class="divide-y divide-outline-variant/30 text-xs">
-              <tr>
-                <td colspan="7" class="px-6 py-12 text-center text-secondary">
-                  <span class="material-symbols-outlined animate-spin text-2xl text-primary mb-1">sync</span>
-                  <p>Meslek hastalıkları vakaları yükleniyor...</p>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <!-- Card 2: Yüksek Riskli Çalışanlar -->
+        <div id="card-highrisk-box" onclick="setOccCardFilter('highrisk')"
+          class="cursor-pointer bg-error-container/40 p-5 rounded-xl border-2 border-error/30 hover:border-error flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <span class="text-on-error-container font-bold text-xs uppercase tracking-wider flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">warning</span> Yüksek Riskli Çalışanlar
+            </span>
+            <div class="p-2 bg-error/10 text-error rounded-lg group-hover:scale-110 transition-transform">
+              <span class="material-symbols-outlined text-lg">error_medication</span>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div class="flex items-baseline gap-2">
+              <span id="stat-high-risk" class="text-3xl font-black text-error">0</span>
+              <span class="text-xs text-on-error-container font-semibold">Risk Altındaki Çalışan</span>
+            </div>
+            <button onclick="event.stopPropagation(); setOccCardFilter('highrisk');"
+              class="mt-3 w-full flex items-center justify-between text-xs font-bold text-error hover:underline pt-2 border-t border-error/20">
+              <span>Detayları Gör</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+          </div>
         </div>
 
-        <!-- Table Footer -->
-        <div class="p-3 border-t border-outline-variant bg-surface-container-low flex justify-between items-center text-xs text-on-surface-variant mt-auto">
-          <span id="table-pagination-info">Vakalar listeleniyor</span>
-          <div class="flex gap-1">
-            <button class="p-1 border border-outline-variant rounded hover:bg-surface"><span class="material-symbols-outlined text-sm">chevron_left</span></button>
-            <button class="p-1 border border-outline-variant rounded hover:bg-surface"><span class="material-symbols-outlined text-sm">chevron_right</span></button>
+        <!-- Card 3: Yeni Tanılar -->
+        <div id="card-new-box" onclick="setOccCardFilter('new')"
+          class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-300 hover:border-amber-500 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <span class="text-on-surface-variant font-bold text-xs uppercase tracking-wider">Yeni Tanılar</span>
+            <div class="p-2 bg-amber-500/10 text-amber-700 rounded-lg group-hover:scale-110 transition-transform">
+              <span class="material-symbols-outlined text-lg">new_releases</span>
+            </div>
           </div>
+          <div class="mt-2">
+            <div class="flex items-baseline gap-2">
+              <span id="stat-new-diagnoses" class="text-3xl font-black text-on-surface">0</span>
+              <span class="text-xs text-secondary font-semibold">Son 30 Gün Tanı</span>
+            </div>
+            <button onclick="event.stopPropagation(); setOccCardFilter('new');"
+              class="mt-3 w-full flex items-center justify-between text-xs font-bold text-amber-800 hover:underline pt-2 border-t border-outline-variant/40">
+              <span>Detayları Gör</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 4: Tedavi / Rehabilitasyon -->
+        <div id="card-rehab-box" onclick="setOccCardFilter('rehab')"
+          class="cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-tertiary/20 hover:border-tertiary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden">
+          <div class="flex justify-between items-start">
+            <span class="text-on-surface-variant font-bold text-xs uppercase tracking-wider">Tedavi /
+              Rehabilitasyon</span>
+            <div class="p-2 bg-tertiary/10 text-tertiary rounded-lg group-hover:scale-110 transition-transform">
+              <span class="material-symbols-outlined text-lg">task_alt</span>
+            </div>
+          </div>
+          <div class="mt-2">
+            <div class="flex items-baseline gap-2">
+              <span id="stat-rehab-count" class="text-3xl font-black text-tertiary">0</span>
+              <span class="text-xs text-secondary font-semibold">Tamamlanan Süreç</span>
+            </div>
+            <button onclick="event.stopPropagation(); setOccCardFilter('rehab');"
+              class="mt-3 w-full flex items-center justify-between text-xs font-bold text-tertiary hover:underline pt-2 border-t border-outline-variant/40">
+              <span>Detayları Gör</span>
+              <span class="material-symbols-outlined text-sm">arrow_forward</span>
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Filter Pills / Active Status Bar -->
+      <div
+        class="bg-surface-container-lowest p-3 rounded-xl border border-outline-variant flex flex-wrap items-center justify-between gap-3 shadow-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-secondary uppercase tracking-wider mr-1">Filtrele:</span>
+
+          <button id="tab-occ-all" onclick="setOccCardFilter('all')"
+            class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-white transition-all flex items-center gap-1.5 shadow-xs">
+            <span class="material-symbols-outlined text-sm">medical_services</span> Tüm Vakalar (<span
+              id="pill-count-all">0</span>)
+          </button>
+
+          <button id="tab-occ-highrisk" onclick="setOccCardFilter('highrisk')"
+            class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-error hover:bg-error-container/40 transition-all flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm text-error">warning</span> Yüksek Riskli (<span
+              id="pill-count-highrisk">0</span>)
+          </button>
+
+          <button id="tab-occ-new" onclick="setOccCardFilter('new')"
+            class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-amber-800 hover:bg-amber-100 transition-all flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm text-amber-700">new_releases</span> Yeni Tanılar (<span
+              id="pill-count-new">0</span>)
+          </button>
+
+          <button id="tab-occ-rehab" onclick="setOccCardFilter('rehab')"
+            class="occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-tertiary hover:bg-tertiary-fixed/40 transition-all flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sm text-tertiary">task_alt</span> Tedavi / Rehab (<span
+              id="pill-count-rehab">0</span>)
+          </button>
+        </div>
+
+        <div class="text-xs font-semibold text-secondary hidden sm:block">
+          Filtre: <span class="font-bold text-primary" id="occ-active-filter-text">Tüm Vakalar</span>
         </div>
       </div>
 
-      <!-- Right Side Information Panels (Right 4 Cols / 30%) -->
-      <div class="lg:col-span-4 space-y-6">
-        
-        <!-- En Sık Görülen Riskler Panel -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 clinical-shadow">
-          <h4 class="font-bold text-sm text-on-surface mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-lg">equalizer</span> En Sık Görülen Riskler
-          </h4>
-          <div class="space-y-4 text-xs">
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-semibold text-on-surface-variant">Gürültü Maruziyeti (İşitme Kaybı)</span>
-                <span class="font-bold text-primary">45%</span>
-              </div>
-              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                <div class="h-full bg-primary rounded-full transition-all duration-1000" style="width: 45%;"></div>
-              </div>
+      <!-- Main Content Row (Split View Layout) -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Vaka Takip Listesi Table (Left 8 Cols / 70%) -->
+        <div
+          class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden clinical-shadow flex flex-col">
+
+          <!-- Table Controls Header -->
+          <div
+            class="p-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3 bg-surface-container-low/40">
+            <div class="flex items-center gap-2">
+              <h3 class="font-bold text-sm text-primary flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base">format_list_bulleted</span> Vaka Takip Listesi
+              </h3>
+              <span id="table-badge-count"
+                class="text-[11px] font-bold bg-secondary-container text-on-secondary-container px-2 py-0.5 rounded-full">0
+                Kayıt</span>
             </div>
 
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-semibold text-on-surface-variant">Ergonomik Riskler (Kas-İskelet)</span>
-                <span class="font-bold text-primary">32%</span>
+            <div class="flex items-center gap-2">
+              <div class="relative min-w-[200px]">
+                <span
+                  class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-outline text-xs">search</span>
+                <input id="table-search-input" type="text" placeholder="İsim, TCKN veya tanı ara..."
+                  class="w-full pl-8 pr-3 py-1.5 bg-surface border border-outline-variant/60 rounded-lg text-xs focus:ring-2 focus:ring-primary outline-none" />
               </div>
-              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                <div class="h-full bg-primary rounded-full transition-all duration-1000" style="width: 32%;"></div>
-              </div>
-            </div>
 
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <span class="font-semibold text-on-surface-variant">Toz & Kimyasal Maruziyet (Solunum)</span>
-                <span class="font-bold text-primary">23%</span>
-              </div>
-              <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
-                <div class="h-full bg-primary rounded-full transition-all duration-1000" style="width: 23%;"></div>
-              </div>
+              <button onclick="loadOccupationalDiseases()"
+                class="p-1.5 border border-outline-variant rounded-lg hover:bg-surface-container transition-colors"
+                title="Yenile">
+                <span class="material-symbols-outlined text-base text-on-surface-variant">refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div class="overflow-x-auto min-h-[350px]">
+            <table class="w-full text-left border-collapse case-table">
+              <thead class="bg-surface-container text-on-surface-variant text-xs border-b border-outline-variant">
+                <tr>
+                  <th class="px-5 py-3.5 font-bold">Çalışan Adı</th>
+                  <th class="px-5 py-3.5 font-bold">Tanı / Hastalık</th>
+                  <th class="px-5 py-3.5 font-bold">Departman</th>
+                  <th class="px-5 py-3.5 font-bold">Maruziyet / Teşhis Yeri</th>
+                  <th class="px-5 py-3.5 font-bold">Durum / Maluliyet</th>
+                  <th class="px-5 py-3.5 font-bold">Teşhis Tarihi</th>
+                  <!-- 📌 GELİŞTİRME: İşlemler (Üç Nokta / Aksiyonlar) Sütunu -->
+                  <th class="px-5 py-3.5 font-bold text-right">İşlemler</th>
+                </tr>
+              </thead>
+              <tbody id="occ-table-body" class="divide-y divide-outline-variant/30 text-xs">
+                <tr>
+                  <td colspan="7" class="px-6 py-12 text-center text-secondary">
+                    <span class="material-symbols-outlined animate-spin text-2xl text-primary mb-1">sync</span>
+                    <p>Meslek hastalıkları vakaları yükleniyor...</p>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Table Footer -->
+          <div
+            class="p-3 border-t border-outline-variant bg-surface-container-low flex justify-between items-center text-xs text-on-surface-variant mt-auto">
+            <span id="table-pagination-info">Vakalar listeleniyor</span>
+            <div class="flex gap-1">
+              <button class="p-1 border border-outline-variant rounded hover:bg-surface"><span
+                  class="material-symbols-outlined text-sm">chevron_left</span></button>
+              <button class="p-1 border border-outline-variant rounded hover:bg-surface"><span
+                  class="material-symbols-outlined text-sm">chevron_right</span></button>
             </div>
           </div>
         </div>
 
-        <!-- Klinik Öneriler Block -->
-        <div class="bg-primary-container/10 border border-primary-container/30 rounded-xl p-5 clinical-shadow relative overflow-hidden">
-          <div class="flex gap-3 items-start">
-            <div class="p-2.5 bg-primary-container text-white rounded-lg shrink-0">
-              <span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">stethoscope</span>
-            </div>
-            <div class="text-xs">
-              <h4 class="font-bold text-primary mb-1">Klinik Önlem Önerileri</h4>
-              <p class="text-on-surface-variant leading-relaxed">
-                Erken teşhis için periyodik tarama sıklığını %25 artırın. Toz maruziyeti olan departmanlarda FFP3 maske denetimleri sıkılaştırılmalı ve spirometri testleri 6 ayda bir tekrarlanmalıdır.
-              </p>
-            </div>
-          </div>
-        </div>
+        <!-- Right Side Information Panels (Right 4 Cols / 30%) -->
+        <div class="lg:col-span-4 space-y-6">
 
-        <!-- Son Aktiviteler Panel -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 clinical-shadow">
-          <h4 class="font-bold text-sm text-on-surface mb-4 flex items-center gap-2">
-            <span class="material-symbols-outlined text-primary text-lg">history</span> Son Vaka Aktiviteleri
-          </h4>
-          <div id="recent-activities-list" class="space-y-4 relative text-xs before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-container">
-            <div class="flex gap-3 relative">
-              <div class="w-6 h-6 rounded-full bg-primary-container flex items-center justify-center shrink-0 mt-0.5 text-white">
-                <span class="material-symbols-outlined text-xs">add</span>
+          <!-- En Sık Görülen Riskler Panel -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 clinical-shadow">
+            <h4 class="font-bold text-sm text-on-surface mb-4 flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-lg">equalizer</span> En Sık Görülen Riskler
+            </h4>
+            <div class="space-y-4 text-xs">
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-semibold text-on-surface-variant">Gürültü Maruziyeti (İşitme Kaybı)</span>
+                  <span class="font-bold text-primary">45%</span>
+                </div>
+                <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full transition-all duration-1000" style="width: 45%;"></div>
+                </div>
               </div>
-              <div class="flex-1">
-                <p class="font-semibold text-on-surface">Ahmet Yılmaz: Silikozis evre-1 teşhisi girildi.</p>
-                <p class="text-[10px] text-secondary uppercase mt-0.5">Bugün, 09:45</p>
-              </div>
-            </div>
 
-            <div class="flex gap-3 relative">
-              <div class="w-6 h-6 rounded-full bg-secondary-container flex items-center justify-center shrink-0 mt-0.5 text-secondary">
-                <span class="material-symbols-outlined text-xs">edit</span>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-semibold text-on-surface-variant">Ergonomik Riskler (Kas-İskelet)</span>
+                  <span class="font-bold text-primary">32%</span>
+                </div>
+                <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full transition-all duration-1000" style="width: 32%;"></div>
+                </div>
               </div>
-              <div class="flex-1">
-                <p class="font-semibold text-on-surface">Mehmet Demir: Kontrol muayenesi tamamlandı.</p>
-                <p class="text-[10px] text-secondary uppercase mt-0.5">Dün, 16:20</p>
-              </div>
-            </div>
 
-            <div class="flex gap-3 relative">
-              <div class="w-6 h-6 rounded-full bg-tertiary-fixed flex items-center justify-center shrink-0 mt-0.5 text-tertiary font-bold">
-                <span class="material-symbols-outlined text-xs">check</span>
-              </div>
-              <div class="flex-1">
-                <p class="font-semibold text-on-surface">Ayşe Kaya: Tedavi süreci başarıyla bitti.</p>
-                <p class="text-[10px] text-secondary uppercase mt-0.5">Geçen Hafta</p>
+              <div>
+                <div class="flex justify-between items-center mb-1">
+                  <span class="font-semibold text-on-surface-variant">Toz & Kimyasal Maruziyet (Solunum)</span>
+                  <span class="font-bold text-primary">23%</span>
+                </div>
+                <div class="h-2 w-full bg-surface-container rounded-full overflow-hidden">
+                  <div class="h-full bg-primary rounded-full transition-all duration-1000" style="width: 23%;"></div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-      </div>
-    </div>
+          <!-- Klinik Öneriler Block -->
+          <div
+            class="bg-primary-container/10 border border-primary-container/30 rounded-xl p-5 clinical-shadow relative overflow-hidden">
+            <div class="flex gap-3 items-start">
+              <div class="p-2.5 bg-primary-container text-white rounded-lg shrink-0">
+                <span class="material-symbols-outlined text-xl"
+                  style="font-variation-settings: 'FILL' 1;">stethoscope</span>
+              </div>
+              <div class="text-xs">
+                <h4 class="font-bold text-primary mb-1">Klinik Önlem Önerileri</h4>
+                <p class="text-on-surface-variant leading-relaxed">
+                  Erken teşhis için periyodik tarama sıklığını %25 artırın. Toz maruziyeti olan departmanlarda FFP3
+                  maske denetimleri sıkılaştırılmalı ve spirometri testleri 6 ayda bir tekrarlanmalıdır.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Son Aktiviteler Panel -->
+          <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 clinical-shadow">
+            <h4 class="font-bold text-sm text-on-surface mb-4 flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary text-lg">history</span> Son Vaka Aktiviteleri
+            </h4>
+            <div id="recent-activities-list"
+              class="space-y-4 relative text-xs before:absolute before:left-[11px] before:top-2 before:bottom-2 before:w-[2px] before:bg-surface-container">
+              <div class="flex gap-3 relative">
+                <div
+                  class="w-6 h-6 rounded-full bg-primary-container flex items-center justify-center shrink-0 mt-0.5 text-white">
+                  <span class="material-symbols-outlined text-xs">add</span>
+                </div>
+                <div class="flex-1">
+                  <p class="font-semibold text-on-surface">Ahmet Yılmaz: Silikozis evre-1 teşhisi girildi.</p>
+                  <p class="text-[10px] text-secondary uppercase mt-0.5">Bugün, 09:45</p>
+                </div>
+              </div>
+
+              <div class="flex gap-3 relative">
+                <div
+                  class="w-6 h-6 rounded-full bg-secondary-container flex items-center justify-center shrink-0 mt-0.5 text-secondary">
+                  <span class="material-symbols-outlined text-xs">edit</span>
+                </div>
+                <div class="flex-1">
+                  <p class="font-semibold text-on-surface">Mehmet Demir: Kontrol muayenesi tamamlandı.</p>
+                  <p class="text-[10px] text-secondary uppercase mt-0.5">Dün, 16:20</p>
+                </div>
+              </div>
+
+              <div class="flex gap-3 relative">
+                <div
+                  class="w-6 h-6 rounded-full bg-tertiary-fixed flex items-center justify-center shrink-0 mt-0.5 text-tertiary font-bold">
+                  <span class="material-symbols-outlined text-xs">check</span>
+                </div>
+                <div class="flex-1">
+                  <p class="font-semibold text-on-surface">Ayşe Kaya: Tedavi süreci başarıyla bitti.</p>
+                  <p class="text-[10px] text-secondary uppercase mt-0.5">Geçen Hafta</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+  </div>
   </main>
-</div>
-
-<!-- 📌 YENİ VAKA KAYDI / DÜZENLE MODAL -->
-<div id="occ-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl fade-in relative max-h-[90vh] overflow-y-auto custom-scrollbar">
-    <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
-      <h3 id="modal-title" class="text-base font-bold text-primary flex items-center gap-2">
-        <span class="material-symbols-outlined">coronavirus</span> Yeni Meslek Hastalığı Kaydı
-      </h3>
-      <button onclick="closeModal('occ-modal')" class="text-on-surface-variant hover:text-error transition-colors">
-        <span class="material-symbols-outlined">close</span>
-      </button>
-    </div>
-
-    <form id="occ-form" class="space-y-4">
-      <input type="hidden" id="occ-id" />
-
-      <!-- Hasta Seçimi -->
-      <div class="space-y-1">
-        <label class="text-xs font-bold text-on-surface-variant">Hasta / Çalışan Seçiniz *</label>
-        <input id="modal-PatientSearch" type="text" list="modal-patients-list" autocomplete="off" required placeholder="İsim veya TCKN yazarak arayın..." class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
-        <datalist id="modal-patients-list"></datalist>
-        <input type="hidden" id="modal-PatientId" />
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-on-surface-variant">Tanı / Hastalık Adı *</label>
-          <input id="occ-disease" required type="text" placeholder="Örn: Silikozis, İşitme Kaybı" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-on-surface-variant">Teşhis Tarihi *</label>
-          <input id="occ-date" required type="date" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3">
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-on-surface-variant">Teşhis Konulan Hastane</label>
-          <input id="occ-hospital" type="text" placeholder="Örn: Meslek Hastalıkları Hastanesi" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
-        </div>
-
-        <div class="space-y-1">
-          <label class="text-xs font-bold text-on-surface-variant">Maluliyet Oranı (%)</label>
-          <input id="occ-disability" type="number" step="0.1" min="0" max="100" placeholder="Örn: 15.0" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
-        </div>
-      </div>
-
-      <div class="space-y-1">
-        <label class="text-xs font-bold text-on-surface-variant">Maruziyet Nedeni / Açıklama Notu</label>
-        <textarea id="occ-notes" rows="3" placeholder="Toz maruziyeti, gürültülü ortam veya diğer detaylar..." class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none resize-none"></textarea>
-      </div>
-
-      <div id="modal-error" class="hidden text-xs text-error font-semibold bg-error-container/50 p-2.5 rounded-lg"></div>
-
-      <div class="flex justify-end gap-3 pt-3 border-t border-outline-variant">
-        <button type="button" onclick="closeModal('occ-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold hover:bg-surface-container-low">İptal</button>
-        <button type="submit" class="px-5 py-2 rounded-lg bg-primary text-white text-xs font-bold shadow-sm hover:opacity-90">Kaydet</button>
-      </div>
-    </form>
   </div>
-</div>
 
-<!-- 📌 VAKA DETAY İNCELEME MODALI -->
-<div id="detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-  <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl fade-in relative">
-    <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
-      <h3 class="text-base font-bold text-primary flex items-center gap-2">
-        <span class="material-symbols-outlined">info</span> Vaka Detay İncelemesi
-      </h3>
-      <button onclick="closeModal('detail-modal')" class="text-on-surface-variant hover:text-error transition-colors">
-        <span class="material-symbols-outlined">close</span>
-      </button>
-    </div>
+  <!-- 📌 YENİ VAKA KAYDI / DÜZENLE MODAL -->
+  <div id="occ-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div
+      class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl fade-in relative max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+        <h3 id="modal-title" class="text-base font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined">coronavirus</span> Yeni Meslek Hastalığı Kaydı
+        </h3>
+        <button onclick="closeModal('occ-modal')" class="text-on-surface-variant hover:text-error transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
 
-    <div id="detail-modal-content" class="space-y-3 text-xs"></div>
+      <form id="occ-form" class="space-y-4">
+        <input type="hidden" id="occ-id" />
 
-    <div class="flex justify-end gap-3 pt-4 mt-4 border-t border-outline-variant">
-      <button onclick="closeModal('detail-modal')" class="px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold">Kapat</button>
+        <!-- Hasta Seçimi -->
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-on-surface-variant">Hasta / Çalışan Seçiniz *</label>
+          <input id="modal-PatientSearch" type="text" list="modal-patients-list" autocomplete="off" required
+            placeholder="İsim veya TCKN yazarak arayın..."
+            class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none" />
+          <datalist id="modal-patients-list"></datalist>
+          <input type="hidden" id="modal-PatientId" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-on-surface-variant">Tanı / Hastalık Adı *</label>
+            <input id="occ-disease" required type="text" placeholder="Örn: Silikozis, İşitme Kaybı"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-on-surface-variant">Teşhis Tarihi *</label>
+            <input id="occ-date" required type="date"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-on-surface-variant">Teşhis Konulan Hastane</label>
+            <input id="occ-hospital" type="text" placeholder="Örn: Meslek Hastalıkları Hastanesi"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none" />
+          </div>
+
+          <div class="space-y-1">
+            <label class="text-xs font-bold text-on-surface-variant">Maluliyet Oranı (%)</label>
+            <input id="occ-disability" type="number" step="0.1" min="0" max="100" placeholder="Örn: 15.0"
+              class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none" />
+          </div>
+        </div>
+
+        <div class="space-y-1">
+          <label class="text-xs font-bold text-on-surface-variant">Maruziyet Nedeni / Açıklama Notu</label>
+          <textarea id="occ-notes" rows="3" placeholder="Toz maruziyeti, gürültülü ortam veya diğer detaylar..."
+            class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none resize-none"></textarea>
+        </div>
+
+        <div id="modal-error" class="hidden text-xs text-error font-semibold bg-error-container/50 p-2.5 rounded-lg">
+        </div>
+
+        <div class="flex justify-end gap-3 pt-3 border-t border-outline-variant">
+          <button type="button" onclick="closeModal('occ-modal')"
+            class="px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold hover:bg-surface-container-low">İptal</button>
+          <button type="submit"
+            class="px-5 py-2 rounded-lg bg-primary text-white text-xs font-bold shadow-sm hover:opacity-90">Kaydet</button>
+        </div>
+      </form>
     </div>
   </div>
-</div>
 
-<script>
-  let allCases = [];
-  let allPatients = [];
-  let currentOccFilter = 'all';
+  <!-- 📌 VAKA DETAY İNCELEME MODALI -->
+  <div id="detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+    <div
+      class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-md shadow-2xl fade-in relative">
+      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
+        <h3 class="text-base font-bold text-primary flex items-center gap-2">
+          <span class="material-symbols-outlined">info</span> Vaka Detay İncelemesi
+        </h3>
+        <button onclick="closeModal('detail-modal')" class="text-on-surface-variant hover:text-error transition-colors">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
 
-  document.addEventListener('DOMContentLoaded', () => {
-    loadOccupationalDiseases();
-    fetchPatients();
-    setupFilters();
-  });
+      <div id="detail-modal-content" class="space-y-3 text-xs"></div>
 
-  async function fetchPatients() {
-    try {
-      const res = await fetch('/api/hastalar');
-      if (res.ok) {
-        allPatients = await res.json();
-        populatePatientsDatalist();
-      }
-    } catch (e) {
-      console.error('Hasta listesi çekilemedi:', e);
-    }
-  }
+      <div class="flex justify-end gap-3 pt-4 mt-4 border-t border-outline-variant">
+        <button onclick="closeModal('detail-modal')"
+          class="px-4 py-2 rounded-lg border border-outline-variant text-xs font-bold">Kapat</button>
+      </div>
+    </div>
+  </div>
 
-  function populatePatientsDatalist() {
-    const datalist = document.getElementById('modal-patients-list');
-    if (!datalist) return;
-    datalist.innerHTML = '';
-    allPatients.forEach(p => {
-      const opt = document.createElement('option');
-      opt.value = `${p.FirstName} ${p.LastName} (TC: ${p.IdentityNumber})`;
-      opt.dataset.id = p.PatientId;
-      datalist.appendChild(opt);
+  <script>
+    let allCases = [];
+    let allPatients = [];
+    let currentOccFilter = 'all';
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadOccupationalDiseases();
+      fetchPatients();
+      setupFilters();
     });
-  }
 
-  document.getElementById('modal-PatientSearch')?.addEventListener('input', (e) => {
-    const val = e.target.value;
-    const hiddenId = document.getElementById('modal-PatientId');
-    const match = allPatients.find(p => `${p.FirstName} ${p.LastName} (TC: ${p.IdentityNumber})` === val);
-    if (match) {
-      hiddenId.value = match.PatientId;
-    } else {
-      hiddenId.value = '';
+    async function fetchPatients() {
+      try {
+        const res = await fetch('/api/hastalar');
+        if (res.ok) {
+          allPatients = await res.json();
+          populatePatientsDatalist();
+        }
+      } catch (e) {
+        console.error('Hasta listesi çekilemedi:', e);
+      }
     }
-  });
 
-  async function loadOccupationalDiseases() {
-    const tbody = document.getElementById('occ-table-body');
-    tbody.innerHTML = `
+    function populatePatientsDatalist() {
+      const datalist = document.getElementById('modal-patients-list');
+      if (!datalist) return;
+      datalist.innerHTML = '';
+      allPatients.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = `${p.FirstName} ${p.LastName} (TC: ${p.IdentityNumber})`;
+        opt.dataset.id = p.PatientId;
+        datalist.appendChild(opt);
+      });
+    }
+
+    document.getElementById('modal-PatientSearch')?.addEventListener('input', (e) => {
+      const val = e.target.value;
+      const hiddenId = document.getElementById('modal-PatientId');
+      const match = allPatients.find(p => `${p.FirstName} ${p.LastName} (TC: ${p.IdentityNumber})` === val);
+      if (match) {
+        hiddenId.value = match.PatientId;
+      } else {
+        hiddenId.value = '';
+      }
+    });
+
+    async function loadOccupationalDiseases() {
+      const tbody = document.getElementById('occ-table-body');
+      tbody.innerHTML = `
       <tr>
         <td colspan="7" class="px-6 py-12 text-center text-secondary">
           <span class="material-symbols-outlined animate-spin text-2xl text-primary mb-1">sync</span>
@@ -575,132 +680,132 @@
       </tr>
     `;
 
-    try {
-      const res = await fetch('/api/occupational-diseases');
-      if (res.ok) {
-        const data = await res.json();
-        allCases = Array.isArray(data) ? data : [];
-      } else {
+      try {
+        const res = await fetch('/api/occupational-diseases');
+        if (res.ok) {
+          const data = await res.json();
+          allCases = Array.isArray(data) ? data : [];
+        } else {
+          allCases = [];
+        }
+      } catch (err) {
+        console.error('Vakalar yüklenirken hata:', err);
         allCases = [];
       }
-    } catch (err) {
-      console.error('Vakalar yüklenirken hata:', err);
-      allCases = [];
+
+      updateStats();
+      applyFilters();
     }
 
-    updateStats();
-    applyFilters();
-  }
+    function updateStats() {
+      const total = allCases.length;
+      document.getElementById('stat-total-cases').innerText = total;
+      document.getElementById('pill-count-all').innerText = total;
 
-  function updateStats() {
-    const total = allCases.length;
-    document.getElementById('stat-total-cases').innerText = total;
-    document.getElementById('pill-count-all').innerText = total;
+      // High risk count
+      const highRisk = allCases.filter(c => c.DisabilityRate && parseFloat(c.DisabilityRate) > 10);
+      document.getElementById('stat-high-risk').innerText = highRisk.length;
+      document.getElementById('pill-count-highrisk').innerText = highRisk.length;
 
-    // High risk count
-    const highRisk = allCases.filter(c => c.DisabilityRate && parseFloat(c.DisabilityRate) > 10);
-    document.getElementById('stat-high-risk').innerText = highRisk.length;
-    document.getElementById('pill-count-highrisk').innerText = highRisk.length;
+      // New diagnoses (last 30 days)
+      const today = new Date();
+      const newDiag = allCases.filter(c => {
+        if (!c.DiagnosisDate) return false;
+        const d = new Date(c.DiagnosisDate);
+        const diffDays = Math.ceil((today - d) / (1000 * 60 * 60 * 24));
+        return diffDays <= 30;
+      });
+      document.getElementById('stat-new-diagnoses').innerText = newDiag.length;
+      document.getElementById('pill-count-new').innerText = newDiag.length;
 
-    // New diagnoses (last 30 days)
-    const today = new Date();
-    const newDiag = allCases.filter(c => {
-      if (!c.DiagnosisDate) return false;
-      const d = new Date(c.DiagnosisDate);
-      const diffDays = Math.ceil((today - d) / (1000 * 60 * 60 * 24));
-      return diffDays <= 30;
-    });
-    document.getElementById('stat-new-diagnoses').innerText = newDiag.length;
-    document.getElementById('pill-count-new').innerText = newDiag.length;
-
-    // Completed rehab count
-    const rehab = allCases.filter(c => (c.Notes || '').toLowerCase().includes('tamam') || (c.Notes || '').toLowerCase().includes('iyileş'));
-    document.getElementById('stat-rehab-count').innerText = rehab.length;
-    document.getElementById('pill-count-rehab').innerText = rehab.length;
-  }
-
-  function setOccCardFilter(filterType) {
-    currentOccFilter = filterType;
-
-    // Card border styles
-    document.getElementById('card-total-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary/20 hover:border-primary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-    document.getElementById('card-highrisk-box').className = "cursor-pointer bg-error-container/40 p-5 rounded-xl border-2 border-error/30 hover:border-error flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-    document.getElementById('card-new-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-300 hover:border-amber-500 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-    document.getElementById('card-rehab-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-tertiary/20 hover:border-tertiary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-
-    // Filter pill buttons reset
-    document.querySelectorAll('.occ-filter-btn').forEach(btn => {
-      btn.className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5";
-    });
-
-    const activeText = document.getElementById('occ-active-filter-text');
-
-    if (filterType === 'all') {
-      document.getElementById('card-total-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary ring-2 ring-primary/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-      document.getElementById('tab-occ-all').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-white transition-all flex items-center gap-1.5 shadow-xs";
-      if (activeText) activeText.innerText = 'Tüm Vakalar';
-    } else if (filterType === 'highrisk') {
-      document.getElementById('card-highrisk-box').className = "cursor-pointer bg-error-container/60 p-5 rounded-xl border-2 border-error ring-2 ring-error/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-      document.getElementById('tab-occ-highrisk').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-error text-white transition-all flex items-center gap-1.5 shadow-xs";
-      if (activeText) activeText.innerText = 'Yüksek Riskli Çalışanlar';
-    } else if (filterType === 'new') {
-      document.getElementById('card-new-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-500 ring-2 ring-amber-400/40 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-      document.getElementById('tab-occ-new').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white transition-all flex items-center gap-1.5 shadow-xs";
-      if (activeText) activeText.innerText = 'Yeni Tanılar (Son 30 Gün)';
-    } else if (filterType === 'rehab') {
-      document.getElementById('card-rehab-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-tertiary ring-2 ring-tertiary/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
-      document.getElementById('tab-occ-rehab').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-tertiary text-white transition-all flex items-center gap-1.5 shadow-xs";
-      if (activeText) activeText.innerText = 'Tedavi / Rehabilitasyon';
+      // Completed rehab count
+      const rehab = allCases.filter(c => (c.Notes || '').toLowerCase().includes('tamam') || (c.Notes || '').toLowerCase().includes('iyileş'));
+      document.getElementById('stat-rehab-count').innerText = rehab.length;
+      document.getElementById('pill-count-rehab').innerText = rehab.length;
     }
 
-    applyFilters();
-  }
+    function setOccCardFilter(filterType) {
+      currentOccFilter = filterType;
 
-  function applyFilters() {
-    const q = (document.getElementById('table-search-input').value || '').trim().toLowerCase();
-    const hq = (document.getElementById('header-search-input').value || '').trim().toLowerCase();
-    const searchVal = q || hq;
-    const today = new Date();
+      // Card border styles
+      document.getElementById('card-total-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary/20 hover:border-primary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+      document.getElementById('card-highrisk-box').className = "cursor-pointer bg-error-container/40 p-5 rounded-xl border-2 border-error/30 hover:border-error flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+      document.getElementById('card-new-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-300 hover:border-amber-500 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+      document.getElementById('card-rehab-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-tertiary/20 hover:border-tertiary flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
 
-    const filtered = allCases.filter(c => {
-      const name = `${c.FirstName || ''} ${c.LastName || ''}`.toLowerCase();
-      const tc = (c.IdentityNumber || '').toLowerCase();
-      const disease = (c.DiseaseName || '').toLowerCase();
-      const dept = (c.Department || '').toLowerCase();
+      // Filter pill buttons reset
+      document.querySelectorAll('.occ-filter-btn').forEach(btn => {
+        btn.className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-surface-container-low text-on-surface hover:bg-surface-container-high transition-all flex items-center gap-1.5";
+      });
 
-      const matchQ = !searchVal || name.includes(searchVal) || tc.includes(searchVal) || disease.includes(searchVal) || dept.includes(searchVal);
+      const activeText = document.getElementById('occ-active-filter-text');
 
-      let matchCard = true;
-      if (currentOccFilter === 'highrisk') {
-        matchCard = c.DisabilityRate && parseFloat(c.DisabilityRate) > 10;
-      } else if (currentOccFilter === 'new') {
-        if (!c.DiagnosisDate) matchCard = false;
-        else {
-          const d = new Date(c.DiagnosisDate);
-          const diffDays = Math.ceil((today - d) / (1000 * 60 * 60 * 24));
-          matchCard = diffDays <= 30;
-        }
-      } else if (currentOccFilter === 'rehab') {
-        const notes = (c.Notes || '').toLowerCase();
-        matchCard = notes.includes('tamam') || notes.includes('iyileş');
+      if (filterType === 'all') {
+        document.getElementById('card-total-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-primary ring-2 ring-primary/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+        document.getElementById('tab-occ-all').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-primary text-white transition-all flex items-center gap-1.5 shadow-xs";
+        if (activeText) activeText.innerText = 'Tüm Vakalar';
+      } else if (filterType === 'highrisk') {
+        document.getElementById('card-highrisk-box').className = "cursor-pointer bg-error-container/60 p-5 rounded-xl border-2 border-error ring-2 ring-error/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+        document.getElementById('tab-occ-highrisk').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-error text-white transition-all flex items-center gap-1.5 shadow-xs";
+        if (activeText) activeText.innerText = 'Yüksek Riskli Çalışanlar';
+      } else if (filterType === 'new') {
+        document.getElementById('card-new-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-amber-500 ring-2 ring-amber-400/40 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+        document.getElementById('tab-occ-new').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-700 text-white transition-all flex items-center gap-1.5 shadow-xs";
+        if (activeText) activeText.innerText = 'Yeni Tanılar (Son 30 Gün)';
+      } else if (filterType === 'rehab') {
+        document.getElementById('card-rehab-box').className = "cursor-pointer bg-surface-container-lowest p-5 rounded-xl border-2 border-tertiary ring-2 ring-tertiary/30 flex flex-col justify-between clinical-shadow transition-all group relative overflow-hidden";
+        document.getElementById('tab-occ-rehab').className = "occ-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-tertiary text-white transition-all flex items-center gap-1.5 shadow-xs";
+        if (activeText) activeText.innerText = 'Tedavi / Rehabilitasyon';
       }
 
-      return matchQ && matchCard;
-    });
+      applyFilters();
+    }
 
-    renderTable(filtered);
-  }
+    function applyFilters() {
+      const q = (document.getElementById('table-search-input').value || '').trim().toLowerCase();
+      const hq = (document.getElementById('header-search-input').value || '').trim().toLowerCase();
+      const searchVal = q || hq;
+      const today = new Date();
 
-  function renderTable(list) {
-    const tbody = document.getElementById('occ-table-body');
-    const badgeCount = document.getElementById('table-badge-count');
-    const pagInfo = document.getElementById('table-pagination-info');
+      const filtered = allCases.filter(c => {
+        const name = `${c.FirstName || ''} ${c.LastName || ''}`.toLowerCase();
+        const tc = (c.IdentityNumber || '').toLowerCase();
+        const disease = (c.DiseaseName || '').toLowerCase();
+        const dept = (c.Department || '').toLowerCase();
 
-    badgeCount.innerText = `${list.length} Kayıt`;
-    pagInfo.innerText = `Toplam ${allCases.length} vaka arasından ${list.length} tanesi filtrelendi.`;
+        const matchQ = !searchVal || name.includes(searchVal) || tc.includes(searchVal) || disease.includes(searchVal) || dept.includes(searchVal);
 
-    if (!list || list.length === 0) {
-      tbody.innerHTML = `
+        let matchCard = true;
+        if (currentOccFilter === 'highrisk') {
+          matchCard = c.DisabilityRate && parseFloat(c.DisabilityRate) > 10;
+        } else if (currentOccFilter === 'new') {
+          if (!c.DiagnosisDate) matchCard = false;
+          else {
+            const d = new Date(c.DiagnosisDate);
+            const diffDays = Math.ceil((today - d) / (1000 * 60 * 60 * 24));
+            matchCard = diffDays <= 30;
+          }
+        } else if (currentOccFilter === 'rehab') {
+          const notes = (c.Notes || '').toLowerCase();
+          matchCard = notes.includes('tamam') || notes.includes('iyileş');
+        }
+
+        return matchQ && matchCard;
+      });
+
+      renderTable(filtered);
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('occ-table-body');
+      const badgeCount = document.getElementById('table-badge-count');
+      const pagInfo = document.getElementById('table-pagination-info');
+
+      badgeCount.innerText = `${list.length} Kayıt`;
+      pagInfo.innerText = `Toplam ${allCases.length} vaka arasından ${list.length} tanesi filtrelendi.`;
+
+      if (!list || list.length === 0) {
+        tbody.innerHTML = `
         <tr>
           <td colspan="7" class="px-6 py-12 text-center fade-in">
             <div class="flex flex-col items-center justify-center gap-3">
@@ -716,14 +821,14 @@
           </td>
         </tr>
       `;
-      return;
-    }
+        return;
+      }
 
-    tbody.innerHTML = list.map(c => {
-      const disRate = c.DisabilityRate ? `%${c.DisabilityRate}` : 'Belirtilmedi';
-      const notesSnippet = c.Notes && c.Notes !== '-' ? c.Notes : (c.DiagnosedHospital || 'Saha Maruziyeti');
+      tbody.innerHTML = list.map(c => {
+        const disRate = c.DisabilityRate ? `%${c.DisabilityRate}` : 'Belirtilmedi';
+        const notesSnippet = c.Notes && c.Notes !== '-' ? c.Notes : (c.DiagnosedHospital || 'Saha Maruziyeti');
 
-      return `
+        return `
         <tr class="hover:bg-primary/5 transition-colors cursor-pointer group">
           <td class="px-5 py-3.5 font-semibold text-on-surface" onclick="openDetailModal(${c.DiseaseId})">
             <div>
@@ -759,47 +864,47 @@
           </td>
         </tr>
       `;
-    }).join('');
-  }
+      }).join('');
+    }
 
-  function setupFilters() {
-    document.getElementById('table-search-input').addEventListener('input', applyFilters);
-    document.getElementById('header-search-input').addEventListener('input', applyFilters);
-  }
+    function setupFilters() {
+      document.getElementById('table-search-input').addEventListener('input', applyFilters);
+      document.getElementById('header-search-input').addEventListener('input', applyFilters);
+    }
 
-  function openOccModal() {
-    document.getElementById('occ-form').reset();
-    document.getElementById('occ-id').value = '';
-    document.getElementById('modal-PatientId').value = '';
-    document.getElementById('modal-title').innerHTML = '<span class="material-symbols-outlined">coronavirus</span> Yeni Meslek Hastalığı Kaydı';
-    document.getElementById('modal-error').classList.add('hidden');
-    document.getElementById('occ-modal').classList.remove('hidden');
-  }
+    function openOccModal() {
+      document.getElementById('occ-form').reset();
+      document.getElementById('occ-id').value = '';
+      document.getElementById('modal-PatientId').value = '';
+      document.getElementById('modal-title').innerHTML = '<span class="material-symbols-outlined">coronavirus</span> Yeni Meslek Hastalığı Kaydı';
+      document.getElementById('modal-error').classList.add('hidden');
+      document.getElementById('occ-modal').classList.remove('hidden');
+    }
 
-  function editOccCase(id) {
-    const c = allCases.find(x => x.DiseaseId === id);
-    if (!c) return;
+    function editOccCase(id) {
+      const c = allCases.find(x => x.DiseaseId === id);
+      if (!c) return;
 
-    document.getElementById('occ-id').value = c.DiseaseId;
-    document.getElementById('modal-PatientId').value = c.PatientId;
-    document.getElementById('modal-PatientSearch').value = `${c.FirstName} ${c.LastName} (TC: ${c.IdentityNumber})`;
-    document.getElementById('occ-disease').value = c.DiseaseName || '';
-    document.getElementById('occ-date').value = c.DiagnosisDate || '';
-    document.getElementById('occ-hospital').value = c.DiagnosedHospital && c.DiagnosedHospital !== '-' ? c.DiagnosedHospital : '';
-    document.getElementById('occ-disability').value = c.DisabilityRate || '';
-    document.getElementById('occ-notes').value = c.Notes && c.Notes !== '-' ? c.Notes : '';
+      document.getElementById('occ-id').value = c.DiseaseId;
+      document.getElementById('modal-PatientId').value = c.PatientId;
+      document.getElementById('modal-PatientSearch').value = `${c.FirstName} ${c.LastName} (TC: ${c.IdentityNumber})`;
+      document.getElementById('occ-disease').value = c.DiseaseName || '';
+      document.getElementById('occ-date').value = c.DiagnosisDate || '';
+      document.getElementById('occ-hospital').value = c.DiagnosedHospital && c.DiagnosedHospital !== '-' ? c.DiagnosedHospital : '';
+      document.getElementById('occ-disability').value = c.DisabilityRate || '';
+      document.getElementById('occ-notes').value = c.Notes && c.Notes !== '-' ? c.Notes : '';
 
-    document.getElementById('modal-title').innerHTML = '<span class="material-symbols-outlined">edit</span> Meslek Hastalığı Kaydını Düzenle';
-    document.getElementById('modal-error').classList.add('hidden');
-    document.getElementById('occ-modal').classList.remove('hidden');
-  }
+      document.getElementById('modal-title').innerHTML = '<span class="material-symbols-outlined">edit</span> Meslek Hastalığı Kaydını Düzenle';
+      document.getElementById('modal-error').classList.add('hidden');
+      document.getElementById('occ-modal').classList.remove('hidden');
+    }
 
-  function openDetailModal(id) {
-    const c = allCases.find(x => x.DiseaseId === id);
-    if (!c) return;
+    function openDetailModal(id) {
+      const c = allCases.find(x => x.DiseaseId === id);
+      if (!c) return;
 
-    const contentEl = document.getElementById('detail-modal-content');
-    contentEl.innerHTML = `
+      const contentEl = document.getElementById('detail-modal-content');
+      contentEl.innerHTML = `
       <div class="p-3 bg-primary-fixed/40 rounded-xl border border-primary/20 flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-primary text-white flex items-center justify-center font-bold text-sm">
           <span class="material-symbols-outlined">person</span>
@@ -838,87 +943,88 @@
       </div>
     `;
 
-    document.getElementById('detail-modal').classList.remove('hidden');
-  }
-
-  function closeModal(modalId) {
-    document.getElementById(modalId)?.classList.add('hidden');
-  }
-
-  document.getElementById('occ-form').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const errEl = document.getElementById('modal-error');
-    errEl.classList.add('hidden');
-
-    const id = document.getElementById('occ-id').value;
-    const patientId = document.getElementById('modal-PatientId').value;
-    const payload = {
-      PatientId: patientId,
-      DiseaseName: document.getElementById('occ-disease').value.trim(),
-      DiagnosisDate: document.getElementById('occ-date').value,
-      DiagnosedHospital: document.getElementById('occ-hospital').value.trim(),
-      DisabilityRate: document.getElementById('occ-disability').value,
-      Notes: document.getElementById('occ-notes').value.trim()
-    };
-
-    if (!payload.PatientId) {
-      errEl.innerText = 'Lütfen geçerli bir hasta seçiniz.';
-      errEl.classList.remove('hidden');
-      return;
+      document.getElementById('detail-modal').classList.remove('hidden');
     }
 
-    try {
-      const url = id ? `/api/occupational-diseases/${id}` : '/api/occupational-diseases';
-      const method = id ? 'PUT' : 'POST';
+    function closeModal(modalId) {
+      document.getElementById(modalId)?.classList.add('hidden');
+    }
 
-      const res = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
+    document.getElementById('occ-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('modal-error');
+      errEl.classList.add('hidden');
 
-      if (res.ok) {
+      const id = document.getElementById('occ-id').value;
+      const patientId = document.getElementById('modal-PatientId').value;
+      const payload = {
+        PatientId: patientId,
+        DiseaseName: document.getElementById('occ-disease').value.trim(),
+        DiagnosisDate: document.getElementById('occ-date').value,
+        DiagnosedHospital: document.getElementById('occ-hospital').value.trim(),
+        DisabilityRate: document.getElementById('occ-disability').value,
+        Notes: document.getElementById('occ-notes').value.trim()
+      };
+
+      if (!payload.PatientId) {
+        errEl.innerText = 'Lütfen geçerli bir hasta seçiniz.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const url = id ? `/api/occupational-diseases/${id}` : '/api/occupational-diseases';
+        const method = id ? 'PUT' : 'POST';
+
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          closeModal('occ-modal');
+          await loadOccupationalDiseases();
+        } else {
+          const errData = await res.json();
+          errEl.innerText = errData.error || 'İşlem başarısız oldu.';
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error('API hatası:', err);
         closeModal('occ-modal');
         await loadOccupationalDiseases();
-      } else {
-        const errData = await res.json();
-        errEl.innerText = errData.error || 'İşlem başarısız oldu.';
-        errEl.classList.remove('hidden');
       }
-    } catch (err) {
-      console.error('API hatası:', err);
-      closeModal('occ-modal');
-      await loadOccupationalDiseases();
-    }
-  });
-
-  async function deleteOccCase(id) {
-    if (!confirm('Bu meslek hastalığı vaka kaydını silmek istediğinize emin misiniz?')) return;
-
-    try {
-      await fetch(`/api/occupational-diseases/${id}`, { method: 'DELETE' });
-      await loadOccupationalDiseases();
-    } catch (err) {
-      console.error('Silme hatası:', err);
-      await loadOccupationalDiseases();
-    }
-  }
-
-  function exportCSV() {
-    if (!allCases.length) {
-      alert('Dışarı aktarılacak vaka kaydı bulunmamaktadır.');
-      return;
-    }
-    let csv = '\uFEFFsep=;\nÇalışan Adı;TCKN;Tanı/Hastalık;Departman;Teşhis Hastanesi;Maluliyet Oranı (%);Teşhis Tarihi;Notlar\n';
-    allCases.forEach(c => {
-      csv += `"${c.FirstName || ''} ${c.LastName || ''}";"${c.IdentityNumber || '-'}";"${c.DiseaseName || '-'}";"${c.Department || '-'}";"${c.DiagnosedHospital || '-'}";"${c.DisabilityRate || '-'}";"${c.DiagnosisDateDisplay || c.DiagnosisDate || '-'}";"${(c.Notes || '').replace(/"/g, '""')}"\n`;
     });
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `MedTrack_Meslek_Hastaliklari_${new Date().toISOString().slice(0, 10)}.csv`;
-    a.click();
-  }
-</script>
+
+    async function deleteOccCase(id) {
+      if (!confirm('Bu meslek hastalığı vaka kaydını silmek istediğinize emin misiniz?')) return;
+
+      try {
+        await fetch(`/api/occupational-diseases/${id}`, { method: 'DELETE' });
+        await loadOccupationalDiseases();
+      } catch (err) {
+        console.error('Silme hatası:', err);
+        await loadOccupationalDiseases();
+      }
+    }
+
+    function exportCSV() {
+      if (!allCases.length) {
+        alert('Dışarı aktarılacak vaka kaydı bulunmamaktadır.');
+        return;
+      }
+      let csv = '\uFEFFsep=;\nÇalışan Adı;TCKN;Tanı/Hastalık;Departman;Teşhis Hastanesi;Maluliyet Oranı (%);Teşhis Tarihi;Notlar\n';
+      allCases.forEach(c => {
+        csv += `"${c.FirstName || ''} ${c.LastName || ''}";"${c.IdentityNumber || '-'}";"${c.DiseaseName || '-'}";"${c.Department || '-'}";"${c.DiagnosedHospital || '-'}";"${c.DisabilityRate || '-'}";"${c.DiagnosisDateDisplay || c.DiagnosisDate || '-'}";"${(c.Notes || '').replace(/"/g, '""')}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `MedTrack_Meslek_Hastaliklari_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+  </script>
 </body>
+
 </html>

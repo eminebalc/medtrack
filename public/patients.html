@@ -389,7 +389,7 @@
             <span class="material-symbols-outlined text-[18px]">cancel</span>
           </button>
         </div>
-        <div class="flex gap-3">
+        <div class="flex gap-3 flex-wrap">
           <select id="filter-dept"
             class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
             <option value="">Tüm Departmanlar</option>
@@ -405,6 +405,10 @@
             <option value="EXPIRED">Süresi Geçmiş</option>
             <option value="UPCOMING">Yaklaşıyor</option>
           </select>
+          <button id="btn-filter-pregnant" title="Sadece hamile hastaları göster"
+            class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-low text-sm font-semibold text-on-surface-variant hover:bg-pink-50 hover:text-pink-600 hover:border-pink-300 transition-all flex items-center gap-1.5">
+            🤰 Hamile
+          </button>
           <button id="btn-reset-filters" title="Filtreleri ve Arayı Sıfırla"
             class="p-2 text-primary hover:bg-primary-fixed rounded-lg transition-all active:scale-95 flex items-center justify-center">
             <span class="material-symbols-outlined">filter_list</span>
@@ -641,12 +645,19 @@
       </div>
     </div>
 
+    <!-- Hasta Detay (Patient Detail) Modalı -->
+
+
     <!-- Micro-interactions & Search Script -->
     <script>
       let currentFilter = 'all';
 
       function closeModal(modalId) {
-        document.getElementById(modalId)?.classList.add('hidden');
+        const m = document.getElementById(modalId);
+        if (m) {
+          m.classList.add('hidden');
+          m.style.display = 'none';
+        }
       }
 
       function openSevkModal(patientId, tc, name, dept) {
@@ -661,15 +672,26 @@
         document.getElementById('sevk-reason').value = '';
         document.getElementById('sevk-urgency').value = 'Normal';
 
-        document.getElementById('sevk-modal')?.classList.remove('hidden');
+        const sm = document.getElementById('sevk-modal');
+        if (sm) {
+          sm.classList.remove('hidden');
+          sm.style.display = 'flex';
+        }
       }
 
       function openEditModal(tc, name, dept) {
         document.getElementById('edit-tc').value = tc;
         document.getElementById('edit-name').value = name;
         document.getElementById('edit-dept').value = dept;
-        document.getElementById('edit-modal')?.classList.remove('hidden');
+        const em = document.getElementById('edit-modal');
+        if (em) {
+          em.classList.remove('hidden');
+          em.style.display = 'flex';
+        }
       }
+
+      // Hasta Detay modülü - /js/patient-detail.js dosyasına taşındı
+
 
       function downloadSevkPDF(tc, name, dept, hospital, specialty, reason, urgency, date) {
         const printWin = window.open('', '_blank', 'width=900,height=1000');
@@ -776,6 +798,8 @@
         const searchInput = document.getElementById('patient-search-input');
         const filterDept = document.getElementById('filter-dept');
         const filterStatus = document.getElementById('filter-status');
+        const btnFilterPregnant = document.getElementById('btn-filter-pregnant');
+        let filterPregnantActive = false;
         const tableBody = document.getElementById('patient-table-body');
         const totalCountElem = document.getElementById('total-patient-count');
 
@@ -809,7 +833,7 @@
 
         let allPatients = [];
 
-        async function fetchPatients() {
+        async function fetchPatients(pregnantOnly = false) {
           const tbody = document.getElementById('patient-table-body');
           if (tbody) {
             tbody.innerHTML = `<tr><td colspan="7" class="px-6 py-8 text-center text-on-surface-variant font-medium"><span class="material-symbols-outlined animate-spin mr-2">sync</span>Veritabanından hasta verileri yükleniyor...</td></tr>`;
@@ -817,7 +841,8 @@
 
           try {
             console.log("[fetchPatients] /api/hastalar isteği gönderiliyor...");
-            const response = await fetch('/api/hastalar');
+            const url = pregnantOnly ? '/api/hastalar?pregnant=true' : '/api/hastalar';
+            const response = await fetch(url);
             if (response.ok) {
               const data = await response.json();
               console.log("[fetchPatients] Veritabanından gelen hasta yanıtı:", data);
@@ -1315,14 +1340,14 @@
           ` : '';
 
             const tr = document.createElement('tr');
-            tr.className = "hover:bg-surface-container-low/50 transition-colors cursor-pointer";
+            tr.className = "hover:bg-surface-container-low/50 transition-colors";
             tr.innerHTML = `
             <td class="px-6 py-3 font-mono text-xs text-on-surface-variant">${tc}</td>
             <td class="px-6 py-3">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-full bg-primary-fixed text-primary flex items-center justify-center font-bold text-xs">${initials}</div>
                 <div class="flex items-center gap-2">
-                  <span class="font-bold text-on-surface">${name}</span>
+                  <span class="font-bold text-on-surface hover:text-primary hover:underline cursor-pointer" onclick="openPatientDetailModal('${p.PatientId || ''}')" title="Hasta Detayını İncele">${name}</span>
                   ${vacBadgeHtml}
                 </div>
               </div>
@@ -1337,7 +1362,11 @@
               </div>
             </td>
             <td class="px-6 py-3 text-right">
-              <div class="flex items-center justify-end gap-1">
+              <div class="flex items-center justify-end gap-1.5">
+                <button type="button" onclick="event.stopPropagation(); openPatientDetailModal('${p.PatientId || ''}')" title="Hasta Detayı, Tıbbi Geçmiş ve Dokümanlar" class="px-2.5 py-1 text-xs font-bold rounded-lg bg-primary text-white hover:bg-primary/90 transition-all flex items-center gap-1 shadow-sm">
+                  <span class="material-symbols-outlined text-[18px]">contact_page</span>
+                  <span>Detay</span>
+                </button>
                 <button onclick="window.location.href='/examinations?patientId=${p.PatientId || ''}'" title="Bu Hastaya Yeni Muayene Kaydı Oluştur" class="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors">
                   <span class="material-symbols-outlined text-[20px]">calendar_month</span>
                 </button>
@@ -1366,7 +1395,7 @@
           const hasStatus = filterStatus && filterStatus.value !== '';
 
           if (btnResetFilters) {
-            if (hasQuery || hasDept || hasStatus || currentFilter !== 'all') {
+            if (hasQuery || hasDept || hasStatus || currentFilter !== 'all' || filterPregnantActive) {
               btnResetFilters.classList.add('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
               btnResetFilters.classList.remove('text-primary', 'hover:bg-primary-fixed');
               btnResetFilters.title = "Filtreleri Temizle / Sıfırla (Filtre Aktif)";
@@ -1374,6 +1403,19 @@
               btnResetFilters.classList.remove('bg-primary', 'text-white', 'shadow-sm', 'ring-2', 'ring-primary/40');
               btnResetFilters.classList.add('text-primary', 'hover:bg-primary-fixed');
               btnResetFilters.title = "Filtreleri Sıfırla";
+            }
+          }
+
+          // Hamile buton stili
+          if (btnFilterPregnant) {
+            if (filterPregnantActive) {
+              btnFilterPregnant.classList.add('bg-pink-100', 'text-pink-700', 'border-pink-400', 'ring-2', 'ring-pink-300');
+              btnFilterPregnant.classList.remove('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+              btnFilterPregnant.textContent = '🤰 Hamile (Aktif)';
+            } else {
+              btnFilterPregnant.classList.remove('bg-pink-100', 'text-pink-700', 'border-pink-400', 'ring-2', 'ring-pink-300');
+              btnFilterPregnant.classList.add('bg-surface-container-low', 'text-on-surface-variant', 'border-outline-variant');
+              btnFilterPregnant.textContent = '🤰 Hamile';
             }
           }
         }
@@ -1387,13 +1429,22 @@
           filterAndRender();
         });
 
-        btnResetFilters?.addEventListener('click', () => {
+        // 🤰 Hamile filtre butonu
+        btnFilterPregnant?.addEventListener('click', async () => {
+          filterPregnantActive = !filterPregnantActive;
+          updateFilterBtnState();
+          await fetchPatients(filterPregnantActive);
+        });
+
+        btnResetFilters?.addEventListener('click', async () => {
           if (searchInput) searchInput.value = '';
           if (filterDept) filterDept.value = '';
           if (filterStatus) filterStatus.value = '';
           currentFilter = 'all';
+          filterPregnantActive = false;
           btnClearSearch?.classList.add('hidden');
-          filterAndRender();
+          updateFilterBtnState();
+          await fetchPatients(false);
         });
 
         filterDept?.addEventListener('change', filterAndRender);
@@ -1500,6 +1551,9 @@
         }
       });
     </script>
+  <script src="/js/patient-detail.js"></script>
+
+
 </body>
 
 </html>
