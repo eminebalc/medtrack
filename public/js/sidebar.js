@@ -4,17 +4,17 @@
 
 (function () {
   const MENU_ITEMS = [
-    { path: '/dashboard', label: 'Anasayfa', icon: 'dashboard' },
-    { path: '/patients', label: 'Hastalar', icon: 'group' },
-    { path: '/examinations', label: 'Muayene Planlama', icon: 'calendar_month', altPaths: ['/new-examination'] },
-    { path: '/occupational-diseases', label: 'Meslek Hastalıkları', icon: 'coronavirus' },
-    { path: '/vaccinations', label: 'Aşı Takibi', icon: 'vaccines' },
+    { path: '/dashboard', label: 'Anasayfa', icon: 'dashboard', iconClass: 'text-purple-600' },
+    { path: '/patients', label: 'Hastalar', icon: 'group', iconClass: 'text-purple-600' },
+    { path: '/examinations', label: 'Muayene Planlama', icon: 'calendar_month', altPaths: ['/new-examination'], iconClass: 'text-purple-600' },
+    { path: '/occupational-diseases', label: 'Meslek Hastalıkları', icon: 'coronavirus', iconClass: 'text-purple-600' },
+    { path: '/vaccinations', label: 'Aşı Takibi', icon: 'vaccines', iconClass: 'text-purple-600' },
     { path: '/referrals', label: 'Sevk İşlemleri', icon: 'local_hospital', iconClass: 'text-purple-600' },
-    { path: '/lab-results', label: 'Tetkikler', icon: 'biotech' },
-    { path: '/medicines', label: 'İlaç Listesi', icon: 'pill' },
-    { path: '/medical-supplies', label: 'Tıbbi Malzeme Takibi', icon: 'inventory_2', altPaths: ['/supplies'] },
-    { path: '/infirmary-visits', label: 'Revir Ziyaretleri', icon: 'local_hospital', altPaths: ['/revir', '/clinic-visits'] },
-    { path: '/work-accidents', label: 'İş Kazaları Takibi', icon: 'warning', altPaths: ['/accidents', '/kaza'] }
+    { path: '/lab-results', label: 'Tetkikler', icon: 'biotech', iconClass: 'text-purple-600' },
+    { path: '/medicines', label: 'İlaç Listesi', icon: 'pill', iconClass: 'text-purple-600' },
+    { path: '/medical-supplies', label: 'Tıbbi Malzeme Takibi', icon: 'inventory_2', altPaths: ['/supplies'], iconClass: 'text-purple-600' },
+    { path: '/infirmary-visits', label: 'Revir Ziyaretleri', icon: 'local_hospital', altPaths: ['/revir', '/clinic-visits'], iconClass: 'text-purple-600' },
+    { path: '/work-accidents', label: 'İş Kazaları Takibi', icon: 'warning', altPaths: ['/accidents', '/kaza'], iconClass: 'text-purple-600' }
   ];
 
   function initSidebar() {
@@ -39,19 +39,18 @@
       return `
         <a href="${item.path}" class="${isActive ? activeClass : inactiveClass}">
           <span class="material-symbols-outlined ${iconClass}">${item.icon}</span>
-          <span class="font-body-md text-body-md">${item.label}</span>
+          <span class="text-sm font-medium">${item.label}</span>
         </a>
       `;
     }).join('');
 
     sidebar.innerHTML = `
       <div class="px-6 mb-8 flex items-center gap-3">
-        <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-on-primary font-bold">
+        <div class="w-10 h-10 bg-[#005eb8] rounded-lg flex items-center justify-center text-white font-bold">
           <span class="material-symbols-outlined">medical_services</span>
         </div>
         <div>
-          <h1 class="text-headline-md font-headline-md font-bold text-primary tracking-tight">MedTrack</h1>
-          <p class="text-[10px] uppercase tracking-widest text-secondary font-bold">OHS Compliance</p>
+          <h1 class="text-2xl font-bold text-primary tracking-tight">MedTrack</h1>
         </div>
       </div>
       <nav class="flex-1 px-4 space-y-1 overflow-y-auto">
@@ -63,11 +62,11 @@
           <span class="font-bold text-primary text-sm">Muayene Planla</span>
         </a>
         <div class="mt-2 p-3 bg-surface-container-low rounded-xl flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-primary-container text-on-primary flex items-center justify-center font-bold text-xs shrink-0">
+          <div class="w-9 h-9 rounded-full bg-[#005eb8] text-white flex items-center justify-center font-bold text-xs shrink-0">
             AY
           </div>
           <div class="overflow-hidden">
-            <p class="text-label-md font-bold truncate text-on-surface">Dr. Ahmet Yılmaz</p>
+            <p class="text-sm font-bold truncate text-on-surface">Dr. Ahmet Yılmaz</p>
             <p class="text-[10px] text-secondary truncate">İşyeri Hekimi</p>
           </div>
         </div>
@@ -99,9 +98,6 @@
     }
   };
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initSidebar);
-  } else {
-    initSidebar();
-  }
+  // Execute immediately since script is placed directly after <aside>
+  initSidebar();
 })();

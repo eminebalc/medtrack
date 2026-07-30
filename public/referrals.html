@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>MedTrack OHS - Sevk İşlemleri & Evrak Takibi</title>
+    <title>MedTrack - Sevk İşlemleri & Evrak Takibi</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -37,81 +37,87 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
     </style>
-    <script src="/js/sidebar.js"></script>
 </head>
 <body class="bg-surface text-on-surface">
 
 <!-- Sidebar & Overlay -->
-<aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0">
-    <div class="px-6 mb-8 flex items-center gap-3">
-        <div class="w-10 h-10 bg-primary-container rounded-lg flex items-center justify-center text-white font-bold">
-            <span class="material-symbols-outlined">medical_services</span>
-        </div>
-        <div>
-            <h1 class="text-lg font-bold text-primary tracking-tight">MedTrack</h1>
-            <p class="text-[10px] uppercase tracking-widest text-secondary font-bold">OHS Compliance</p>
-        </div>
-    </div>
-    <nav class="flex-1 px-4 space-y-1 overflow-y-auto">
-        <a href="/dashboard" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors">
-            <span class="material-symbols-outlined">dashboard</span><span>Anasayfa</span>
-        </a>
-        <a href="/patients" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors">
-            <span class="material-symbols-outlined">group</span><span>Hastalar</span>
-        </a>
-        <a href="/examinations" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors">
-            <span class="material-symbols-outlined">calendar_month</span><span>Muayene Planlama</span>
-        </a>
-        <a href="/occupational-diseases" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors">
-            <span class="material-symbols-outlined">coronavirus</span><span>Meslek Hastalıkları</span>
-        </a>
-        <a href="/vaccinations" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors">
-            <span class="material-symbols-outlined">vaccines</span><span>Aşı Takibi</span>
-        </a>
-        <a href="/referrals" class="flex items-center gap-3 px-4 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container rounded-r-lg">
-            <span class="material-symbols-outlined text-primary">local_hospital</span><span>Sevk İşlemleri</span>
-        </a>
-        <a href="/lab-results" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors">
-            <span class="material-symbols-outlined">biotech</span><span>Tetkikler</span>
-        </a>
-        <a href="/medicines" class="flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:bg-surface-container-high rounded-lg transition-colors">
-            <span class="material-symbols-outlined">pill</span><span>İlaç Listesi</span>
-        </a>
-    </nav>
-    <div class="px-4 mt-auto pt-4 border-t border-outline-variant space-y-1">
-        <button onclick="document.getElementById('patient-search-input')?.focus()" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-primary text-white font-bold rounded-lg text-sm hover:bg-primary-container transition-colors">
-            <span class="material-symbols-outlined text-sm">add_circle</span> Muayene / Sevk Planla
-        </button>
-        <div class="mt-3 p-3 bg-surface-container-low rounded-xl flex items-center gap-3">
-            <div class="w-9 h-9 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0">AY</div>
-            <div class="overflow-hidden">
-                <p class="text-xs font-bold truncate text-on-surface">Dr. Ahmet Yılmaz</p>
-                <p class="text-[10px] text-secondary truncate">İşyeri Hekimi</p>
-            </div>
-        </div>
-    </div>
-</aside>
+<aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0"></aside>
+    <script src="/js/sidebar.js"></script>
 
 <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
 
 <!-- Top Navigation -->
-<header class="h-14 fixed left-0 lg:left-64 right-0 top-0 bg-surface-container-lowest border-b border-outline-variant px-4 lg:px-8 flex items-center justify-between z-40">
-    <div class="flex items-center gap-2">
+        <header
+      class="h-14 fixed left-0 lg:left-64 right-0 top-0 z-40 bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-4 lg:px-8">
+      <div class="flex items-center">
         <button id="btn-sidebar-toggle" onclick="toggleSidebar()" class="lg:hidden text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-high transition-colors mr-2" title="Menü">
-            <span class="material-symbols-outlined text-2xl">menu</span>
+          <span class="material-symbols-outlined text-2xl">menu</span>
         </button>
-        <span class="text-sm font-bold text-on-surface">Sevk İşlemleri & Evrak Takibi</span>
-    </div>
-    <div class="flex items-center gap-3">
-        <div class="relative max-w-xs hidden sm:block">
-            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
-            <input id="global-search-input" class="w-full pl-9 pr-3 py-1.5 bg-surface-container text-xs rounded-full border-none focus:ring-2 focus:ring-primary outline-none" placeholder="Hasta veya T.C. Ara..." type="text"/>
+        <div class="relative hidden lg:block">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+          <input
+            class="bg-surface-container-low border-none rounded-full py-1.5 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary"
+            placeholder="Global arama..." type="text" />
         </div>
-        <button onclick="document.getElementById('patient-search-input')?.focus()" class="bg-primary text-white px-4 py-1.5 rounded-lg font-bold text-xs flex items-center gap-1.5 hover:opacity-90 transition-all">
-            <span class="material-symbols-outlined text-base">add</span> Yeni Sevk
-        </button>
-    </div>
-</header>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2 relative">
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="btn-notification-toggle"
+              class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full relative transition-colors"
+              title="Bildirimler">
+              <span class="material-symbols-outlined">notifications</span>
+              <span id="notification-badge"
+                class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
+            </button>
+
+            <!-- Notification Dropdown -->
+            <div id="notification-dropdown"
+              class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-outline-variant">
+              <div class="p-4 bg-surface-container-low flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-sm">notifications</span>
+                  <h4 class="font-bold text-sm text-on-surface">Bildirimler</h4>
+                  <span id="notif-count-badge"
+                    class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-surface-container-high text-on-surface-variant">0 Yeni</span>
+                </div>
+                <button id="btn-mark-all-read" class="text-[11px] font-bold text-primary hover:underline">Tümünü Okundu
+                  Say</button>
+              </div>
+              <div class="max-h-72 overflow-y-auto divide-y divide-outline-variant/50">
+              <div class="p-4 text-center text-sm text-on-surface-variant">Henüz yeni bildiriminiz bulunmuyor.</div>
+            </div>
+          </div>
+
+          <!-- Settings Button -->
+          <button id="btn-settings-toggle"
+            class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors"
+            title="Ayarlar">
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+          
+          <!-- Help Button -->
+          <button id="btn-help-toggle"
+            class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors"
+            title="Yardım ve Destek">
+            <span class="material-symbols-outlined">help_outline</span>
+          </button>
+        </div>
+        <div class="h-6 w-[1px] bg-outline-variant"></div>
+        <div class="flex items-center gap-3 cursor-pointer">
+          <div class="text-right">
+            <p class="text-xs font-semibold text-on-surface">Dr. Ahmet Yılmaz</p>
+            <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
+          </div>
+          <div
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
+            AY</div>
+        </div>
+      </div>
+    </header>
 
 <!-- Main Container -->
 <main class="ml-0 lg:ml-64 pt-20 px-4 lg:px-8 pb-12 min-h-screen overflow-y-auto">
@@ -438,13 +444,7 @@
     let allReferralsList = [];
     let activeDocFilter = 'all';
 
-    const defaultReferralsMock = [
-        { ReferralID: 1, PatientID: 1, IdentityNumber: '12345678901', FirstName: 'Mehmet', LastName: 'Kaya', Department: 'Üretim', JobTitle: 'Teknisyen', ReferredHospital: 'Ankara Şehir Hastanesi', DepartmentSpecialty: 'Kardiyoloji', Reason: 'Periyodik kardiyovasküler değerlendirme', UrgencyLevel: 'Normal', Status: 'TAMAMLANDI', FeedbackDocumentStatus: 'Evrak Yüklendi', DocumentFileName: 'mehmet_kaya_kardiyo_sonuc.pdf', ReferralDate: '2026-07-20' },
-        { ReferralID: 2, PatientID: 2, IdentityNumber: '98765432109', FirstName: 'Ayşe', LastName: 'Demir', Department: 'Lojistik', JobTitle: 'Sürücü', ReferredHospital: 'Hacettepe Üniversitesi Hastanesi', DepartmentSpecialty: 'Göğüs Hastalıkları', Reason: 'Mesleki solunum testi takibi', UrgencyLevel: 'Acil', Status: 'EVRAK GETİRMEDİ', FeedbackDocumentStatus: 'Evrak Getirmedi', DocumentFileName: '', ReferralDate: '2026-07-22' },
-        { ReferralID: 3, PatientID: 3, IdentityNumber: '45678912345', FirstName: 'Ali', LastName: 'Yılmaz', Department: 'Kalite Kontrol', JobTitle: 'Mühendis', ReferredHospital: 'Gazi Üniversitesi Hastanesi', DepartmentSpecialty: 'Göz Hastalıkları', Reason: 'Görme keskinliği testi', UrgencyLevel: 'Normal', Status: 'BEKLİYOR', FeedbackDocumentStatus: 'Evrak Bekleniyor', DocumentFileName: '', ReferralDate: '2026-07-25' },
-        { ReferralID: 4, PatientID: 4, IdentityNumber: '32165498700', FirstName: 'Zeynep', LastName: 'Çelik', Department: 'İnsan Kaynakları', JobTitle: 'Uzman', ReferredHospital: 'Ankara Şehir Hastanesi', DepartmentSpecialty: 'Dahiliye', Reason: 'Genel kan tetkiki kontrolü', UrgencyLevel: 'Normal', Status: 'TAMAMLANDI', FeedbackDocumentStatus: 'Evrak Yüklendi', DocumentFileName: 'zeynep_celik_kan_sonuc.pdf', ReferralDate: '2026-07-18' },
-        { ReferralID: 5, PatientID: 5, IdentityNumber: '65498732111', FirstName: 'Hasan', LastName: 'Şahin', Department: 'Bakım Onarım', JobTitle: 'Usta', ReferredHospital: 'Numune Hastanesi', DepartmentSpecialty: 'Ortopedi', Reason: 'Bel ağrısı ve fizyoterapi sevki', UrgencyLevel: 'Yüksek', Status: 'EVRAK GETİRMEDİ', FeedbackDocumentStatus: 'Evrak Getirmedi', DocumentFileName: '', ReferralDate: '2026-07-24' }
-    ];
+
 
     document.addEventListener('DOMContentLoaded', async () => {
         await fetchPatients();
@@ -656,17 +656,17 @@
             const res = await fetch('/api/referrals');
             if (res.ok) {
                 const data = await res.json();
-                if (Array.isArray(data) && data.length > 0) {
+                if (Array.isArray(data)) {
                     allReferralsList = data;
                 } else {
-                    allReferralsList = defaultReferralsMock;
+                    allReferralsList = [];
                 }
             } else {
-                allReferralsList = defaultReferralsMock;
+                allReferralsList = [];
             }
         } catch (e) {
-            console.error('Sevk verileri yüklenemedi, varsayılan liste gösteriliyor:', e);
-            allReferralsList = defaultReferralsMock;
+            console.error('Sevk verileri yüklenemedi:', e);
+            allReferralsList = [];
         }
 
         updateStats(allReferralsList);
@@ -972,12 +972,76 @@
                 </div>
             </div>
             <script>window.onload = function() { window.print(); }<\/script>
-        </body>
+</body>
         </html>
         `;
         printWin.document.write(htmlContent);
         printWin.document.close();
     }
 </script>
+  <script src="/js/header.js"></script>
+
+    
+
+    
+
+    <!-- Yardim Modal -->
+    <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-slide-up mx-4">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+          <h3 class="font-bold text-lg text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">help</span> Yardım ve Destek
+          </h3>
+          <button class="close-modal-btn text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-lg transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="p-6">
+          <p class="text-sm text-on-surface-variant mb-4">MedTrack sistemi hakkında yardıma ihtiyacınız varsa aşağıdaki konulardan birini seçebilirsiniz.</p>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">article</span> Kullanım Kılavuzu</a></li>
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">contact_support</span> Destek Ekibi ile İletişime Geç</a></li>
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">update</span> Sistem Güncellemeleri</a></li>
+          </ul>
+        </div>
+        <div class="flex justify-end p-4 border-t border-outline-variant">
+          <button class="close-modal-btn px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ayarlar Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-slide-up mx-4">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+          <h3 class="font-bold text-lg text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">settings</span> Sistem Ayarları
+          </h3>
+          <button class="close-modal-btn text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-lg transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="p-6">
+          <p class="text-sm text-on-surface-variant mb-4">Buradan MedTrack kullanıcı tercihlerinizi ve sistem ayarlarınızı yapılandırabilirsiniz.</p>
+          <div class="space-y-4">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" class="form-checkbox text-primary rounded" checked>
+              <span class="text-sm font-medium text-on-surface">E-posta Bildirimleri Al</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" class="form-checkbox text-primary rounded" checked>
+              <span class="text-sm font-medium text-on-surface">Koyu Tema (Karanlık Mod)</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" class="form-checkbox text-primary rounded">
+              <span class="text-sm font-medium text-on-surface">Sesli Bildirimler</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end p-4 border-t border-outline-variant">
+          <button class="close-modal-btn px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Kapat</button>
+        </div>
+      </div>
+    </div>
 </body>
 </html>

@@ -1656,6 +1656,51 @@ app.delete('/api/medical-supplies/:id', async (req, res) => {
 });
 
 // 🦠 Meslek Hastalıkları API Endpoints (med.OccupationalDiseases)
+
+app.get('/api/occupational-diseases/recent', async (req, res) => {
+    try {
+        const query = `
+            SELECT TOP 5 
+                od.DiseaseId, 
+                p.FirstName, 
+                p.LastName, 
+                od.DiseaseName, 
+                od.DiagnosisDate
+            FROM med.OccupationalDiseases od
+            JOIN med.Patients p ON od.PatientId = p.PatientId
+            ORDER BY od.DiseaseId DESC;
+        `;
+        const result = await pool.request().query(query);
+        res.json(result.recordset);
+    } catch (err) {
+        console.error("GET /api/occupational-diseases/recent SQL Hatası:", err.message);
+        res.status(500).json({ error: "Son aktiviteler alınamadı." });
+    }
+});
+
+app.get('/api/occupational-diseases/risks', async (req, res) => {
+    try {
+        const query = `
+            WITH TotalCases AS (
+                SELECT COUNT(*) as Total FROM med.OccupationalDiseases
+            )
+            SELECT TOP 5
+                d.DiseaseName as riskName,
+                COUNT(d.DiseaseId) as count,
+                CAST(COUNT(d.DiseaseId) * 100.0 / NULLIF(t.Total, 0) AS INT) as percentage
+            FROM med.OccupationalDiseases d
+            CROSS JOIN TotalCases t
+            GROUP BY d.DiseaseName, t.Total
+            ORDER BY count DESC;
+        `;
+        const result = await pool.request().query(query);
+        res.json(result.recordset);
+    } catch (err) {
+        console.error("GET /api/occupational-diseases/risks SQL Hatası:", err.message);
+        res.status(500).json({ error: "Risk istatistikleri alınamadı." });
+    }
+});
+
 app.get('/api/occupational-diseases', async (req, res) => {
     try {
         const pool = await poolPromise;
@@ -2473,6 +2518,41 @@ const getLabResultsHandler = async (req, res) => {
 
 app.get('/api/lab-results', getLabResultsHandler);
 app.get('/api/tests', getLabResultsHandler);
+
+app.get('/api/lab-results/history', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        const patientId = req.query.patientId;
+        const testName = req.query.testName;
+
+        if (!patientId || !testName) {
+            return res.status(400).json({ error: "patientId ve testName gereklidir." });
+        }
+
+        const query = `
+            SELECT TOP 10 
+                lr.ResultValue, 
+                lr.TestDate,
+                lr.Evaluation
+            FROM med.LabResults lr
+            JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationId OR lr.ExaminationID = e.ExaminationID
+            WHERE (e.PatientId = @patientId OR e.PatientId = @patientId)
+              AND (lr.TestName = @testName OR lr.TestType = @testName)
+            ORDER BY lr.TestDate ASC;
+        `;
+        const result = await pool.request()
+            .input('patientId', sql.Int, patientId)
+            .input('testName', sql.NVarChar, testName)
+            .query(query);
+
+        res.json(result.recordset);
+    } catch (err) {
+        console.error("GET /api/lab-results/history Hatası:", err.message);
+        res.status(500).json({ error: "Test geçmişi alınamadı." });
+    }
+});
 
 app.post('/api/lab-results', async (req, res) => {
     try {

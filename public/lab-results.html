@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>MedTrack OHS - Tıbbi Testler ve Laboratuvar Sonuçları</title>
+  <title>MedTrack - Tıbbi Testler ve Laboratuvar Sonuçları</title>
   
   <!-- Tailwind CSS & Google Fonts -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -122,68 +122,12 @@
       to { stroke-dashoffset: 0; }
     }
   </style>
-  <script src="/js/sidebar.js"></script>
 </head>
 <body class="bg-background text-on-surface font-body-md overflow-hidden">
 
   <!-- Sidebar Wrapper -->
-  <aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0">
-    <div class="px-6 mb-8">
-      <a href="/dashboard" class="block cursor-pointer">
-        <h1 class="text-headline-md font-headline-md font-bold text-primary">MedTrack</h1>
-        <p class="text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">Sağlık Takip Sistemi</p>
-      </a>
-    </div>
-
-    <nav class="flex-1 flex flex-col space-y-1">
-      <a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="/dashboard">
-        <span class="material-symbols-outlined mr-3">dashboard</span>
-        <span class="font-body-md">Anasayfa</span>
-      </a>
-
-      <a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="/patients">
-        <span class="material-symbols-outlined mr-3">group</span>
-        <span class="font-body-md">Hastalar</span>
-      </a>
-
-      <a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="/examinations">
-        <span class="material-symbols-outlined mr-3">calendar_month</span>
-        <span class="font-body-md">Muayene Planlama</span>
-      </a>
-
-      <a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="/vaccinations">
-        <span class="material-symbols-outlined mr-3">vaccines</span>
-        <span class="font-body-md">Aşı Takibi</span>
-      </a>
-
-      <a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="/referrals">
-        <span class="material-symbols-outlined mr-3 text-purple-600">local_hospital</span>
-        <span class="font-body-md">Sevk İşlemleri</span>
-      </a>
-
-      <!-- Aktif Sekme: Tetkikler (Laboratuvar & Tetkik Sonuçları) -->
-      <a class="flex items-center px-6 py-3 text-primary font-bold border-l-4 border-primary bg-secondary-container transition-colors" href="/lab-results">
-        <span class="material-symbols-outlined mr-3">biotech</span>
-        <span class="font-body-md">Tetkikler</span>
-      </a>
-
-      <a class="flex items-center px-6 py-3 text-on-surface-variant hover:bg-surface-container-high transition-colors" href="/medicines">
-        <span class="material-symbols-outlined mr-3">pill</span>
-        <span class="font-body-md">İlaç Listesi</span>
-      </a>
-    </nav>
-
-    <div class="px-6 mt-auto space-y-1 pt-6 border-t border-outline-variant">
-      <a class="flex items-center py-2 text-on-surface-variant hover:text-primary transition-colors" href="#">
-        <span class="material-symbols-outlined mr-3 text-[20px]">settings</span>
-        <span class="text-label-md">Ayarlar</span>
-      </a>
-      <a class="flex items-center py-2 text-on-surface-variant hover:text-primary transition-colors" href="#">
-        <span class="material-symbols-outlined mr-3 text-[20px]">help</span>
-        <span class="text-label-md">Destek</span>
-      </a>
-    </div>
-  </aside>
+  <aside id="main-sidebar" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0"></aside>
+    <script src="/js/sidebar.js"></script>
 
   <!-- Mobil Menü Karartma Overlay -->
   <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
@@ -191,28 +135,74 @@
   <!-- Main Content Area -->
   <main class="pl-0 lg:pl-64 h-screen flex flex-col">
     <!-- Top Bar -->
-    <header class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-4 lg:px-6">
-      <div class="flex items-center flex-1 max-w-xl">
+            <header
+      class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex justify-between items-center px-4 lg:px-8">
+      <div class="flex items-center">
         <button id="btn-sidebar-toggle" onclick="toggleSidebar()" class="lg:hidden text-on-surface-variant p-1.5 rounded-lg hover:bg-surface-container-high transition-colors mr-2" title="Menü">
           <span class="material-symbols-outlined text-2xl">menu</span>
         </button>
-        <div class="relative w-full">
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
-          <input id="global-search" class="w-full bg-surface-container-low border-none rounded-lg pl-10 pr-4 py-2 text-body-md focus:ring-2 focus:ring-primary/20" placeholder="Çalışan adı, TCKN veya test türü ara..." type="text"/>
+        <div class="relative hidden lg:block">
+          <span
+            class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+          <input
+            class="bg-surface-container-low border-none rounded-full py-1.5 pl-10 pr-4 text-sm w-64 focus:ring-2 focus:ring-primary"
+            placeholder="Global arama..." type="text" />
         </div>
       </div>
-      <div class="flex items-center gap-4 ml-6">
-        <button class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-surface-container-high transition-colors relative" title="Bildirimler">
-          <span class="material-symbols-outlined text-on-surface-variant">notifications</span>
-          <span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
-        </button>
-        <div class="h-8 w-[1px] bg-outline-variant"></div>
-        <div class="flex items-center gap-3">
-          <div class="text-right">
-            <p class="text-label-md font-bold text-on-surface">Dr. Selin Yılmaz</p>
-            <p class="text-[10px] text-on-surface-variant">Laboratuvar Sorumlusu</p>
+
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2 relative">
+          <!-- Notification Bell -->
+          <div class="relative">
+            <button id="btn-notification-toggle"
+              class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full relative transition-colors"
+              title="Bildirimler">
+              <span class="material-symbols-outlined">notifications</span>
+              <span id="notification-badge"
+                class="absolute top-2 right-2 w-2.5 h-2.5 bg-error rounded-full ring-2 ring-surface"></span>
+            </button>
+
+            <!-- Notification Dropdown -->
+            <div id="notification-dropdown"
+              class="hidden absolute right-0 mt-2 w-80 bg-surface-container-lowest border border-outline-variant rounded-2xl shadow-2xl z-50 overflow-hidden divide-y divide-outline-variant">
+              <div class="p-4 bg-surface-container-low flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                  <span class="material-symbols-outlined text-primary text-sm">notifications</span>
+                  <h4 class="font-bold text-sm text-on-surface">Bildirimler</h4>
+                  <span id="notif-count-badge"
+                    class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-surface-container-high text-on-surface-variant">0 Yeni</span>
+                </div>
+                <button id="btn-mark-all-read" class="text-[11px] font-bold text-primary hover:underline">Tümünü Okundu
+                  Say</button>
+              </div>
+              <div class="max-h-72 overflow-y-auto divide-y divide-outline-variant/50">
+              <div class="p-4 text-center text-sm text-on-surface-variant">Henüz yeni bildiriminiz bulunmuyor.</div>
+            </div>
           </div>
-          <img class="w-10 h-10 rounded-full border border-outline-variant object-cover" alt="Profil Fotoğrafı" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDXsAsw2lgDq6VGWqNjhtoS6UL73iCockrsm-fPw1YdSnHKFPCuWX0LLYtkI40qh3WcBC2kfr9Cn5OBSIPPpS5r95H987wwMu4CVluewk53gdC1XCHJJobYl3ueOvSLqjn1owS-hwPcS5IVJMO6gNnMGt5Y2MbC5x0IEs3YeBt3F6qlrZqmLeac6Gaa8I2orw1SzDCvr5Ds7swXmmhN8y6M4NYKJZWwEolav8tPsK8EUpOv6LUJW9jQpu0NLyVGHytGJ5X3qH0lcjk"/>
+
+          <!-- Settings Button -->
+          <button id="btn-settings-toggle"
+            class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors"
+            title="Ayarlar">
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+          
+          <!-- Help Button -->
+          <button id="btn-help-toggle"
+            class="text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors"
+            title="Yardım ve Destek">
+            <span class="material-symbols-outlined">help_outline</span>
+          </button>
+        </div>
+        <div class="h-6 w-[1px] bg-outline-variant"></div>
+        <div class="flex items-center gap-3 cursor-pointer">
+          <div class="text-right">
+            <p class="text-xs font-semibold text-on-surface">Dr. Ahmet Yılmaz</p>
+            <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
+          </div>
+          <div
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
+            AY</div>
         </div>
       </div>
     </header>
@@ -278,8 +268,8 @@
             <p class="text-label-md font-bold text-on-surface-variant uppercase tracking-wider mb-1">Bu Haftaki Tamamlananlar</p>
             <h3 id="stat-completed" class="text-display font-display text-tertiary">0</h3>
             <p class="text-label-md text-on-surface-variant flex items-center mt-2">
-              <span class="material-symbols-outlined text-[16px] mr-1">check_circle</span>
-              Hedefin %88'i tamamlandı
+              <span class="material-symbols-outlined text-[16px] mr-1">calendar_today</span>
+              Son 7 gün
             </p>
           </div>
           <div class="w-12 h-12 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary">
@@ -353,11 +343,9 @@
                 <line stroke="#e2e8f0" stroke-width="1" x1="0" x2="400" y1="50" y2="50"></line>
                 <line stroke="#e2e8f0" stroke-width="1" x1="0" x2="400" y1="80" y2="80"></line>
                 <!-- Trend Path -->
-                <path id="qv-trend-path" class="trend-line" d="M 0 80 Q 50 60, 100 75 T 200 40 T 300 85 T 400 30" fill="none" stroke="#00478d" stroke-width="3"></path>
+                <path id="qv-trend-path" class="trend-line" d="" fill="none" stroke="#00478d" stroke-width="3"></path>
                 <!-- Data Points -->
-                <circle cx="100" cy="75" fill="#00478d" r="4"></circle>
-                <circle cx="200" cy="40" fill="#00478d" r="4"></circle>
-                <circle id="qv-latest-point" cx="400" cy="30" fill="#ba1a1a" r="5"></circle>
+                <g id="qv-data-points"></g>
               </svg>
             </div>
 
@@ -392,7 +380,7 @@
               <h5 class="text-label-md font-bold uppercase tracking-tight">Klinik Not & Protokol</h5>
             </div>
             <p class="text-body-md text-on-surface-variant leading-relaxed italic" id="qv-clinical-note">
-              "Diyabetik veya kardiyovasküler riski olan çalışanlar için takip sıklığı 3 ayda birden 1 aya indirilmiştir. Anormal tetkik değerlerinde hekime otomatik uyarı iletilir."
+              Kayıt seçilmedi.
             </p>
           </div>
         </aside>
@@ -557,7 +545,7 @@
       }
     };
     /**
-     * MedTrack OHS Database Schema Mapping Context:
+     * MedTrack Database Schema Mapping Context:
      * ----------------------------------------------------
      * 1. med.Patients: PatientId, IdentityNumber, FirstName, LastName, Department, JobTitle
      * 2. med.LabResults: LabResultID, ExaminationID, TestName, ResultValue, TestDate
@@ -866,21 +854,21 @@
           <div class="footer">
             <div>
               <p style="font-size: 11px; color: #6b7280; margin: 0;">Rapor Tarihi: ${new Date().toLocaleDateString('tr-TR')}</p>
-              <p style="font-size: 11px; color: #6b7280; margin: 5px 0 0 0;">MedTrack OHS Otomatik Tetkik Raporu</p>
+              <p style="font-size: 11px; color: #6b7280; margin: 5px 0 0 0;">MedTrack Otomatik Tetkik Raporu</p>
             </div>
             <div class="stamp-box">
               Laboratuvar / Hekim Kaşe & İmza
             </div>
           </div>
             <` + `script>window.onload = function() { window.print(); };<` + `/script>
-        </body>
+</body>
         </html>
       `;
       printWin.document.write(printContent);
       printWin.document.close();
     };
 
-    function updateQuickView(item) {
+    async function updateQuickView(item) {
       if (!item) return;
       const fullName = item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`.trim() || 'İsimsiz Çalışan';
       const testName = item?.TestType || item?.TestName || 'Tetkik';
@@ -891,23 +879,54 @@
       document.getElementById('qv-last-val').innerText = item?.ResultValue || "-";
       document.getElementById('qv-date').innerText = item?.TestDate || "-";
       document.getElementById('qv-dept').innerText = `${item?.Department || 'Genel'} / ${item?.JobTitle || 'Çalışan'}`;
+      document.getElementById('qv-clinical-note').innerText = item?.Evaluation ? `Değerlendirme: ${item.Evaluation}` : "Klinik değerlendirme notu bulunmuyor.";
 
-      // Trend Çizgisi Rengi ve Noktası Kontrolü
       const trendPath = document.getElementById('qv-trend-path');
-      const lastPoint = document.getElementById('qv-latest-point');
-      if (trendPath && lastPoint) {
-        if (item?.Evaluation === 'Yüksek' || item?.Evaluation === 'Düşük') {
-          trendPath.setAttribute('stroke', '#ba1a1a');
-          lastPoint.setAttribute('fill', '#ba1a1a');
-        } else {
-          trendPath.setAttribute('stroke', '#00478d');
-          lastPoint.setAttribute('fill', '#00478d');
-        }
+      const dataPts = document.getElementById('qv-data-points');
+      if (trendPath) trendPath.setAttribute('d', '');
+      if (dataPts) dataPts.innerHTML = '';
 
-        // Animasyonu yeniden başlat
-        trendPath.style.animation = 'none';
-        trendPath.offsetHeight; // reflow
-        trendPath.style.animation = null;
+      try {
+        const pId = item.Patient_PatientId || item.PatientId;
+        const tName = testName;
+        if (pId && tName) {
+            const res = await fetch(`/api/lab-results/history?patientId=${pId}&testName=${encodeURIComponent(tName)}`);
+            if (res.ok) {
+                const history = await res.json();
+                if (history && history.length > 0 && trendPath && dataPts) {
+                    const values = history.map(h => parseFloat((h.ResultValue || '0').toString().replace(/[^\d.-]/g, '')) || 0);
+                    const minVal = Math.min(...values);
+                    const maxVal = Math.max(...values);
+                    const range = maxVal - minVal || 1;
+                    
+                    let pathD = '';
+                    let pointsHtml = '';
+                    
+                    history.forEach((h, i) => {
+                        const val = values[i];
+                        const normalizedY = 90 - (((val - minVal) / range) * 80); 
+                        const normalizedX = history.length === 1 ? 200 : (i / (history.length - 1)) * 400;
+                        
+                        pathD += (i === 0 ? 'M ' : 'L ') + `${normalizedX} ${normalizedY} `;
+                        
+                        let color = (h.Evaluation === 'Yüksek' || h.Evaluation === 'Düşük') ? '#ba1a1a' : '#00478d';
+                        pointsHtml += `<circle cx="${normalizedX}" cy="${normalizedY}" fill="${color}" r="4"><title>${h.ResultValue} - ${h.TestDate ? new Date(h.TestDate).toLocaleDateString() : ''}</title></circle>`;
+                    });
+                    
+                    trendPath.setAttribute('d', pathD);
+                    dataPts.innerHTML = pointsHtml;
+                    
+                    const lastEval = history[history.length - 1].Evaluation;
+                    trendPath.setAttribute('stroke', (lastEval === 'Yüksek' || lastEval === 'Düşük') ? '#ba1a1a' : '#00478d');
+                    
+                    trendPath.style.animation = 'none';
+                    trendPath.offsetHeight;
+                    trendPath.style.animation = null;
+                }
+            }
+        }
+      } catch (err) {
+        console.error("Test geçmişi çizilemedi:", err);
       }
     }
 
@@ -1041,5 +1060,69 @@
       }
     }
   </script>
+  <script src="/js/header.js"></script>
+
+    
+
+    
+
+    <!-- Yardim Modal -->
+    <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-slide-up mx-4">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+          <h3 class="font-bold text-lg text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">help</span> Yardım ve Destek
+          </h3>
+          <button class="close-modal-btn text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-lg transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="p-6">
+          <p class="text-sm text-on-surface-variant mb-4">MedTrack sistemi hakkında yardıma ihtiyacınız varsa aşağıdaki konulardan birini seçebilirsiniz.</p>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">article</span> Kullanım Kılavuzu</a></li>
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">contact_support</span> Destek Ekibi ile İletişime Geç</a></li>
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">update</span> Sistem Güncellemeleri</a></li>
+          </ul>
+        </div>
+        <div class="flex justify-end p-4 border-t border-outline-variant">
+          <button class="close-modal-btn px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ayarlar Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-slide-up mx-4">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+          <h3 class="font-bold text-lg text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">settings</span> Sistem Ayarları
+          </h3>
+          <button class="close-modal-btn text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-lg transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="p-6">
+          <p class="text-sm text-on-surface-variant mb-4">Buradan MedTrack kullanıcı tercihlerinizi ve sistem ayarlarınızı yapılandırabilirsiniz.</p>
+          <div class="space-y-4">
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" class="form-checkbox text-primary rounded" checked>
+              <span class="text-sm font-medium text-on-surface">E-posta Bildirimleri Al</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" class="form-checkbox text-primary rounded" checked>
+              <span class="text-sm font-medium text-on-surface">Koyu Tema (Karanlık Mod)</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer">
+              <input type="checkbox" class="form-checkbox text-primary rounded">
+              <span class="text-sm font-medium text-on-surface">Sesli Bildirimler</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end p-4 border-t border-outline-variant">
+          <button class="close-modal-btn px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Kapat</button>
+        </div>
+      </div>
+    </div>
 </body>
 </html>
