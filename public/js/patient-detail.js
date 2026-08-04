@@ -248,7 +248,7 @@
   // ─── AÇMA ───────────────────────────────────────────────────────
   function openPatientDetailModal(patientId) {
     console.log('[PatientDetail] AÇILIYOR. ID:', patientId);
-    if (!patientId) { alert('Geçersiz hasta kimliği!'); return; }
+    if (!patientId) { showToast('Geçersiz hasta kimliği!', 'warning'); return; }
 
     initModal();
 
@@ -346,9 +346,9 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Güncelleme başarısız');
-      alert('Hasta bilgileri güncellendi!');
+      showToast('Hasta bilgileri güncellendi!', 'success');
       if (typeof fetchPatients === 'function') fetchPatients();
-    } catch (err) { alert('Hata: ' + err.message); }
+    } catch (err) { showToast('Hata: ' + err.message, 'error'); }
   }
 
   // ─── TIBBİ GEÇMİŞ YÜKİ ─────────────────────────────────────────
@@ -391,9 +391,9 @@
         body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error('Kayıt başarısız');
-      alert('Tıbbi geçmiş kaydedildi!');
+      showToast('Tıbbi geçmiş kaydedildi!', 'warning');
       await loadMedicalHistory(currentPatientId);
-    } catch (err) { alert('Hata: ' + err.message); }
+    } catch (err) { showToast('Hata: ' + err.message, 'error'); }
   }
 
   // ─── DOKÜMANLAR ─────────────────────────────────────────────────
@@ -437,7 +437,7 @@
     var typeSelect = document.getElementById('doc-type');
     var btn = document.getElementById('doc-upload-btn');
 
-    if (!fileInput || !fileInput.files[0]) { alert('Lütfen bir dosya seçin.'); return; }
+    if (!fileInput || !fileInput.files[0]) { showToast('Lütfen bir dosya seçin.', 'error'); return; }
 
     var formData = new FormData();
     formData.append('file', fileInput.files[0]);
@@ -447,10 +447,10 @@
       if (btn) btn.disabled = true;
       var res = await fetch('/api/hastalar/' + currentPatientId + '/documents', { method: 'POST', body: formData });
       if (!res.ok) { var e = await res.json(); throw new Error(e.error || 'Yükleme başarısız'); }
-      alert('Doküman yüklendi!');
+      showToast('Doküman yüklendi!', 'warning');
       if (fileInput) fileInput.value = '';
       await loadDocuments(currentPatientId);
-    } catch (err) { alert('Hata: ' + err.message); }
+    } catch (err) { showToast('Hata: ' + err.message, 'error'); }
     finally { if (btn) btn.disabled = false; }
   }
 
@@ -460,7 +460,7 @@
       var res = await fetch('/api/documents/' + docId, { method: 'DELETE' });
       if (!res.ok) throw new Error('Silinemedi');
       if (currentPatientId) await loadDocuments(currentPatientId);
-    } catch (err) { alert('Hata: ' + err.message); }
+    } catch (err) { showToast('Hata: ' + err.message, 'error'); }
   }
 
   // ─── YARDIMCI ───────────────────────────────────────────────────

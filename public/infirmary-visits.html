@@ -306,7 +306,9 @@
           <form id="quick-visit-form" class="space-y-3.5">
             <div>
               <label class="block text-xs text-on-surface-variant mb-1 font-bold">Çalışan Adı / ID *</label>
-              <input id="quick-employee-name" required class="w-full p-2.5 bg-surface-container border border-outline-variant rounded text-xs focus:ring-1 focus:ring-primary outline-none" placeholder="Örn: Ahmet Yılmaz" type="text">
+              <select id="quick-employee-name" required class="w-full p-2.5 bg-surface-container border border-outline-variant rounded text-xs focus:ring-1 focus:ring-primary outline-none">
+                <option value="">Çalışan Seçiniz...</option>
+              </select>
             </div>
 
             <div>
@@ -454,7 +456,9 @@
       <div class="grid grid-cols-2 gap-3">
         <div class="space-y-1">
           <label class="text-xs font-bold text-on-surface-variant">Çalışan Adı Soyadı *</label>
-          <input id="visit-name" required type="text" placeholder="Örn: Ahmet Yılmaz" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
+          <select id="visit-name" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none">
+            <option value="">Çalışan Seçiniz...</option>
+          </select>
         </div>
 
         <div class="space-y-1">
@@ -528,6 +532,7 @@
 
 <script>
   let allVisits = [];
+  let allPatients = [];
   let currentTimeFilter = 'today';
 
   // 📌 Doktor Notları Mantığı (Local Storage + Dinamik Liste)
@@ -541,6 +546,17 @@
     setupSearchFilters();
     renderDoctorNotes();
     setupDoctorNotesForm();
+
+    const attachDeptListener = (selectId, deptId) => {
+      document.getElementById(selectId)?.addEventListener('change', (e) => {
+        const selectedOption = e.target.options[e.target.selectedIndex];
+        const dept = selectedOption ? selectedOption.dataset.dept : '';
+        if (dept) document.getElementById(deptId).value = dept;
+        else document.getElementById(deptId).value = '';
+      });
+    };
+    attachDeptListener('quick-employee-name', 'quick-department');
+    attachDeptListener('visit-name', 'visit-dept');
   });
 
   function renderDoctorNotes() {
@@ -610,6 +626,26 @@
     `;
 
     try {
+      // Fetch Patients
+      const pRes = await fetch('/api/hastalar');
+      if (pRes.ok) {
+        allPatients = await pRes.json();
+        const populateSelect = (id) => {
+          const sel = document.getElementById(id);
+          if (!sel) return;
+          sel.innerHTML = '<option value="">Çalışan Seçiniz...</option>';
+          allPatients.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.PatientId;
+            opt.textContent = `${p.FirstName} ${p.LastName}`;
+            opt.dataset.dept = p.Department || 'Belirtilmedi';
+            sel.appendChild(opt);
+          });
+        };
+        populateSelect('quick-employee-name');
+        populateSelect('visit-name');
+      }
+
       const res = await fetch('/api/infirmary-visits');
       if (res.ok) {
         const data = await res.json();
@@ -770,8 +806,12 @@
 
   document.getElementById('quick-visit-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    const empSelect = document.getElementById('quick-employee-name');
+    const selectedOpt = empSelect.options[empSelect.selectedIndex];
+
     const payload = {
-      EmployeeName: document.getElementById('quick-employee-name').value.trim(),
+      PatientID: selectedOpt ? selectedOpt.value : null,
+      EmployeeName: selectedOpt ? selectedOpt.text : '',
       Department: document.getElementById('quick-department').value,
       Complaint: document.getElementById('quick-complaint').value.trim(),
       ActionTaken: document.getElementById('quick-action').value,
@@ -814,7 +854,7 @@
     if (!v) return;
 
     document.getElementById('visit-id').value = v.VisitID;
-    document.getElementById('visit-name').value = v.EmployeeName || '';
+    document.getElementById('visit-name').value = v.PatientID || '';
     document.getElementById('visit-dept').value = v.Department || '';
     document.getElementById('visit-complaint').value = v.Complaint || '';
     document.getElementById('visit-action').value = v.ActionTaken || '';
@@ -830,8 +870,12 @@
   document.getElementById('visit-modal-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('visit-id').value;
+    const empSelect = document.getElementById('visit-name');
+    const selectedOpt = empSelect.options[empSelect.selectedIndex];
+
     const payload = {
-      EmployeeName: document.getElementById('visit-name').value.trim(),
+      PatientID: selectedOpt ? selectedOpt.value : null,
+      EmployeeName: selectedOpt ? selectedOpt.text : '',
       Department: document.getElementById('visit-dept').value.trim(),
       Complaint: document.getElementById('visit-complaint').value.trim(),
       ActionTaken: document.getElementById('visit-action').value.trim(),

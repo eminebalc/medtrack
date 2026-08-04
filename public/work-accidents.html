@@ -427,7 +427,9 @@
       <div class="grid grid-cols-2 gap-3">
         <div class="space-y-1">
           <label class="text-xs font-bold text-on-surface-variant">Çalışan Adı Soyadı *</label>
-          <input id="accident-employee" required type="text" placeholder="Örn: Ahmet Yılmaz" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
+          <select id="accident-employee" required class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none">
+            <option value="">Çalışan Seçiniz...</option>
+          </select>
         </div>
 
         <div class="space-y-1">
@@ -521,10 +523,21 @@
 
 <script>
   let allAccidents = [];
+  let allPatients = [];
 
   document.addEventListener('DOMContentLoaded', () => {
     loadWorkAccidents();
     setupFilters();
+
+    document.getElementById('accident-employee').addEventListener('change', (e) => {
+      const selectedOption = e.target.options[e.target.selectedIndex];
+      const dept = selectedOption ? selectedOption.dataset.dept : '';
+      if (dept) {
+        document.getElementById('accident-dept').value = dept;
+      } else {
+        document.getElementById('accident-dept').value = '';
+      }
+    });
   });
 
   async function loadWorkAccidents() {
@@ -539,6 +552,21 @@
     `;
 
     try {
+      // Fetch Patients
+      const pRes = await fetch('/api/hastalar');
+      if (pRes.ok) {
+        allPatients = await pRes.json();
+        const empSelect = document.getElementById('accident-employee');
+        empSelect.innerHTML = '<option value="">Çalışan Seçiniz...</option>';
+        allPatients.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.PatientId;
+          opt.textContent = `${p.FirstName} ${p.LastName}`;
+          opt.dataset.dept = p.Department || 'Belirtilmedi';
+          empSelect.appendChild(opt);
+        });
+      }
+
       const res = await fetch('/api/work-accidents');
       if (res.ok) {
         const data = await res.json();
@@ -666,7 +694,7 @@
     if (!a) return;
 
     document.getElementById('accident-id').value = a.AccidentID;
-    document.getElementById('accident-employee').value = a.EmployeeName || '';
+    document.getElementById('accident-employee').value = a.PatientID || '';
     document.getElementById('accident-dept').value = a.Department || '';
     document.getElementById('accident-date').value = a.AccidentDate || '';
     document.getElementById('accident-time').value = a.AccidentTime || '';
@@ -684,8 +712,12 @@
   document.getElementById('accident-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const id = document.getElementById('accident-id').value;
+    const empSelect = document.getElementById('accident-employee');
+    const selectedOpt = empSelect.options[empSelect.selectedIndex];
+
     const payload = {
-      EmployeeName: document.getElementById('accident-employee').value.trim(),
+      PatientID: selectedOpt ? selectedOpt.value : null,
+      EmployeeName: selectedOpt ? selectedOpt.text : '',
       Department: document.getElementById('accident-dept').value.trim(),
       AccidentDate: document.getElementById('accident-date').value,
       AccidentTime: document.getElementById('accident-time').value.trim(),

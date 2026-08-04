@@ -5,6 +5,9 @@ const path = require('path');
 const fs = require('fs');
 const sql = require('mssql');
 const multer = require('multer');
+const { BlobServiceClient } = require('@azure/storage-blob');
+const nodemailer = require('nodemailer');
+const bcrypt = require('bcryptjs');
 require('dotenv').config({ path: path.join(__dirname, '.env') });
 
 const app = express();
@@ -16,18 +19,76 @@ if (!fs.existsSync(uploadsDir)) {
     fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-const storage = multer.diskStorage({
-    destination: (req, file, cb) => {
-        cb(null, uploadsDir);
-    },
-    filename: (req, file, cb) => {
-        const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-        const ext = path.extname(file.originalname);
-        const originalNameSanitized = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_\-]/g, '_');
-        cb(null, `${uniqueSuffix}_${originalNameSanitized}${ext}`);
+// Azure Blob Storage Ayarları
+let blobServiceClient;
+let containerClient;
+try {
+    if (process.env.AZURE_STORAGE_CONNECTION_STRING) {
+        blobServiceClient = BlobServiceClient.fromConnectionString(process.env.AZURE_STORAGE_CONNECTION_STRING);
+        const containerName = process.env.AZURE_CONTAINER_NAME || 'pdf';
+        containerClient = blobServiceClient.getContainerClient(containerName);
+        console.log(`☁️ Azure Blob Storage bağlandı. Container: ${containerName}`);
+    }
+} catch (error) {
+    console.error('❌ Azure Blob Storage bağlantı hatası:', error.message);
+}
+
+// Dosya yükleme ve kaydetme yardımcısı
+async function uploadFileToStorage(file) {
+    const documentName = file.originalname;
+    if (containerClient) {
+        try {
+            const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+            const ext = path.extname(documentName);
+            const blobName = `${uniqueSuffix}${ext}`;
+            const blockBlobClient = containerClient.getBlockBlobClient(blobName);
+            
+            await blockBlobClient.uploadData(file.buffer, {
+                blobHTTPHeaders: { blobContentType: file.mimetype }
+            });
+            return blockBlobClient.url;
+        } catch (error) {
+            console.error('Azure yükleme hatası, yerele dönülüyor:', error.message);
+        }
+    }
+    
+    // Yerel Fallback
+    const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
+    const ext = path.extname(documentName);
+    const originalNameSanitized = path.basename(documentName, ext).replace(/[^a-zA-Z0-9_\\-]/g, '_');
+    const localFileName = `${uniqueSuffix}_${originalNameSanitized}${ext}`;
+    const fullLocalPath = path.join(uploadsDir, localFileName);
+    
+    fs.writeFileSync(fullLocalPath, file.buffer);
+    return '/uploads/documents/' + localFileName;
+}
+
+const storage = multer.memoryStorage();
+const upload = multer({ storage });
+
+// Dosya goruntuleme proxy (Azure Private Blob cozumu)
+app.get('/api/documents/view', async (req, res) => {
+    const fileUrl = req.query.url;
+    if (!fileUrl) return res.status(400).send("Dosya URL'si eksik.");
+
+    try {
+        if (fileUrl.includes('.blob.core.windows.net') && containerClient) {
+            const urlObj = new URL(fileUrl);
+            const blobName = decodeURIComponent(urlObj.pathname.split('/').pop());
+            const blockBlobClient = containerClient.getBlockBlobClient(blobName);
+            
+            const downloadBlockBlobResponse = await blockBlobClient.download(0);
+            res.setHeader('Content-Type', downloadBlockBlobResponse.contentType);
+            downloadBlockBlobResponse.readableStreamBody.pipe(res);
+        } else {
+            // Local file fallback
+            res.redirect(fileUrl);
+        }
+    } catch (error) {
+        console.error("Dosya goruntuleme hatasi:", error.message);
+        res.status(500).send("Dosya goruntulenemedi.");
     }
 });
-const upload = multer({ storage });
 
 // Formlardan gelen verileri okuyabilmek için
 app.use(express.urlencoded({ extended: true }));
@@ -63,6 +124,7 @@ app.get('/clinic-visits', (req, res) => res.sendFile(path.join(__dirname, 'publi
 app.get('/work-accidents', (req, res) => res.sendFile(path.join(__dirname, 'public', 'work-accidents.html')));
 app.get('/accidents', (req, res) => res.sendFile(path.join(__dirname, 'public', 'work-accidents.html')));
 app.get('/kaza', (req, res) => res.sendFile(path.join(__dirname, 'public', 'work-accidents.html')));
+app.get('/notifications', (req, res) => res.sendFile(path.join(__dirname, 'public', 'notifications.html')));
 
 // Tarayıcı & CDN Önbelleğini Devre Dışı Bırak (Canlıda Anında Güncellenme İçin)
 app.use((req, res, next) => {
@@ -353,6 +415,8 @@ async function runInitialQueries(pool) {
                         ALTER TABLE med.Referrals ADD Urgency NVARCHAR(20) DEFAULT N'Normal';
                     IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'Status')
                         ALTER TABLE med.Referrals ADD Status NVARCHAR(30) DEFAULT N'Beklemede';
+                    IF NOT EXISTS (SELECT 1 FROM sys.columns WHERE object_id = OBJECT_ID('med.Referrals') AND name = 'DocumentFilePath')
+                        ALTER TABLE med.Referrals ADD DocumentFilePath NVARCHAR(255) NULL;
                 END
             `);
             const checkRef = await pool.request().query("SELECT COUNT(*) AS total FROM med.Referrals");
@@ -1079,7 +1143,7 @@ app.post('/api/hastalar/:id/documents', upload.single('file'), async (req, res) 
     }
 
     const documentName = req.file.originalname;
-    const relativeFilePath = '/uploads/documents/' + req.file.filename;
+    const relativeFilePath = await uploadFileToStorage(req.file);
 
     try {
         const pool = await poolPromise;
@@ -1125,9 +1189,23 @@ app.delete('/api/documents/:id', async (req, res) => {
         if (docResult.recordset.length > 0) {
             const relPath = docResult.recordset[0].FilePath;
             if (relPath) {
-                const fullPath = path.join(__dirname, 'public', relPath);
-                if (fs.existsSync(fullPath)) {
-                    fs.unlinkSync(fullPath);
+                if (relPath.startsWith('http')) {
+                    if (containerClient) {
+                        try {
+                            const urlObj = new URL(relPath);
+                            const parts = urlObj.pathname.split('/');
+                            const blobName = parts[parts.length - 1];
+                            const blockBlobClient = containerClient.getBlockBlobClient(blobName);
+                            await blockBlobClient.deleteIfExists();
+                        } catch (err) {
+                            console.error('Azure Blob silme hatası:', err.message);
+                        }
+                    }
+                } else {
+                    const fullPath = path.join(__dirname, 'public', relPath);
+                    if (fs.existsSync(fullPath)) {
+                        fs.unlinkSync(fullPath);
+                    }
                 }
             }
         }
@@ -1169,6 +1247,7 @@ app.get('/api/referrals', async (req, res) => {
                 r.HospitalDiagnosis,
                 r.WorkFitnessStatus,
                 r.DocumentFileName,
+                r.DocumentFilePath,
                 ISNULL(CONVERT(VARCHAR(10), r.FeedbackDate, 104), N'-') AS FeedbackDate,
                 ISNULL(CONVERT(VARCHAR(10), r.ReferralDate, 104), N'-') AS ReferralDate,
                 ISNULL(u.Title + ' ', '') + u.FirstName + ' ' + u.LastName AS DoctorName
@@ -1186,9 +1265,16 @@ app.get('/api/referrals', async (req, res) => {
 });
 
 // 📌 Sevk Geri Bildirim ve Evrak Yükleme API Endpoint'i (POST)
-app.post('/api/referrals/:id/feedback', async (req, res) => {
+app.post('/api/referrals/:id/feedback', upload.single('feedbackFile'), async (req, res) => {
     const referralId = req.params.id;
-    const { FeedbackDocumentStatus, HospitalDiagnosis, WorkFitnessStatus, DocumentFileName } = req.body;
+    const { FeedbackDocumentStatus, HospitalDiagnosis, WorkFitnessStatus } = req.body;
+    let DocumentFileName = req.body.DocumentFileName;
+    let DocumentFilePath = null;
+
+    if (req.file) {
+        DocumentFileName = req.file.originalname;
+        DocumentFilePath = await uploadFileToStorage(req.file);
+    }
 
     try {
         const pool = await poolPromise;
@@ -1202,7 +1288,8 @@ app.post('/api/referrals/:id/feedback', async (req, res) => {
                 FeedbackDocumentStatus = @feedbackDocumentStatus,
                 HospitalDiagnosis = @hospitalDiagnosis,
                 WorkFitnessStatus = @workFitnessStatus,
-                DocumentFileName = @documentFileName,
+                DocumentFileName = ISNULL(@documentFileName, DocumentFileName),
+                DocumentFilePath = ISNULL(@documentFilePath, DocumentFilePath),
                 FeedbackDate = GETDATE(),
                 Status = CASE 
                     WHEN @feedbackDocumentStatus = N'Evrak Yüklendi' THEN N'TAMAMLANDI' 
@@ -1217,10 +1304,11 @@ app.post('/api/referrals/:id/feedback', async (req, res) => {
             .input('feedbackDocumentStatus', sql.NVarChar, FeedbackDocumentStatus || 'Evrak Yüklendi')
             .input('hospitalDiagnosis', sql.NVarChar, HospitalDiagnosis || '')
             .input('workFitnessStatus', sql.NVarChar, WorkFitnessStatus || 'İşe Başlayabilir')
-            .input('documentFileName', sql.NVarChar, DocumentFileName || 'sevk_sonuc_belgesi.pdf')
+            .input('documentFileName', sql.NVarChar, DocumentFileName || null)
+            .input('documentFilePath', sql.NVarChar, DocumentFilePath || null)
             .query(query);
 
-        res.json({ message: "Sevk geri bildirim ve evrak bilgisi başarıyla kaydedildi." });
+        res.json({ message: "Sevk geri bildirim ve evrak bilgisi başarıyla kaydedildi.", DocumentFilePath });
     } catch (error) {
         console.error("Sevk geri bildirimi kaydedilemedi:", error.message);
         res.status(500).json({ error: "Geri bildirim kaydedilemedi: " + error.message });
@@ -2247,6 +2335,7 @@ app.get('/api/referrals', async (req, res) => {
                 r.Reason,
                 ISNULL(r.Urgency, N'Normal') AS Urgency,
                 ISNULL(r.Status, N'Beklemede') AS Status,
+                r.DocumentFilePath,
                 CONVERT(VARCHAR(10), r.ReferralDate, 104) AS ReferralDate
             FROM med.Referrals r
             INNER JOIN med.Patients p ON r.PatientID = p.PatientId
@@ -2660,10 +2749,11 @@ app.post('/register', async (req, res) => {
         const firstName = nameParts.slice(0, -1).join(' ') || nameParts[0];
         const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
         const username = email.split('@')[0];
+        const hashedPassword = await bcrypt.hash(password, 10);
 
         await pool.request()
             .input('username', sql.NVarChar, username)
-            .input('passwordHash', sql.NVarChar, password)
+            .input('passwordHash', sql.NVarChar, hashedPassword)
             .input('firstName', sql.NVarChar, firstName)
             .input('lastName', sql.NVarChar, lastName)
             .input('role', sql.NVarChar, title)
@@ -2683,6 +2773,88 @@ app.post('/register', async (req, res) => {
     }
 });
 
+// 📌 Nodemailer Yapılandırması (E-posta Gönderimi)
+let transporter;
+if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    transporter = nodemailer.createTransport({
+        host: process.env.SMTP_HOST,
+        port: process.env.SMTP_PORT || 587,
+        secure: process.env.SMTP_PORT == 465,
+        auth: {
+            user: process.env.SMTP_USER,
+            pass: process.env.SMTP_PASS
+        }
+    });
+    console.log("📧 Nodemailer E-posta servisi yapılandırıldı.");
+} else {
+    console.warn("⚠️ E-posta ayarları eksik. Gönderim işlemleri atlanacak.");
+}
+
+// 📌 E-Posta Gönderme API Endpoint'i
+app.post('/api/notifications/send-email', async (req, res) => {
+    const { patientIds, subject, message } = req.body;
+
+    if (!patientIds || patientIds.length === 0) {
+        return res.status(400).json({ error: "Lütfen e-posta gönderilecek hastaları seçin." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        const idList = patientIds.map(id => parseInt(id)).filter(id => !isNaN(id)).join(',');
+        if (!idList) {
+             return res.status(400).json({ error: "Geçersiz hasta ID'leri." });
+        }
+        
+        const query = `
+            SELECT PatientId, FirstName, LastName, Email 
+            FROM med.Patients 
+            WHERE PatientId IN (${idList}) AND Email IS NOT NULL AND Email != ''
+        `;
+        
+        const result = await pool.request().query(query);
+        const patients = result.recordset;
+
+        if (patients.length === 0) {
+            return res.status(404).json({ error: "Seçilen hastaların hiçbirinde kayıtlı e-posta adresi bulunamadı." });
+        }
+
+        if (!transporter) {
+            console.log(`[TEST MODU] Şu kişilere e-posta gönderilecek (SMTP yapılandırılmadı):`, patients.map(p => p.Email));
+            return res.json({ message: "E-posta ayarları eksik olduğu için test modunda konsola yazdırıldı.", count: patients.length });
+        }
+
+        let sentCount = 0;
+        const fromAddress = process.env.SMTP_FROM || process.env.SMTP_USER;
+
+        for (const patient of patients) {
+            try {
+                await transporter.sendMail({
+                    from: fromAddress,
+                    to: patient.Email,
+                    subject: subject || "MedTrack Bildirimi",
+                    html: `
+                        <p>Sayın ${patient.FirstName} ${patient.LastName},</p>
+                        <p>${message.replace(/\\n/g, '<br>')}</p>
+                        <br>
+                        <hr>
+                        <small>Bu e-posta MedTrack İş Sağlığı ve Güvenliği Sistemi tarafından otomatik gönderilmiştir.</small>
+                    `
+                });
+                sentCount++;
+            } catch (err) {
+                console.error(`❌ ${patient.Email} adresine e-posta gönderilemedi:`, err.message);
+            }
+        }
+
+        res.json({ message: `${sentCount} adet e-posta başarıyla gönderildi.`, count: sentCount });
+    } catch (error) {
+        console.error("E-Posta gönderim hatası:", error.message);
+        res.status(500).json({ error: "E-posta gönderimi sırasında bir hata oluştu." });
+    }
+});
+
 // 📌 Giriş Doğrulama Mantığı
 app.post('/login', async (req, res) => {
     const { email, password } = req.body;
@@ -2698,14 +2870,21 @@ app.post('/login', async (req, res) => {
 
         const result = await pool.request()
             .input('eposta_input', sql.NVarChar, email)
-            .input('sifre_input', sql.NVarChar, password)
-            .query('SELECT * FROM med.Users WHERE (Email = @eposta_input OR Username = @eposta_input) AND PasswordHash = @sifre_input');
+            .query('SELECT * FROM med.Users WHERE Email = @eposta_input OR Username = @eposta_input');
 
         if (result.recordset.length > 0) {
-            console.log(`✅ Giriş Başarılı!`);
-            return res.redirect("/dashboard");
-        } else {
-            console.log("❌ Hatalı e-posta/kullanıcı adı veya şifre denemesi.");
+            const user = result.recordset[0];
+            const isMatch = user.PasswordHash.startsWith('$2b$') || user.PasswordHash.startsWith('$2a$') 
+                ? await bcrypt.compare(password, user.PasswordHash)
+                : password === user.PasswordHash;
+
+            if (isMatch) {
+                console.log(`✅ Giriş Başarılı!`);
+                return res.redirect("/dashboard");
+            }
+        }
+        
+        console.log("❌ Hatalı e-posta/kullanıcı adı veya şifre denemesi.");
             return res.status(401).send(`
                 <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
                     <h3 style="color: #e74c3c;">Giriş Başarısız!</h3>
@@ -2713,7 +2892,6 @@ app.post('/login', async (req, res) => {
                     <a href="/" style="color: #3498db; text-decoration: none; font-weight: bold;">Giriş Ekranına Dön</a>
                 </div>
             `);
-        }
     } catch (error) {
         console.error("Sorgu hatası:", error.message);
         res.status(500).send("Veritabanı sorgusu sırasında bir hata oluştu.");

@@ -269,7 +269,69 @@
                 </div>
               </div>
 
-              <!-- Findings & Work Restrictions -->
+              
+              <!-- Physical Measurements -->
+              <div class="space-y-3 pt-4 border-t border-outline-variant/50">
+                <h3 class="text-sm font-bold text-primary flex items-center gap-2 mb-2">
+                  <span class="material-symbols-outlined text-base">monitor_weight</span> Fiziksel Ölçümler
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Boy (cm)</label>
+                    <input id="Height" name="Height" type="number" step="0.1" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 175.5"/>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Kilo (kg)</label>
+                    <input id="Weight" name="Weight" type="number" step="0.1" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 72.5"/>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">VKİ (BMI)</label>
+                    <input id="BMI" name="BMI" type="number" step="0.1" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 23.5"/>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Büyük Tansiyon (mmHg)</label>
+                    <input id="SystolicBP" name="SystolicBP" type="number" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 120"/>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Küçük Tansiyon (mmHg)</label>
+                    <input id="DiastolicBP" name="DiastolicBP" type="number" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 80"/>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Nabız (bpm)</label>
+                    <input id="Pulse" name="Pulse" type="number" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 72"/>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visual & Clinical Exams -->
+              <div class="space-y-3 pt-4 border-t border-outline-variant/50">
+                <h3 class="text-sm font-bold text-primary flex items-center gap-2 mb-2">
+                  <span class="material-symbols-outlined text-base">visibility</span> Tetkik ve Bulgular
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Sol Göz</label>
+                    <input id="VisionLeft" name="VisionLeft" type="text" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 10/10"/>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Sağ Göz</label>
+                    <input id="VisionRight" name="VisionRight" type="text" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: 10/10"/>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Renk Körlüğü</label>
+                    <select id="ColorBlindness" name="ColorBlindness" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none">
+                      <option value="0">Yok</option>
+                      <option value="1">Var</option>
+                    </select>
+                  </div>
+                  <div class="space-y-1.5">
+                    <label class="text-xs font-bold text-on-surface-variant">Akciğer Grafisi</label>
+                    <input id="ChestXRayStatus" name="ChestXRayStatus" type="text" class="w-full border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary bg-surface-container-low/30 outline-none" placeholder="Örn: Normal"/>
+                  </div>
+                </div>
+              </div>
+
+<!-- Findings & Work Restrictions -->
               <div class="space-y-1.5">
                 <label class="text-xs font-bold text-on-surface-variant flex items-center gap-2">
                   <span class="material-symbols-outlined text-base">description</span> Bulgular ve Klinik Notlar / Kısıtlılıklar
@@ -766,7 +828,17 @@
       NextExaminationDate: document.getElementById('NextExaminationDate').value,
       WorkRestrictions: document.getElementById('WorkRestrictions').value.trim(),
       FitnessStatus: document.getElementById('FitnessStatus').value,
-      ResultStatus: 'Tamamlandı'
+      ResultStatus: 'Tamamlandı',
+      Height: document.getElementById('Height').value,
+      Weight: document.getElementById('Weight').value,
+      BMI: document.getElementById('BMI').value,
+      SystolicBP: document.getElementById('SystolicBP').value,
+      DiastolicBP: document.getElementById('DiastolicBP').value,
+      Pulse: document.getElementById('Pulse').value,
+      VisionLeft: document.getElementById('VisionLeft').value.trim(),
+      VisionRight: document.getElementById('VisionRight').value.trim(),
+      ColorBlindness: document.getElementById('ColorBlindness').value,
+      ChestXRayStatus: document.getElementById('ChestXRayStatus').value.trim()
     };
 
     try {
@@ -824,16 +896,39 @@
           <span class="font-semibold text-secondary">Bir Sonraki Muayene:</span>
           <span class="font-bold text-on-surface">${exam.NextExaminationDateDisplay || exam.NextExaminationDate || '-'}</span>
         </div>
+      </div>
 
-        <div class="p-2.5 bg-surface-container-low rounded-lg flex justify-between">
-          <span class="font-semibold text-secondary">Uygunluk Kararı:</span>
-          <span class="font-bold text-tertiary">${exam.FitnessStatus || 'Elverişlidir'}</span>
+      <div class="space-y-2 pt-3 border-t border-outline-variant/40 text-xs">
+        <h4 class="font-bold text-primary mb-2">Ölçümler & Bulgular</h4>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="p-2 bg-surface-container-lowest border border-outline-variant rounded flex justify-between">
+            <span class="text-secondary">Boy/Kilo/VKİ:</span>
+            <span class="font-bold">${exam.Height ? exam.Height + 'cm' : '-'} / ${exam.Weight ? exam.Weight + 'kg' : '-'} / ${exam.BMI || '-'}</span>
+          </div>
+          <div class="p-2 bg-surface-container-lowest border border-outline-variant rounded flex justify-between">
+            <span class="text-secondary">Tansiyon (B/K):</span>
+            <span class="font-bold">${exam.SystolicBP || '-'} / ${exam.DiastolicBP || '-'}</span>
+          </div>
+          <div class="p-2 bg-surface-container-lowest border border-outline-variant rounded flex justify-between">
+            <span class="text-secondary">Nabız:</span>
+            <span class="font-bold">${exam.Pulse || '-'}</span>
+          </div>
+          <div class="p-2 bg-surface-container-lowest border border-outline-variant rounded flex justify-between">
+            <span class="text-secondary">Akciğer Grafisi:</span>
+            <span class="font-bold">${exam.ChestXRayStatus || '-'}</span>
+          </div>
+          <div class="p-2 bg-surface-container-lowest border border-outline-variant rounded flex justify-between col-span-2">
+            <span class="text-secondary">Göz (Sol/Sağ/Renk Körlüğü):</span>
+            <span class="font-bold">${exam.VisionLeft || '-'} / ${exam.VisionRight || '-'} / ${exam.ColorBlindness == 1 ? 'Var' : 'Yok'}</span>
+          </div>
         </div>
+      </div>
 
-        <div class="p-2.5 bg-surface-container-low rounded-lg">
+      <div class="mt-3 p-3 bg-surface border border-outline-variant rounded-xl text-xs">
+          <span class="font-semibold text-secondary block mb-1">Uygunluk Kararı:</span>
+          <span class="font-bold text-tertiary mb-2 block">${exam.FitnessStatus || 'Elverişlidir'}</span>
           <span class="font-semibold text-secondary block mb-1">Bulgular ve Klinik Notlar:</span>
           <p class="text-on-surface leading-relaxed">${exam.WorkRestrictions && exam.WorkRestrictions !== '-' ? exam.WorkRestrictions : 'Özel bir kısıtlılık veya klinik not kaydedilmemiş.'}</p>
-        </div>
       </div>
     `;
 
@@ -920,5 +1015,6 @@
         </div>
       </div>
     </div>
+  <script src="/js/departments.js"></script>
 </body>
 </html>

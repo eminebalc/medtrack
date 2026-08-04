@@ -4,11 +4,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MedTrack - Aşı Takibi ve Periyodik Doz Yönetimi</title>
+  <link rel="stylesheet" href="/css/style.css">
   <!-- Google Fonts & Icons -->
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
   <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -542,15 +542,15 @@
             })
           });
           if (res.ok) {
-            alert('Aşı kaydı başarıyla eklendi!');
+            showToast('Aşı kaydı başarıyla eklendi!', 'success');
             modal?.classList.add('hidden');
             addForm.reset();
             fetchVaccinations();
           } else {
-            alert('Aşı kaydı eklenirken bir hata oluştu.');
+            showToast('Aşı kaydı eklenirken bir hata oluştu.', 'error');
           }
         } catch (err) {
-          alert('Sunucu hatası: ' + err.message);
+          showToast('Sunucu hatası: ' + err.message, 'error');
         }
       });
 
@@ -756,13 +756,13 @@
         try {
           const res = await fetch(`/api/vaccinations/${id}/complete`, { method: 'PUT' });
           if (res.ok) {
-            alert('Aşı dozu başarıyla tamamlandı!');
+            showToast('Aşı dozu başarıyla tamamlandı!', 'success');
             fetchVaccinations();
           } else {
-            alert('Güncelleme yapılırken bir hata oluştu.');
+            showToast('Güncelleme yapılırken bir hata oluştu.', 'error');
           }
         } catch (err) {
-          alert('Sunucu hatası: ' + err.message);
+          showToast('Sunucu hatası: ' + err.message, 'error');
         }
       };
 
@@ -775,13 +775,13 @@
         try {
           const res = await fetch(`/api/vaccinations/${id}`, { method: 'DELETE' });
           if (res.ok) {
-            alert('Aşı kaydı başarıyla silindi.');
+            showToast('Aşı kaydı başarıyla silindi.', 'success');
             fetchVaccinations();
           } else {
-            alert('Silme işlemi başarısız oldu.');
+            showToast('Silme işlemi başarısız oldu.', 'success');
           }
         } catch (err) {
-          alert('Sunucu hatası: ' + err.message);
+          showToast('Sunucu hatası: ' + err.message, 'error');
         }
       };
 
@@ -992,5 +992,7 @@
         </div>
       </div>
     </div>
+    <script src="/js/toast.js"></script>
+  <script src="/js/departments.js"></script>
 </body>
 </html>

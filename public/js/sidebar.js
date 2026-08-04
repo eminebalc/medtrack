@@ -14,7 +14,8 @@
     { path: '/medicines', label: 'İlaç Listesi', icon: 'pill', iconClass: 'text-purple-600' },
     { path: '/medical-supplies', label: 'Tıbbi Malzeme Takibi', icon: 'inventory_2', altPaths: ['/supplies'], iconClass: 'text-purple-600' },
     { path: '/infirmary-visits', label: 'Revir Ziyaretleri', icon: 'local_hospital', altPaths: ['/revir', '/clinic-visits'], iconClass: 'text-purple-600' },
-    { path: '/work-accidents', label: 'İş Kazaları Takibi', icon: 'warning', altPaths: ['/accidents', '/kaza'], iconClass: 'text-purple-600' }
+    { path: '/work-accidents', label: 'İş Kazaları Takibi', icon: 'warning', altPaths: ['/accidents', '/kaza'], iconClass: 'text-purple-600' },
+    { path: '/notifications', label: 'Bildirimler', icon: 'notifications', iconClass: 'text-purple-600' }
   ];
 
   function initSidebar() {

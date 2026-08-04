@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Bildirimler | MedTrack</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f7f9fb; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c2c6d4; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-on-surface">
+<div class="flex min-h-screen relative">
+    
+    <!-- Sidebar -->
+    <aside id="main-sidebar"></aside>
+    
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+        <header class="h-14 sticky top-0 z-40 w-full bg-surface-container-lowest border-b border-outline-variant flex items-center justify-between px-4 md:px-8">
+            <div class="flex items-center gap-4 flex-1">
+                <button class="lg:hidden text-on-surface-variant p-1" onclick="window.toggleSidebar && window.toggleSidebar()">
+                    <span class="material-symbols-outlined">menu</span>
+                </button>
+                <div class="relative w-full max-w-md hidden sm:block">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm transition-colors duration-200" id="search-icon" data-icon="search">search</span>
+                    <input class="w-full pl-10 pr-12 py-1.5 bg-surface-container-low border-none rounded-full text-body-md focus:ring-2 focus:ring-primary transition-all" id="main-search-input" placeholder="Çalışan veya Departman Ara..." type="text">
+                    <div class="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none">
+                        <span class="text-[10px] font-bold text-on-surface-variant opacity-50 border border-outline-variant px-1.5 py-0.5 rounded">Ctrl + K</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 md:gap-6">
+                <!-- Notifications -->
+                <div class="relative">
+                    <button id="notif-toggle" class="text-on-surface-variant relative hover:opacity-80 transition-opacity flex items-center">
+                        <span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+                        <span class="absolute top-0 right-0 w-2 h-2 bg-error rounded-full"></span>
+                    </button>
+                </div>
+                <!-- Profile -->
+                <div class="flex items-center gap-3 border-l border-outline-variant pl-4 md:pl-6">
+                    <div class="text-right hidden sm:block">
+                        <p class="font-label-md text-on-surface leading-tight">Dr. Ahmet Yılmaz</p>
+                        <p class="text-[10px] text-on-surface-variant uppercase tracking-wider">İşyeri Hekimi</p>
+                    </div>
+                    <div class="w-9 h-9 md:w-10 md:h-10 rounded-full border border-outline-variant bg-primary text-white flex items-center justify-center font-bold">
+                        AY
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-8 max-w-[1400px] mx-auto w-full">
+            <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+                <div>
+                    <h2 class="text-headline-lg font-bold text-on-surface">Bildirim Yönetimi</h2>
+                    <p class="text-body-md text-on-surface-variant">Süresi dolan veya yaklaşan periyodik muayeneler için çalışanları bilgilendirin.</p>
+                </div>
+                <div class="flex flex-wrap gap-2 md:gap-3">
+                    <button class="px-4 py-2 bg-surface-container-high text-on-surface-variant font-bold rounded-lg flex items-center gap-2 hover:bg-surface-container-highest transition-colors">
+                        <span class="material-symbols-outlined" data-icon="filter_list">filter_list</span>
+                        Filtrele
+                    </button>
+                    <button class="px-4 py-2 border border-primary text-primary font-bold rounded-lg hover:bg-primary-fixed transition-colors">
+                        Tüm Gecikmişlere Gönder
+                    </button>
+                    <button class="px-6 py-2 bg-primary text-on-primary font-bold rounded-lg shadow-sm hover:opacity-95 transition-opacity flex items-center gap-2" id="sendEmailBtn">
+                        <span class="material-symbols-outlined" data-icon="mail">mail</span>
+                        Seçilenlere E-Posta Gönder
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-error-container p-6 rounded-xl border border-error/20 flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <span class="material-symbols-outlined text-error text-3xl" data-icon="warning" style="font-variation-settings: 'FILL' 1;">warning</span>
+                        <span id="overdue-count" class="text-error font-bold text-headline-lg">0</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-on-error-container text-body-md">Gecikmiş Muayeneler</h3>
+                        <p class="text-label-md text-on-error-container opacity-70">Aksiyon Bekliyor</p>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant flex flex-col justify-between shadow-sm">
+                    <div class="flex justify-between items-start">
+                        <span class="material-symbols-outlined text-primary text-3xl" data-icon="calendar_today">calendar_today</span>
+                        <span id="upcoming-count" class="text-on-surface font-bold text-headline-lg">0</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-on-surface text-body-md">Yaklaşan (30 Gün)</h3>
+                        <p class="text-label-md text-on-surface-variant opacity-70">1 Ay İçindeki Muayeneler</p>
+                    </div>
+                </div>
+                <div class="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant flex flex-col justify-between shadow-sm sm:col-span-2 lg:col-span-1">
+                    <div class="flex justify-between items-start">
+                        <span class="material-symbols-outlined text-tertiary text-3xl" data-icon="mail">mail</span>
+                        <span id="sent-email-count" class="text-on-surface font-bold text-headline-lg">0</span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-on-surface text-body-md">Gönderilen E-Posta</h3>
+                        <p class="text-label-md text-on-surface-variant opacity-70">Bu Ay Toplam</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <!-- E-Posta Template Editor -->
+                <div class="lg:col-span-1">
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden sticky top-20">
+                        <div class="bg-surface-container p-4 border-b border-outline-variant flex justify-between items-center">
+                            <h3 class="font-bold text-on-surface">E-Posta Taslağı</h3>
+                            <button class="text-primary hover:underline text-label-md font-bold">Kaydet</button>
+                        </div>
+                        <div class="p-5">
+                            <label class="block text-label-md font-bold text-on-surface-variant mb-2">Konu (Subject)</label>
+                            <input type="text" id="emailSubject" class="w-full p-3 mb-4 bg-surface-container-low border border-outline-variant rounded-lg text-body-md focus:ring-primary focus:border-primary" value="MedTrack Bildirimi">
+                            
+                            <label class="block text-label-md font-bold text-on-surface-variant mb-2">E-Posta Metni</label>
+                            <textarea id="emailMessage" class="w-full h-40 p-4 bg-surface-container-low border border-outline-variant rounded-lg text-body-md focus:ring-primary focus:border-primary resize-none" placeholder="E-Posta metninizi yazın...">Sayın [Hasta Adı],\n\nPeriyodik sağlık muayene tarihiniz [Muayene Tarihi] olarak belirlenmiştir. Lütfen belirtilen tarihte revirde hazır bulununuz.\n\nSağlıklı günler dileriz.</textarea>
+                            <div class="mt-4 flex flex-wrap gap-2">
+                                <span class="px-2 py-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold rounded cursor-pointer hover:bg-secondary-fixed-dim">[Hasta Adı]</span>
+                                <span class="px-2 py-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold rounded cursor-pointer hover:bg-secondary-fixed-dim">[Muayene Tarihi]</span>
+                                <span class="px-2 py-1 bg-secondary-fixed text-on-secondary-fixed text-[10px] font-bold rounded cursor-pointer hover:bg-secondary-fixed-dim">[Departman]</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Employee Table -->
+                <div class="lg:col-span-2">
+                    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-surface-container text-label-md text-on-surface-variant border-b border-outline-variant">
+                                        <th class="p-4 w-10">
+                                            <input class="rounded border-outline-variant text-primary focus:ring-primary master-cb" type="checkbox">
+                                        </th>
+                                        <th class="p-4 font-bold whitespace-nowrap">Çalışan Adı</th>
+                                        <th class="p-4 font-bold whitespace-nowrap">Departman</th>
+                                        <th class="p-4 font-bold whitespace-nowrap">Durum</th>
+                                        <th class="p-4 font-bold whitespace-nowrap">Vade / Kalan</th>
+                                        <th class="p-4 font-bold whitespace-nowrap">E-Posta</th>
+                                        <th class="p-4 font-bold whitespace-nowrap">Son Bildirim</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="notifications-table-body" class="divide-y divide-outline-variant/50">
+                                    <!-- Veritabanından gelen veriler buraya yüklenecek -->
+                                    <tr class="hover:bg-surface-container-low transition-colors text-table-data">
+                                        <td colspan="7" class="p-4 text-center text-on-surface-variant">
+                                            <span class="material-symbols-outlined block text-4xl mb-2 text-outline-variant">database</span>
+                                            Veriler yükleniyor veya veritabanı bağlantısı bekleniyor...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="p-4 border-t border-outline-variant flex flex-col sm:flex-row justify-between items-center bg-surface-container-lowest gap-4">
+                            <p class="text-label-md text-on-surface-variant" id="table-pagination-info">Toplam 0 kayıt içerisinden 0-0 arası gösteriliyor.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="/js/sidebar.js"></script>
+<script src="/js/toast.js"></script>
+<script>
+    const sendBtn = document.getElementById('sendEmailBtn');
+    if(sendBtn) {
+        sendBtn.addEventListener('click', async () => {
+            const checkboxes = document.querySelectorAll('.row-cb:checked');
+            const patientIds = Array.from(checkboxes).map(cb => cb.value).filter(id => id);
+            
+            if (patientIds.length === 0) {
+                if (typeof showToast === 'function') showToast("Lütfen e-posta gönderilecek hastaları seçin.", "error");
+                else alert("Lütfen hasta seçin.");
+                return;
+            }
+
+            const subject = document.getElementById('emailSubject')?.value || 'MedTrack Bildirimi';
+            const message = document.getElementById('emailMessage')?.value || '';
+
+            // Send request to API
+            sendBtn.disabled = true;
+            sendBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">refresh</span> Gönderiliyor...';
+
+            try {
+                const res = await fetch('/api/notifications/send-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ patientIds, subject, message })
+                });
+
+                const result = await res.json();
+                
+                if (res.ok) {
+                    if (typeof showToast === 'function') showToast(result.message || "E-Postalar başarıyla gönderildi.", "success");
+                    else alert(result.message);
+                } else {
+                    throw new Error(result.error || "E-Posta gönderimi başarısız.");
+                }
+            } catch (err) {
+                if (typeof showToast === 'function') showToast(err.message, "error");
+                else alert(err.message);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.innerHTML = '<span class="material-symbols-outlined" data-icon="mail">mail</span> Seçilenlere E-Posta Gönder';
+            }
+        });
+    }
+
+    const masterCheckbox = document.querySelector('.master-cb');
+    if(masterCheckbox) {
+        masterCheckbox.addEventListener('change', (e) => {
+            const rowCheckboxes = document.querySelectorAll('.row-cb');
+            rowCheckboxes.forEach(cb => {
+                cb.checked = e.target.checked;
+            });
+        });
+    }
+
+   
+    // Dummy fetch example for future integration
+    async function loadNotificationsData() {
+        const tbody = document.getElementById('notifications-table-body');
+        const overdueCountEl = document.getElementById('overdue-count');
+        const upcomingCountEl = document.getElementById('upcoming-count');
+        const paginationInfo = document.getElementById('table-pagination-info');
+        
+        try {
+            const res = await fetch('/api/notifications');
+            if (res.status === 503) {
+                tbody.innerHTML = `<tr class="hover:bg-surface-container-low transition-colors text-table-data">
+                    <td colspan="7" class="p-4 text-center text-on-surface-variant font-medium">
+                        <span class="material-symbols-outlined block text-4xl mb-2 text-outline-variant">cloud_off</span>
+                        Sunucu veya Veritabanı şu an çevrimdışı. Lütfen daha sonra tekrar deneyin.
+                    </td>
+                </tr>`;
+                return;
+            }
+            if (!res.ok) throw new Error('Veri çekilemedi.');
+            
+            const data = await res.json();
+            
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `<tr class="hover:bg-surface-container-low transition-colors text-table-data">
+                    <td colspan="7" class="p-4 text-center text-on-surface-variant">Bildirim bulunmamaktadır.</td>
+                </tr>`;
+                return;
+            }
+
+            let overdueCount = 0;
+            let upcomingCount = 0;
+            let htmlRows = '';
+
+            data.forEach(item => {
+                const isOverdue = item.Status === 'Gecikmis';
+                if (isOverdue) overdueCount++;
+                else upcomingCount++;
+
+                const statusBadge = isOverdue 
+                    ? '<span class="px-2 py-1 bg-error-container text-error text-[11px] font-bold rounded">Gecikmiş</span>'
+                    : '<span class="px-2 py-1 bg-tertiary-fixed text-on-tertiary-fixed-variant text-[11px] font-bold rounded">Yaklaşan</span>';
+                
+                const daysText = isOverdue
+                    ? `<span class="text-error font-bold">${Math.abs(item.DaysDiff)} Gün Gecikti</span>`
+                    : `<span class="text-on-surface">${item.DaysDiff} Gün Kaldı</span>`;
+
+                // Format date manually if needed, or just rely on backend string. Assuming NextExaminationDate is string
+                const nextDate = new Date(item.NextExaminationDate).toLocaleDateString('tr-TR');
+
+                htmlRows += `
+                <tr class="hover:bg-surface-container-low transition-colors text-table-data" data-id="${item.PatientId || ''}">
+                    <td class="p-4"><input class="rounded border-outline-variant text-primary focus:ring-primary row-cb" type="checkbox" value="${item.PatientId || ''}"></td>
+                    <td class="p-4 font-semibold text-on-surface">${item.FullName || '-'}</td>
+                    <td class="p-4 text-on-surface-variant">${item.Department || '-'}</td>
+                    <td class="p-4">${statusBadge}</td>
+                    <td class="p-4">${daysText} (${nextDate})</td>
+                    <td class="p-4 text-on-surface-variant">${item.Email || item.Phone || '-'}</td>
+                    <td class="p-4 text-on-surface-variant">-</td>
+                </tr>`;
+            });
+
+            tbody.innerHTML = htmlRows;
+            if(overdueCountEl) overdueCountEl.innerText = overdueCount;
+            if(upcomingCountEl) upcomingCountEl.innerText = upcomingCount;
+            if(paginationInfo) paginationInfo.innerText = `Toplam ${data.length} kayıt içerisinden hepsi gösteriliyor.`;
+
+        } catch (error) {
+            console.error('Data load error', error);
+            tbody.innerHTML = `<tr class="hover:bg-surface-container-low transition-colors text-table-data">
+                <td colspan="7" class="p-4 text-center text-error font-medium">
+                    <span class="material-symbols-outlined block text-4xl mb-2">error</span>
+                    Veriler yüklenirken bir hata oluştu: ${error.message}
+                </td>
+            </tr>`;
+        }
+    }
+
+    
+    document.addEventListener('DOMContentLoaded', loadNotificationsData);
+</script>
+  <script src="/js/departments.js"></script>
+</body>
+</html>

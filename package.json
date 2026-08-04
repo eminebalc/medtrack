@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "dev": "node --watch index.js",
+    "dev": "concurrently \"npm run tailwind:watch\" \"node --watch index.js\"",
+    "tailwind:build": "tailwindcss -i ./src/input.css -o ./public/css/style.css --minify",
+    "tailwind:watch": "tailwindcss -i ./src/input.css -o ./public/css/style.css --watch",
     "test": "echo \"No tests yet\" && exit 0"
   },
   "repository": {
@@ -21,10 +23,18 @@
   },
   "homepage": "https://github.com/eminebalc/medtrack#readme",
   "dependencies": {
+    "@azure/storage-blob": "^12.33.0",
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "mssql": "^12.7.0",
-    "multer": "^2.2.0"
+    "multer": "^2.2.0",
+    "nodemailer": "^9.0.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/container-queries": "^0.1.1",
+    "@tailwindcss/forms": "^0.5.9",
+    "concurrently": "^10.0.4",
+    "tailwindcss": "^3.4.17"
   }
 }

@@ -102,6 +102,10 @@ BEGIN
         ResultStatus NVARCHAR(50) NULL,
         WorkRestrictions NVARCHAR(MAX) NULL,
         FitnessStatus NVARCHAR(100) NULL,
+        VisionLeft NVARCHAR(50) NULL,
+        VisionRight NVARCHAR(50) NULL,
+        ColorBlindness BIT DEFAULT 0,
+        ChestXRayStatus NVARCHAR(100) NULL,
         CreatedAt DATETIME DEFAULT GETDATE()
     );
 END
@@ -170,11 +174,19 @@ GO
 IF OBJECT_ID('med.WorkAccidents', 'U') IS NULL
 BEGIN
     CREATE TABLE med.WorkAccidents (
-        AccidentId INT IDENTITY(1,1) PRIMARY KEY,
-        PatientId INT NOT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
-        AccidentDate DATETIME NOT NULL,
+        AccidentID INT IDENTITY(1,1) PRIMARY KEY,
+        PatientID INT NULL FOREIGN KEY REFERENCES med.Patients(PatientId),
+        EmployeeName NVARCHAR(150) NULL,
+        Department NVARCHAR(100) NULL DEFAULT N'Belirtilmedi',
+        AccidentDate DATE DEFAULT GETDATE(),
+        AccidentTime VARCHAR(10) NULL,
+        AccidentType NVARCHAR(100) NULL,
+        InjuryBodyPart NVARCHAR(100) NULL DEFAULT N'Belirtilmedi',
+        LostWorkDays INT NULL DEFAULT 0,
+        Status NVARCHAR(50) NULL DEFAULT N'İncelemede',
+        SgkStatus NVARCHAR(50) NULL DEFAULT N'SGK Bildirildi',
         Description NVARCHAR(MAX) NULL,
-        SeverityLevel NVARCHAR(50) NULL
+        CreatedAt DATETIME DEFAULT GETDATE()
     );
 END
 GO
@@ -264,7 +276,7 @@ GO
 IF NOT EXISTS (SELECT 1 FROM med.Users WHERE Email = 'admin@medtrack.com' OR Username = 'admin')
 BEGIN
     INSERT INTO med.Users (Username, PasswordHash, FirstName, LastName, Role, Title, Email)
-    VALUES ('admin', '123456', 'Ahmet', 'Yılmaz', 'Hekim', 'Dr.', 'admin@medtrack.com');
+    VALUES ('admin', '$2b$10$aqsMZPykZrAzWUc9LKlbG.HhwnCoLdY4CWyR6v27daVEvpxpiy0Zm', 'Ahmet', 'Yılmaz', 'Hekim', 'Dr.', 'admin@medtrack.com');
 END;
 
 -- 2. Örnek Hasta
