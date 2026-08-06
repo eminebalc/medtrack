@@ -117,8 +117,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -1201,10 +1200,17 @@
 
             const initials = name ? name.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
 
+            const isActive = p.IsActive !== false && p.IsActive !== 0 && p.IsActive !== '0';
+            
             let badgeClass = "bg-tertiary-fixed text-tertiary";
             let statusText = "GÜNCEL";
+            let trOpacityClass = "";
 
-            if (statusRaw.includes("EXPIRED") || statusRaw.includes("GEÇMİŞ")) {
+            if (!isActive) {
+              badgeClass = "bg-surface-container-high text-on-surface-variant border border-outline-variant";
+              statusText = "İŞTEN AYRILDI";
+              trOpacityClass = "opacity-60";
+            } else if (statusRaw.includes("EXPIRED") || statusRaw.includes("GEÇMİŞ")) {
               badgeClass = "bg-error-container text-error";
               statusText = "SÜRESİ GEÇMİŞ";
             } else if (statusRaw.includes("UPCOMING") || statusRaw.includes("YAKLAŞ")) {
@@ -1225,7 +1231,7 @@
           ` : '';
 
             const tr = document.createElement('tr');
-            tr.className = "hover:bg-surface-container-low/50 transition-colors";
+            tr.className = `hover:bg-surface-container-low/50 transition-colors ${trOpacityClass}`;
             tr.innerHTML = `
             <td class="px-6 py-3 font-mono text-xs text-on-surface-variant">${tc}</td>
             <td class="px-6 py-3">
@@ -1263,6 +1269,9 @@
                 </button>
                 <button onclick="downloadEK2PDF('${tc}', '${name.replace(/'/g, "\\'")}', '${dept.replace(/'/g, "\\'")}', '${lastExam}', '${statusText}')" title="EK-2 Formu / PDF İndir" class="p-1.5 text-error hover:bg-error-container/50 rounded-lg transition-colors">
                   <span class="material-symbols-outlined text-[20px]">picture_as_pdf</span>
+                </button>
+                <button onclick="togglePatientStatus('${p.PatientId}', ${isActive})" title="${isActive ? 'Pasife Al (İşten Ayrıldı)' : 'Aktife Al (Çalışıyor)'}" class="p-1.5 ${isActive ? 'text-on-surface-variant hover:text-error hover:bg-error-container/50' : 'text-tertiary hover:bg-tertiary-fixed/50'} rounded-lg transition-colors">
+                  <span class="material-symbols-outlined text-[20px]">${isActive ? 'person_remove' : 'person_add'}</span>
                 </button>
               </div>
             </td>
@@ -1336,6 +1345,29 @@
         filterStatus?.addEventListener('change', filterAndRender);
 
         await fetchPatients();
+        window.togglePatientStatus = async function(patientId, currentIsActive) {
+          const actionText = currentIsActive ? 'İşten ayrıldı (Pasif) olarak işaretlenecek.' : 'Aktif çalışan olarak işaretlenecek.';
+          if(!confirm(`Bu personelin çalışma durumunu değiştirmek istediğinize emin misiniz?\n${actionText}`)) return;
+          
+          try {
+            const res = await fetch(`/api/hastalar/${patientId}/status`, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ IsActive: !currentIsActive })
+            });
+            
+            if (res.ok) {
+              showToast('Personel durumu başarıyla güncellendi.', 'success');
+              await fetchPatients(); // Yeniden yükle
+            } else {
+              const err = await res.json();
+              showToast('Hata: ' + (err.error || 'Güncelleme yapılamadı.'), 'error');
+            }
+          } catch (error) {
+            console.error('Durum güncelleme hatası:', error);
+            showToast('Bağlantı hatası.', 'error');
+          }
+        };
       });
     </script>
 

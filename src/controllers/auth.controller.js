@@ -46,32 +46,64 @@ async function register(req, res, next) {
     const { fullName, email, password, passwordConfirm, title, role } = req.body;
     const userRole = title || role;
 
-    console.log('👉 Kayıt Denemesi - E-posta:', email);
+    console.log('👉 İçeriden Kayıt Denemesi (Admin) - E-posta:', email);
 
     if (!fullName || !email || !password || !passwordConfirm || !userRole) {
-        return res.status(400).send(REGISTER_FAILED_HTML('Lütfen tüm alanları doldurun.'));
+        return res.status(400).send(REGISTER_FAILED_HTML('Lütfen tüm alanları doldurun.', '/register'));
     }
 
     if (password !== passwordConfirm) {
-        return res.status(400).send(REGISTER_FAILED_HTML('Şifreler eşleşmiyor.'));
+        return res.status(400).send(REGISTER_FAILED_HTML('Şifreler eşleşmiyor.', '/register'));
     }
 
     try {
         await authService.registerUser({ fullName, email, password, role: userRole, title: userRole });
         console.log('✅ Kayıt Başarılı!');
-        return res.redirect('/?registered=true');
+        return res.redirect('/register?success=true');
     } catch (error) {
         if (error instanceof DatabaseUnavailableError) {
             console.log(`✅ Kayıt Başarılı (Geliştirici Modu - Veritabanı Kapalı)`);
-            return res.redirect('/?registered=true');
+            return res.redirect('/register?success=true');
         }
 
         if (error instanceof EmailAlreadyExistsError) {
-            return res.status(409).send(REGISTER_FAILED_HTML('Bu e-posta adresi zaten kayıtlı.'));
+            return res.status(409).send(REGISTER_FAILED_HTML('Bu e-posta adresi zaten kayıtlı.', '/register'));
         }
 
         next(error);
     }
 }
 
-module.exports = { login, register };
+async function doctorRegister(req, res, next) {
+    const { fullName, email, password, passwordConfirm, sicilNo } = req.body;
+    const userRole = 'Doktor';
+
+    console.log('👉 Doktor Dışarıdan Kayıt Denemesi - E-posta:', email);
+
+    if (!fullName || !email || !password || !passwordConfirm || !sicilNo) {
+        return res.status(400).send(REGISTER_FAILED_HTML('Lütfen sicil numaranız dâhil tüm alanları doldurun.', '/doctor-register'));
+    }
+
+    if (password !== passwordConfirm) {
+        return res.status(400).send(REGISTER_FAILED_HTML('Şifreler eşleşmiyor.', '/doctor-register'));
+    }
+
+    try {
+        await authService.registerUser({ fullName, email, password, role: userRole, title: userRole, sicilNo });
+        console.log('✅ Doktor Kaydı Başarılı!');
+        return res.redirect('/doctor-register?success=true');
+    } catch (error) {
+        if (error instanceof DatabaseUnavailableError) {
+            console.log(`✅ Kayıt Başarılı (Geliştirici Modu - Veritabanı Kapalı)`);
+            return res.redirect('/doctor-register?success=true');
+        }
+
+        if (error instanceof EmailAlreadyExistsError) {
+            return res.status(409).send(REGISTER_FAILED_HTML('Bu e-posta adresi zaten kayıtlı.', '/doctor-register'));
+        }
+
+        next(error);
+    }
+}
+
+module.exports = { login, register, doctorRegister };

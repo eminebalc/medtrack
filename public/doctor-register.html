@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>MedTrack - Üye Ol</title>
+  <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    </head>
+<body class="bg-background text-on-surface min-h-screen flex overflow-hidden">
+<main class="flex flex-1 w-full">
+    <section class="w-full lg:w-1/2 flex flex-col justify-center items-center px-gutter md:px-24 bg-surface-container-lowest z-10">
+        <div class="w-full max-w-md space-y-8">
+            <header class="flex flex-col items-center lg:items-start space-y-2">
+                <div class="flex items-center gap-3">
+                    <span class="material-symbols-outlined text-primary text-4xl" data-icon="medical_services">medical_services</span>
+                    <h1 class="font-headline-md text-headline-md font-bold text-primary">MedTrack</h1>
+                </div>
+                <p class="font-body-md text-body-md text-on-surface-variant">Çalışan Sağlığı Takip ve Yönetim Platformu</p>
+            </header>
+
+            <div class="bg-surface-container-lowest rounded-lg p-unit">
+                <div id="successBanner" class="hidden mb-6 rounded-lg border border-tertiary-container/30 bg-tertiary-fixed/20 px-4 py-3 text-on-surface font-body-md text-body-md">
+                    Kayıt başarıyla tamamlandı. Giriş yapabilirsiniz.
+                </div>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-2">Doktor Kaydı (Admin)</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-6">Sisteme yönetici (Doktor) yetkisiyle kayıt olun.</p>
+
+                <form class="space-y-5" id="registerForm" action="/doctor-register" method="POST">
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="fullName">Ad Soyad</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="person">person</span>
+                            <input class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="fullName" name="fullName" placeholder="Adınız Soyadınız" required type="text"/>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="email">E-posta</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="mail">mail</span>
+                            <input class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="email" name="email" placeholder="ornek@sirket.com" required type="email"/>
+                        </div>
+                    </div>
+
+                    <!-- SİCİL NO ALANI -->
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="sicilNo">İşyeri Sicil No</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="badge">badge</span>
+                            <input class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="sicilNo" name="sicilNo" placeholder="İşyeri Sicil Numaranız" required type="text"/>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="title" value="Doktor" />
+                    <input type="hidden" name="role" value="Doktor" />
+
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="password">Şifre</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="lock">lock</span>
+                            <input class="w-full pl-10 pr-12 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="password" name="password" placeholder="••••••••" required type="password" minlength="6"/>
+                            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" type="button" id="togglePasswordBtn">
+                                <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="font-label-md text-label-md text-on-surface-variant block" for="passwordConfirm">Şifre Tekrar</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-xl" data-icon="lock">lock</span>
+                            <input class="w-full pl-10 pr-12 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all" id="passwordConfirm" name="passwordConfirm" placeholder="••••••••" required type="password" minlength="6"/>
+                            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-primary transition-colors" type="button" id="togglePasswordConfirmBtn">
+                                <span class="material-symbols-outlined" data-icon="visibility">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button class="w-full bg-primary hover:bg-primary-container text-on-primary font-label-md text-body-lg py-3 rounded-lg shadow-sm active:scale-[0.98] transition-all flex justify-center items-center gap-2 group" type="submit">
+                        <span>Kayıt Ol</span>
+                        <span class="material-symbols-outlined text-xl group-hover:translate-x-1 transition-transform" data-icon="person_add">person_add</span>
+                    </button>
+                </form>
+
+                <p class="mt-6 text-center font-body-md text-body-md text-on-surface-variant">
+                    <a class="text-primary hover:underline font-label-md" href="/dashboard">← Panele Dön</a>
+                </p>
+            </div>
+        </div>
+        <p class="mt-12 font-label-md text-label-md text-outline">© 2026 MedTrack Suite. Tüm Hakları Saklıdır.</p>
+    </section>
+
+    <section class="hidden lg:flex lg:w-1/2 relative bg-primary-container overflow-hidden">
+        <div class="absolute inset-0 opacity-10 mix-blend-overlay">
+            <div class="w-full h-full bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]"></div>
+        </div>
+        <div class="relative z-20 flex flex-col justify-center items-center text-center px-16 space-y-8">
+            <div class="w-full max-w-lg rounded-lg overflow-hidden shadow-2xl transform -rotate-1 hover:rotate-0 transition-transform duration-700">
+                <img alt="Sağlık profesyonelleri" class="w-full h-96 object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBygQiwdTfVIg2h6zm2yxuu4DkgIvIjwZSRSuFIME4NRlkMysciwEfkiPq-hTLl3XF6qjIJswx8mTKYy6TkHl8t1eCbBqnZxI5EOs2TB6Fw0462vVUJs-NLPzCO5eAHP2_65RdFGuxZPcetidw4dUXMprPkElrLwOJh5YPju56v-v0NaVFtvB6-dzGBp2_5qZ_22uT2Gd0U-ByXZRVpzerQyKAA6GcXNoZSZhqLDM443TAOXEtF3smi"/>
+            </div>
+            <div class="space-y-4">
+                <h3 class="font-display text-display text-white">Ekibinize Katılın</h3>
+                <p class="font-body-lg text-body-lg text-primary-fixed max-w-md mx-auto">
+                    İşyeri sağlığı süreçlerinizi dijitalleştirin, periyodik muayeneleri tek panelden yönetin.
+                </p>
+            </div>
+        </div>
+        <div class="absolute top-[-10%] right-[-10%] w-[400px] h-[400px] bg-primary rounded-full filter blur-[120px] opacity-40"></div>
+        <div class="absolute bottom-[-5%] left-[-5%] w-[300px] h-[300px] bg-tertiary-container rounded-full filter blur-[80px] opacity-30"></div>
+    </section>
+</main>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('success') === 'true') {
+            document.getElementById('successBanner').classList.remove('hidden');
+        }
+
+        function setupPasswordToggle(buttonId, inputId) {
+            const button = document.getElementById(buttonId);
+            const input = document.getElementById(inputId);
+            let isVisible = false;
+
+            button.addEventListener('click', () => {
+                isVisible = !isVisible;
+                input.type = isVisible ? 'text' : 'password';
+                button.innerHTML = `<span class="material-symbols-outlined" data-icon="${isVisible ? 'visibility_off' : 'visibility'}">${isVisible ? 'visibility_off' : 'visibility'}</span>`;
+            });
+        }
+
+        setupPasswordToggle('togglePasswordBtn', 'password');
+        setupPasswordToggle('togglePasswordConfirmBtn', 'passwordConfirm');
+
+        document.getElementById('registerForm').addEventListener('submit', (event) => {
+            const password = document.getElementById('password').value;
+            const passwordConfirm = document.getElementById('passwordConfirm').value;
+
+            if (password !== passwordConfirm) {
+                event.preventDefault();
+                showToast('Şifreler eşleşmiyor.', 'warning');
+            }
+        });
+    });
+</script>
+    <script src="/js/toast.js"></script>
+  <script src="/js/departments.js"></script>
+</body>
+</html>

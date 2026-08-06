@@ -107,6 +107,7 @@ app.get('/', (req, res) => {
     }
 });
 app.get('/register', (req, res) => res.sendFile(path.join(__dirname, 'public', 'register.html')));
+app.get('/doctor-register', (req, res) => res.sendFile(path.join(__dirname, 'public', 'doctor-register.html')));
 app.get('/dashboard', (req, res) => res.sendFile(path.join(__dirname, 'public', 'dashboard.html')));
 app.get('/patients', (req, res) => res.sendFile(path.join(__dirname, 'public', 'patients.html')));
 app.get('/examinations', (req, res) => res.sendFile(path.join(__dirname, 'public', 'new-examination.html')));
@@ -582,6 +583,11 @@ app.get('/register', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'register.html'));
 });
 
+// Doktor Kayıt Ol Sayfası Rotası
+app.get('/doctor-register', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'doctor-register.html'));
+});
+
 // Kontrol Paneli Rotası
 app.get('/dashboard', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'dashboard.html'));
@@ -633,13 +639,13 @@ app.get('/api/dashboard/stats', async (req, res) => {
 
         const query = `
             SELECT 
-                (SELECT COUNT(*) FROM med.Examinations) AS toplamMuayene,
-                (SELECT COUNT(*) FROM med.Examinations WHERE ResultStatus = N'Yaklaşan' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate >= CAST(GETDATE() AS DATE) AND NextExaminationDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE)))) AS yaklasanSayisi,
-                (SELECT COUNT(*) FROM med.Examinations WHERE ResultStatus = N'Süresi Geçen' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate < CAST(GETDATE() AS DATE))) AS suresiGecenSayisi,
-                (SELECT COUNT(*) FROM med.OccupationalDiseases) AS meslekHastaligiSayisi,
-                (SELECT COUNT(*) FROM med.Referrals WHERE Status = N'Aktif' OR Status IS NULL OR Status = N'BEKLİYOR') AS aktifSevkSayisi,
-                (SELECT COUNT(*) FROM med.Referrals WHERE MONTH(ReferralDate) = MONTH(GETDATE()) AND YEAR(ReferralDate) = YEAR(GETDATE())) AS buAykiSevkSayisi,
-                (SELECT COUNT(*) FROM med.Referrals WHERE FeedbackDocumentStatus = N'Evrak Bekleniyor' OR FeedbackDocumentStatus IS NULL) AS evrakBekleyenSayisi;
+                (SELECT COUNT(*) FROM med.Examinations e JOIN med.Patients p ON e.PatientId = p.PatientId WHERE p.IsActive = 1) AS toplamMuayene,
+                (SELECT COUNT(*) FROM med.Examinations e JOIN med.Patients p ON e.PatientId = p.PatientId WHERE p.IsActive = 1 AND (ResultStatus = N'Yaklaşan' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate >= CAST(GETDATE() AS DATE) AND NextExaminationDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE))))) AS yaklasanSayisi,
+                (SELECT COUNT(*) FROM med.Examinations e JOIN med.Patients p ON e.PatientId = p.PatientId WHERE p.IsActive = 1 AND (ResultStatus = N'Süresi Geçen' OR (NextExaminationDate IS NOT NULL AND NextExaminationDate < CAST(GETDATE() AS DATE)))) AS suresiGecenSayisi,
+                (SELECT COUNT(*) FROM med.OccupationalDiseases o JOIN med.Patients p ON o.PatientId = p.PatientId WHERE p.IsActive = 1) AS meslekHastaligiSayisi,
+                (SELECT COUNT(*) FROM med.Referrals r JOIN med.Patients p ON r.PatientId = p.PatientId WHERE p.IsActive = 1 AND (Status = N'Aktif' OR Status IS NULL OR Status = N'BEKLİYOR')) AS aktifSevkSayisi,
+                (SELECT COUNT(*) FROM med.Referrals r JOIN med.Patients p ON r.PatientId = p.PatientId WHERE p.IsActive = 1 AND (MONTH(ReferralDate) = MONTH(GETDATE()) AND YEAR(ReferralDate) = YEAR(GETDATE()))) AS buAykiSevkSayisi,
+                (SELECT COUNT(*) FROM med.Referrals r JOIN med.Patients p ON r.PatientId = p.PatientId WHERE p.IsActive = 1 AND (FeedbackDocumentStatus = N'Evrak Bekleniyor' OR FeedbackDocumentStatus IS NULL)) AS evrakBekleyenSayisi;
         `;
 
         const result = await pool.request().query(query);
@@ -668,7 +674,7 @@ app.get('/api/dashboard/upcoming', async (req, res) => {
                 ISNULL(p.FirstName + ' ' + p.LastName, N'Bilinmeyen Hasta') AS hastaAdSoyad,
                 ISNULL(u.Title + ' ', '') + u.FirstName + ' ' + u.LastName AS doktorAdSoyad
             FROM med.Examinations e
-            LEFT JOIN med.Patients p ON e.PatientId = p.PatientId
+            INNER JOIN med.Patients p ON e.PatientId = p.PatientId AND p.IsActive = 1
             LEFT JOIN med.Users u ON e.DoctorUserId = u.UserId
             ORDER BY e.NextExaminationDate ASC;
         `;
@@ -678,6 +684,31 @@ app.get('/api/dashboard/upcoming', async (req, res) => {
     } catch (error) {
         console.error("Muayene listesi çekilemedi:", error.message);
         res.status(500).json({ error: "Muayene verileri alınamadı." });
+    }
+});
+
+// 📌 Departman Listesi API
+app.get('/api/departments', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+        }
+        
+        const query = `
+            SELECT 
+                DepartmentID as id,
+                DepartmentName as name
+            FROM med.Departments
+            WHERE IsActive = 1
+            ORDER BY DepartmentName ASC
+        `;
+        
+        const result = await pool.request().query(query);
+        res.json(result.recordset);
+    } catch (error) {
+        console.error("Departman verileri çekilemedi:", error.message);
+        res.status(500).json({ error: "Veritabanından departmanlar alınamadı." });
     }
 });
 
@@ -693,6 +724,9 @@ app.get('/api/hastalar', async (req, res) => {
         const filterPregnant = req.query.pregnant === 'true';
         const pregnantFilter = filterPregnant ? 'AND ISNULL(mh.IsPregnant, 0) = 1' : '';
 
+        const activeOnly = req.query.activeOnly === 'true';
+        const activeFilter = activeOnly ? " AND ISNULL(p.IsActive, 1) = 1" : "";
+
         const query = `
             SELECT 
                 p.PatientId,
@@ -706,7 +740,7 @@ app.get('/api/hastalar', async (req, res) => {
                 ISNULL(CONVERT(VARCHAR(10), e.LastExamDate, 104), N'-') AS lastExam,
                 ISNULL(CONVERT(VARCHAR(10), e.NextExamDate, 104), N'-') AS nextExam,
                 CASE 
-                    WHEN e.NextExamDate IS NULL THEN N'GÜNCEL'
+                    WHEN e.NextExamDate IS NULL THEN N'SÜRESİ GEÇMİŞ'
                     WHEN e.NextExamDate < CAST(GETDATE() AS DATE) THEN N'SÜRESİ GEÇMİŞ'
                     WHEN e.NextExamDate >= CAST(GETDATE() AS DATE) AND e.NextExamDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE)) THEN N'YAKLAŞAN'
                     ELSE N'GÜNCEL'
@@ -718,20 +752,23 @@ app.get('/api/hastalar', async (req, res) => {
                 r.Reason AS referralReason,
                 r.UrgencyLevel AS referralUrgency,
                 ISNULL(CONVERT(VARCHAR(10), r.ReferralDate, 104), N'-') AS referralDate,
-                ISNULL(mh.IsPregnant, 0) AS IsPregnant
+                ISNULL(mh.IsPregnant, 0) AS IsPregnant,
+                ISNULL(p.IsActive, 1) AS IsActive
             FROM med.Patients p
             LEFT JOIN (
-                SELECT 
-                    PatientId,
-                    MAX(ExaminationDate) AS LastExamDate,
-                    MAX(NextExaminationDate) AS NextExamDate
-                FROM med.Examinations
-                GROUP BY PatientId
+                SELECT PatientId, LastExamDate, NextExamDate FROM (
+                    SELECT 
+                        PatientId,
+                        ExaminationDate AS LastExamDate,
+                        NextExaminationDate AS NextExamDate,
+                        ROW_NUMBER() OVER(PARTITION BY PatientId ORDER BY ExaminationDate DESC) as rn
+                    FROM med.Examinations
+                ) tbl WHERE rn = 1
             ) e ON p.PatientId = e.PatientId
             LEFT JOIN (
                 SELECT PatientId, COUNT(*) AS PendingCount
                 FROM med.Vaccinations
-                WHERE NextDoseDate IS NOT NULL AND NextDoseDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE))
+                WHERE NextDoseDate IS NOT NULL AND NextDoseDate >= CAST(GETDATE() AS DATE) AND NextDoseDate <= DATEADD(day, 30, CAST(GETDATE() AS DATE))
                 GROUP BY PatientId
             ) v ON p.PatientId = v.PatientId
             LEFT JOIN (
@@ -747,7 +784,7 @@ app.get('/api/hastalar', async (req, res) => {
                 WHERE Status = N'Aktif' OR Status IS NULL
             ) r ON p.PatientId = r.PatientId AND r.rn = 1
             LEFT JOIN med.MedicalHistory mh ON p.PatientId = mh.PatientId
-            WHERE 1=1 ${pregnantFilter}
+            WHERE 1=1 ${pregnantFilter} ${activeFilter}
             ORDER BY p.PatientId DESC
         `;
         const result = await pool.request().query(query);
@@ -795,6 +832,26 @@ app.post('/api/hastalar', async (req, res) => {
     } catch (err) {
         console.error("POST /api/hastalar SQL Hatası:", err.message);
         return res.status(500).json({ error: "Hasta veritabanına eklenirken hata oluştu: " + err.message });
+    }
+});
+
+// 📌 Hasta Durumu (Aktif/Pasif) Güncelleme API Endpoint'i
+app.put('/api/hastalar/:id/status', async (req, res) => {
+    const patientId = req.params.id;
+    const { IsActive } = req.body;
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        await pool.request()
+            .input('patientId', sql.Int, patientId)
+            .input('isActive', sql.Bit, IsActive ? 1 : 0)
+            .query('UPDATE med.Patients SET IsActive = @isActive WHERE PatientId = @patientId');
+        
+        res.json({ message: "Hasta durumu başarıyla güncellendi." });
+    } catch (err) {
+        console.error("Hasta durumu güncelleme hatası:", err.message);
+        res.status(500).json({ error: "Hasta durumu güncellenemedi." });
     }
 });
 
@@ -1175,6 +1232,31 @@ app.post('/api/hastalar/:id/documents', upload.single('file'), async (req, res) 
 });
 
 // 📌 8. Hasta Dokümanı Silme DELETE (/api/documents/:id)
+// 📌 Tetkik Durumunu Güncelleme API Endpoint'i (PUT)
+app.put('/api/lab-results/:id/status', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        const { status } = req.body;
+        if (!status) return res.status(400).json({ error: "status parametresi gereklidir." });
+
+        await pool.request()
+            .input('id', sql.Int, req.params.id)
+            .input('status', sql.NVarChar, status)
+            .query(`
+                UPDATE med.LabResults 
+                SET ResultValue = @status 
+                WHERE TestID = @id
+            `);
+
+        res.json({ success: true, message: "Teslim durumu güncellendi." });
+    } catch (err) {
+        console.error("PUT /api/lab-results/:id/status Hatası:", err.message);
+        res.status(500).json({ error: "Durum güncellenemedi." });
+    }
+});
+
 app.delete('/api/documents/:id', async (req, res) => {
     const documentId = req.params.id;
     try {
@@ -1292,26 +1374,131 @@ app.post('/api/referrals/:id/feedback', upload.single('feedbackFile'), async (re
                 DocumentFilePath = ISNULL(@documentFilePath, DocumentFilePath),
                 FeedbackDate = GETDATE(),
                 Status = CASE 
-                    WHEN @feedbackDocumentStatus = N'Evrak Yüklendi' THEN N'TAMAMLANDI' 
+                    WHEN @feedbackDocumentStatus = N'Evrak Yüklendi' THEN N'TAMAMLANDI'
                     WHEN @feedbackDocumentStatus = N'Evrak Getirmedi' THEN N'EVRAK GETİRMEDİ'
+                    WHEN @feedbackDocumentStatus = N'Gerekli Değil' THEN N'TAMAMLANDI'
+                    WHEN @feedbackDocumentStatus = N'Evrak Bekleniyor' THEN N'Aktif'
                     ELSE Status 
                 END
+            OUTPUT INSERTED.PatientID
             WHERE ReferralID = @referralId
         `;
 
-        await pool.request()
+        const result = await pool.request()
             .input('referralId', sql.Int, referralId)
             .input('feedbackDocumentStatus', sql.NVarChar, FeedbackDocumentStatus || 'Evrak Yüklendi')
             .input('hospitalDiagnosis', sql.NVarChar, HospitalDiagnosis || '')
-            .input('workFitnessStatus', sql.NVarChar, WorkFitnessStatus || 'İşe Başlayabilir')
+            .input('workFitnessStatus', sql.NVarChar, WorkFitnessStatus || 'Elverişlidir')
             .input('documentFileName', sql.NVarChar, DocumentFileName || null)
             .input('documentFilePath', sql.NVarChar, DocumentFilePath || null)
             .query(query);
+
+        // 📌 GELİŞTİRME: Eğer evrak yüklendiyse, Hastanın Genel Dokümanlarına da ekle
+        if (DocumentFilePath && result.recordset && result.recordset.length > 0) {
+            const patientId = result.recordset[0].PatientId || result.recordset[0].PatientID;
+            if (patientId) {
+                await pool.request()
+                    .input('patientId', sql.Int, patientId)
+                    .input('documentName', sql.NVarChar, DocumentFileName)
+                    .input('documentType', sql.NVarChar, 'Sevk Raporu')
+                    .input('filePath', sql.NVarChar, DocumentFilePath)
+                    .input('fileName', sql.NVarChar, DocumentFileName)
+                    .query(`
+                        INSERT INTO med.PatientDocuments (PatientId, DocumentName, DocumentType, FilePath, FileName)
+                        VALUES (@patientId, @documentName, @documentType, @filePath, @fileName)
+                    `);
+            }
+        }
 
         res.json({ message: "Sevk geri bildirim ve evrak bilgisi başarıyla kaydedildi.", DocumentFilePath });
     } catch (error) {
         console.error("Sevk geri bildirimi kaydedilemedi:", error.message);
         res.status(500).json({ error: "Geri bildirim kaydedilemedi: " + error.message });
+    }
+});
+
+// 📌 Yüklenen Tetkik (Lab Result) Evrakını Kaydetme API Endpoint'i (POST)
+app.post('/api/lab-results/:id/document', upload.single('labDocument'), async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı hazır değil." });
+
+        const testId = req.params.id;
+        let documentFilePath = null;
+        let documentFileName = null;
+
+        if (req.file) {
+            documentFilePath = await uploadFileToStorage(req.file);
+            documentFileName = req.file.originalname;
+        }
+
+        if (!documentFilePath) {
+            return res.status(400).json({ error: "Lütfen bir dosya seçin." });
+        }
+
+        // 1. LabResults tablosunu güncelle
+        const result = await pool.request()
+            .input('testId', sql.Int, testId)
+            .input('attachmentPath', sql.NVarChar, documentFilePath)
+            .query(`
+                UPDATE med.LabResults 
+                SET AttachmentPath = @attachmentPath 
+                OUTPUT INSERTED.ExaminationID 
+                WHERE TestID = @testId
+            `);
+
+        // 2. PatientDocuments tablosuna ekle
+        if (result.recordset && result.recordset.length > 0) {
+            const examinationId = result.recordset[0].ExaminationID || result.recordset[0].ExaminationId;
+            if (examinationId) {
+                const examRes = await pool.request()
+                    .input('examinationId', sql.Int, examinationId)
+                    .query('SELECT PatientId FROM med.Examinations WHERE ExaminationId = @examinationId');
+                    
+                if (examRes.recordset.length > 0) {
+                    const patientId = examRes.recordset[0].PatientId || examRes.recordset[0].PatientID;
+                    await pool.request()
+                        .input('patientId', sql.Int, patientId)
+                        .input('documentName', sql.NVarChar, documentFileName)
+                        .input('documentType', sql.NVarChar, 'Tetkik Raporu')
+                        .input('filePath', sql.NVarChar, documentFilePath)
+                        .input('fileName', sql.NVarChar, documentFileName)
+                        .query(`
+                            INSERT INTO med.PatientDocuments (PatientId, DocumentName, DocumentType, FilePath, FileName)
+                            VALUES (@patientId, @documentName, @documentType, @filePath, @fileName)
+                        `);
+                }
+            }
+        }
+
+        res.json({ message: "Tetkik belgesi başarıyla yüklendi.", documentFilePath });
+    } catch (error) {
+        console.error("Tetkik belgesi yükleme hatası:", error.message);
+        res.status(500).json({ error: "Tetkik belgesi yüklenemedi: " + error.message });
+    }
+});
+
+// 📌 Yüklenen Sevk Evrakını Silme API Endpoint'i (DELETE)
+app.delete('/api/referrals/:id/document', async (req, res) => {
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı henüz hazır değil." });
+
+        await pool.request()
+            .input('id', sql.Int, req.params.id)
+            .query(`
+                UPDATE med.Referrals 
+                SET DocumentFileName = NULL, 
+                    DocumentFilePath = NULL, 
+                    FeedbackDocumentStatus = NULL, 
+                    Status = N'Aktif' 
+                WHERE ReferralID = @id
+            `);
+            
+        res.json({ success: true, message: "Evrak başarıyla silindi." });
+    } catch (error) {
+        console.error("Evrak silinirken hata:", error.message);
+        res.status(500).json({ error: error.message });
     }
 });
 
@@ -1385,6 +1572,7 @@ app.get('/api/vaccinations', async (req, res) => {
             SELECT 
                 v.VaccinationId,
                 v.PatientId,
+                ISNULL(p.IsActive, 1) AS IsActive,
                 p.IdentityNumber,
                 p.FirstName,
                 p.LastName,
@@ -1798,6 +1986,7 @@ app.get('/api/occupational-diseases', async (req, res) => {
             SELECT 
                 d.DiseaseId,
                 d.PatientId,
+                ISNULL(p.IsActive, 1) AS IsActive,
                 p.IdentityNumber,
                 p.FirstName,
                 p.LastName,
@@ -1924,20 +2113,22 @@ app.get('/api/infirmary-visits', async (req, res) => {
 
         const result = await pool.request().query(`
             SELECT 
-                VisitID,
-                PatientID,
-                EmployeeName,
-                ISNULL(Department, N'Belirtilmedi') AS Department,
-                Complaint,
-                ISNULL(ActionTaken, N'Genel Kontrol') AS ActionTaken,
-                ISNULL(MedicineGiven, N'-') AS MedicineGiven,
-                ISNULL(VisitTime, CONVERT(VARCHAR(5), CreatedAt, 108)) AS VisitTime,
-                CONVERT(VARCHAR(10), VisitDate, 120) AS VisitDate,
-                CONVERT(VARCHAR(10), VisitDate, 104) AS VisitDateDisplay,
-                ISNULL(Status, N'TAMAMLANDI') AS Status,
-                CONVERT(VARCHAR(10), CreatedAt, 104) AS CreatedAt
-            FROM med.InfirmaryVisits
-            ORDER BY VisitID DESC;
+                v.VisitID,
+                v.PatientID,
+                ISNULL(p.IsActive, 1) AS IsActive,
+                v.EmployeeName,
+                ISNULL(v.Department, N'Belirtilmedi') AS Department,
+                v.Complaint,
+                ISNULL(v.ActionTaken, N'Genel Kontrol') AS ActionTaken,
+                ISNULL(v.MedicineGiven, N'-') AS MedicineGiven,
+                ISNULL(v.VisitTime, CONVERT(VARCHAR(5), v.CreatedAt, 108)) AS VisitTime,
+                CONVERT(VARCHAR(10), v.VisitDate, 120) AS VisitDate,
+                CONVERT(VARCHAR(10), v.VisitDate, 104) AS VisitDateDisplay,
+                ISNULL(v.Status, N'TAMAMLANDI') AS Status,
+                CONVERT(VARCHAR(10), v.CreatedAt, 104) AS CreatedAt
+            FROM med.InfirmaryVisits v
+            LEFT JOIN med.Patients p ON v.PatientID = p.PatientId
+            ORDER BY v.VisitID DESC;
         `);
         return res.json(result.recordset || []);
     } catch (err) {
@@ -2054,22 +2245,24 @@ app.get('/api/work-accidents', async (req, res) => {
 
         const result = await pool.request().query(`
             SELECT 
-                AccidentID,
-                PatientID,
-                EmployeeName,
-                ISNULL(Department, N'Belirtilmedi') AS Department,
-                CONVERT(VARCHAR(10), AccidentDate, 120) AS AccidentDate,
-                CONVERT(VARCHAR(10), AccidentDate, 104) AS AccidentDateDisplay,
-                ISNULL(AccidentTime, '00:00') AS AccidentTime,
-                AccidentType,
-                ISNULL(InjuryBodyPart, N'Belirtilmedi') AS InjuryBodyPart,
-                ISNULL(LostWorkDays, 0) AS LostWorkDays,
-                ISNULL(Status, N'İncelemede') AS Status,
-                ISNULL(SgkStatus, N'SGK Bildirildi') AS SgkStatus,
-                ISNULL(Description, N'-') AS Description,
-                CONVERT(VARCHAR(10), CreatedAt, 104) AS CreatedAt
-            FROM med.WorkAccidents
-            ORDER BY AccidentID DESC;
+                w.AccidentID,
+                w.PatientID,
+                ISNULL(p.IsActive, 1) AS IsActive,
+                w.EmployeeName,
+                ISNULL(w.Department, N'Belirtilmedi') AS Department,
+                CONVERT(VARCHAR(10), w.AccidentDate, 120) AS AccidentDate,
+                CONVERT(VARCHAR(10), w.AccidentDate, 104) AS AccidentDateDisplay,
+                ISNULL(w.AccidentTime, '00:00') AS AccidentTime,
+                w.AccidentType,
+                ISNULL(w.InjuryBodyPart, N'Belirtilmedi') AS InjuryBodyPart,
+                ISNULL(w.LostWorkDays, 0) AS LostWorkDays,
+                ISNULL(w.Status, N'İncelemede') AS Status,
+                ISNULL(w.SgkStatus, N'SGK Bildirildi') AS SgkStatus,
+                ISNULL(w.Description, N'-') AS Description,
+                CONVERT(VARCHAR(10), w.CreatedAt, 104) AS CreatedAt
+            FROM med.WorkAccidents w
+            LEFT JOIN med.Patients p ON w.PatientID = p.PatientId
+            ORDER BY w.AccidentID DESC;
         `);
         return res.json(result.recordset || []);
     } catch (err) {
@@ -2194,6 +2387,7 @@ app.get('/api/examinations', async (req, res) => {
             SELECT 
                 e.ExaminationId,
                 e.PatientId,
+                ISNULL(p.IsActive, 1) AS IsActive,
                 ISNULL(p.FirstName, N'Bilinmeyen') AS FirstName,
                 ISNULL(p.LastName, N'Hasta') AS LastName,
                 ISNULL(p.IdentityNumber, N'-') AS IdentityNumber,
@@ -2325,6 +2519,7 @@ app.get('/api/referrals', async (req, res) => {
             SELECT
                 r.ReferralID,
                 r.PatientID,
+                ISNULL(p.IsActive, 1) AS IsActive,
                 p.IdentityNumber,
                 p.FirstName,
                 p.LastName,
@@ -2516,6 +2711,7 @@ const getLabResultsHandler = async (req, res) => {
                 SELECT 
                     lr.*,
                     p.PatientId AS Patient_PatientId,
+                    ISNULL(p.IsActive, 1) AS IsActive,
                     p.FirstName,
                     p.LastName,
                     p.IdentityNumber,
@@ -2531,8 +2727,8 @@ const getLabResultsHandler = async (req, res) => {
                 results = dbRes.recordset.map(row => {
                     const firstName = row.FirstName || '';
                     const lastName = row.LastName || '';
-                    const testName = row.TestType || row.TestName || 'Glikoz (Açlık)';
-                    const resultVal = row.ResultValue || 'Normal';
+                    const testName = row.TestType || row.TestName || 'Genel Tetkik';
+                    const resultVal = row.ResultValue || 'Teslim Edilmedi';
                     const testId = row.TestID || row.LabResultID || 1;
 
                     return {
@@ -2541,7 +2737,8 @@ const getLabResultsHandler = async (req, res) => {
                         ExaminationID: row.ExaminationID || row.ExaminationId || 1,
                         TestType: testName,
                         TestName: testName,
-                        ResultValue: resultVal,
+                        DeliveryStatus: resultVal, // Renamed for UI clarity
+                        ResultValue: resultVal,    // Kept for backward compatibility if needed
                         TestDate: row.TestDate ? String(row.TestDate).slice(0, 10) : new Date().toISOString().slice(0, 10),
                         AttachmentPath: row.AttachmentPath || '',
                         PatientID: row.Patient_PatientId || row.PatientId || row.PatientID || 1,
@@ -2616,24 +2813,32 @@ app.get('/api/lab-results/history', async (req, res) => {
         const patientId = req.query.patientId;
         const testName = req.query.testName;
 
-        if (!patientId || !testName) {
-            return res.status(400).json({ error: "patientId ve testName gereklidir." });
+        if (!patientId) {
+            return res.status(400).json({ error: "patientId gereklidir." });
         }
 
-        const query = `
-            SELECT TOP 10 
+        let query = `
+            SELECT TOP 20 
+                lr.TestType,
+                lr.TestName,
                 lr.ResultValue, 
                 lr.TestDate,
-                lr.Evaluation
+                lr.Evaluation,
+                lr.AttachmentPath
             FROM med.LabResults lr
             JOIN med.Examinations e ON lr.ExaminationID = e.ExaminationId OR lr.ExaminationID = e.ExaminationID
             WHERE (e.PatientId = @patientId OR e.PatientId = @patientId)
-              AND (lr.TestName = @testName OR lr.TestType = @testName)
-            ORDER BY lr.TestDate ASC;
         `;
+        
+        if (testName) {
+            query += ` AND (lr.TestName = @testName OR lr.TestType = @testName) `;
+        }
+        
+        query += ` ORDER BY lr.TestDate DESC; `;
+        
         const result = await pool.request()
             .input('patientId', sql.Int, patientId)
-            .input('testName', sql.NVarChar, testName)
+            .input('testName', sql.NVarChar, testName || '')
             .query(query);
 
         res.json(result.recordset);
@@ -2765,7 +2970,83 @@ app.post('/register', async (req, res) => {
             `);
 
         console.log(`✅ Kayıt Başarılı: ${email}`);
-        return res.redirect('/?registered=true');
+        return res.redirect('/register?success=true');
+
+    } catch (error) {
+        console.error("Kayıt hatası:", error.message);
+        res.status(500).send("Veritabanı kaydı sırasında bir hata oluştu.");
+    }
+});
+
+app.post('/doctor-register', async (req, res) => {
+    const { fullName, email, sicilNo, password, passwordConfirm } = req.body;
+    const title = 'Doktor';
+
+    console.log("👉 Doktor Kayıt Denemesi - E-posta:", email);
+
+    if (!fullName || !email || !sicilNo || !password || !passwordConfirm) {
+        return res.status(400).send(`
+            <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+                <h3 style="color: #e74c3c;">Kayıt Başarısız!</h3>
+                <p>Lütfen sicil numaranız dâhil tüm alanları doldurun.</p>
+                <a href="/doctor-register" style="color: #3498db; text-decoration: none; font-weight: bold;">Kayıt Ekranına Dön</a>
+            </div>
+        `);
+    }
+
+    if (password !== passwordConfirm) {
+        return res.status(400).send(`
+            <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+                <h3 style="color: #e74c3c;">Kayıt Başarısız!</h3>
+                <p>Şifreler eşleşmiyor.</p>
+                <a href="/doctor-register" style="color: #3498db; text-decoration: none; font-weight: bold;">Kayıt Ekranına Dön</a>
+            </div>
+        `);
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) {
+            console.log(`✅ Kayıt Başarılı (Geliştirici Modu - Veritabanı Kapalı): ${email}`);
+            return res.redirect('/doctor-register?success=true');
+        }
+
+        const checkUser = await pool.request()
+            .input('eposta_input', sql.NVarChar, email)
+            .query('SELECT UserId FROM med.Users WHERE Email = @eposta_input OR Username = @eposta_input');
+
+        if (checkUser.recordset.length > 0) {
+            return res.status(409).send(`
+                <div style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+                    <h3 style="color: #e74c3c;">Kayıt Başarısız!</h3>
+                    <p>Bu e-posta adresi zaten kayıtlı.</p>
+                    <a href="/doctor-register" style="color: #3498db; text-decoration: none; font-weight: bold;">Kayıt Ekranına Dön</a>
+                </div>
+            `);
+        }
+
+        const nameParts = fullName.trim().split(' ');
+        const firstName = nameParts.slice(0, -1).join(' ') || nameParts[0];
+        const lastName = nameParts.length > 1 ? nameParts[nameParts.length - 1] : '';
+        const username = email.split('@')[0];
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        await pool.request()
+            .input('username', sql.NVarChar, username)
+            .input('passwordHash', sql.NVarChar, hashedPassword)
+            .input('firstName', sql.NVarChar, firstName)
+            .input('lastName', sql.NVarChar, lastName)
+            .input('role', sql.NVarChar, title)
+            .input('title', sql.NVarChar, title)
+            .input('email', sql.NVarChar, email)
+            .input('sicilNo', sql.NVarChar, sicilNo)
+            .query(`
+                INSERT INTO med.Users (Username, PasswordHash, FirstName, LastName, Role, Title, Email, SicilNo, IsActive, CreatedAt)
+                VALUES (@username, @passwordHash, @firstName, @lastName, @role, @title, @email, @sicilNo, 1, GETDATE())
+            `);
+
+        console.log(`✅ Kayıt Başarılı: ${email}`);
+        return res.redirect('/doctor-register?success=true');
 
     } catch (error) {
         console.error("Kayıt hatası:", error.message);
@@ -2855,6 +3136,54 @@ app.post('/api/notifications/send-email', async (req, res) => {
     }
 });
 
+// 📌 Şifre Değiştirme (Password Update)
+app.put('/api/user/password', async (req, res) => {
+    const { userId, oldPassword, newPassword } = req.body;
+    if (!userId || !oldPassword || !newPassword) {
+        return res.status(400).json({ error: "Eksik bilgi gönderdiniz." });
+    }
+
+    try {
+        const pool = await poolPromise;
+        if (!pool) return res.status(503).json({ error: "Veritabanı bağlantısı yok." });
+
+        // Kullanıcıyı bul
+        const result = await pool.request()
+            .input('uid', sql.Int, userId)
+            .query('SELECT PasswordHash FROM med.Users WHERE UserId = @uid');
+
+        if (result.recordset.length === 0) {
+            return res.status(404).json({ error: "Kullanıcı bulunamadı." });
+        }
+
+        const user = result.recordset[0];
+        
+        // Eski şifreyi doğrula
+        const isMatch = user.PasswordHash.startsWith('$2b$') || user.PasswordHash.startsWith('$2a$') 
+            ? await bcrypt.compare(oldPassword, user.PasswordHash)
+            : oldPassword === user.PasswordHash;
+
+        if (!isMatch) {
+            return res.status(401).json({ error: "Mevcut şifreniz yanlış." });
+        }
+
+        // Yeni şifreyi hashle
+        const salt = await bcrypt.genSalt(10);
+        const hashedNewPassword = await bcrypt.hash(newPassword, salt);
+
+        // Veritabanını güncelle
+        await pool.request()
+            .input('newPass', sql.NVarChar, hashedNewPassword)
+            .input('uid', sql.Int, userId)
+            .query('UPDATE med.Users SET PasswordHash = @newPass WHERE UserId = @uid');
+
+        res.json({ message: "Şifreniz başarıyla güncellendi." });
+    } catch (error) {
+        console.error("Şifre güncelleme hatası:", error);
+        res.status(500).json({ error: "Sunucu hatası: Şifre güncellenemedi." });
+    }
+});
+
 // 📌 Giriş Doğrulama Mantığı
 app.post('/login', async (req, res) => {
     const { email, password } = req.body;
@@ -2880,6 +3209,13 @@ app.post('/login', async (req, res) => {
 
             if (isMatch) {
                 console.log(`✅ Giriş Başarılı!`);
+                const userData = {
+                    userId: user.UserId,
+                    name: (user.FirstName && user.LastName) ? `${user.FirstName} ${user.LastName}` : (user.Username || 'Personel'),
+                    role: user.Title || user.Role || 'Kullanıcı',
+                    initials: (user.FirstName && user.LastName) ? `${user.FirstName[0]}${user.LastName[0]}`.toUpperCase() : (user.Username ? user.Username[0].toUpperCase() : 'P')
+                };
+                res.cookie('medtrack_user', JSON.stringify(userData), { maxAge: 86400000 }); // 1 day
                 return res.redirect("/dashboard");
             }
         }

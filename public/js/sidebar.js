@@ -15,7 +15,8 @@
     { path: '/medical-supplies', label: 'Tıbbi Malzeme Takibi', icon: 'inventory_2', altPaths: ['/supplies'], iconClass: 'text-purple-600' },
     { path: '/infirmary-visits', label: 'Revir Ziyaretleri', icon: 'local_hospital', altPaths: ['/revir', '/clinic-visits'], iconClass: 'text-purple-600' },
     { path: '/work-accidents', label: 'İş Kazaları Takibi', icon: 'warning', altPaths: ['/accidents', '/kaza'], iconClass: 'text-purple-600' },
-    { path: '/notifications', label: 'Bildirimler', icon: 'notifications', iconClass: 'text-purple-600' }
+    { path: '/notifications', label: 'Bildirimler', icon: 'notifications', iconClass: 'text-purple-600' },
+    { path: '/register', label: 'Kullanıcı Ekle', icon: 'person_add', iconClass: 'text-blue-600' }
   ];
 
   function initSidebar() {
@@ -45,6 +46,21 @@
       `;
     }).join('');
 
+    // Kullanıcı bilgisini çerezden oku
+    let userName = "Personel";
+    let userRole = "Kullanıcı";
+    let userInitials = "??";
+    
+    const userCookie = document.cookie.split('; ').find(row => row.startsWith('medtrack_user='));
+    if (userCookie) {
+        try {
+            const userData = JSON.parse(decodeURIComponent(userCookie.split('=')[1]));
+            if (userData.name) userName = userData.name;
+            if (userData.role) userRole = userData.role;
+            if (userData.initials) userInitials = userData.initials;
+        } catch(e) {}
+    }
+
     sidebar.innerHTML = `
       <div class="px-6 mb-8 flex items-center gap-3">
         <div class="w-10 h-10 bg-[#005eb8] rounded-lg flex items-center justify-center text-white font-bold">
@@ -62,13 +78,13 @@
           <span class="material-symbols-outlined text-primary">add_circle</span>
           <span class="font-bold text-primary text-sm">Muayene Planla</span>
         </a>
-        <div class="mt-2 p-3 bg-surface-container-low rounded-xl flex items-center gap-3">
-          <div class="w-9 h-9 rounded-full bg-[#005eb8] text-white flex items-center justify-center font-bold text-xs shrink-0">
-            AY
+        <div class="mt-2 p-3 bg-surface-container-low rounded-xl flex items-center gap-3 cursor-pointer user-profile-sidebar" onclick="if(document.getElementById('password-change-modal')) document.getElementById('password-change-modal').classList.remove('hidden')">
+          <div class="w-9 h-9 rounded-full bg-[#005eb8] text-white flex items-center justify-center font-bold text-xs shrink-0 user-initials-display">
+            ${userInitials}
           </div>
           <div class="overflow-hidden">
-            <p class="text-sm font-bold truncate text-on-surface">Dr. Ahmet Yılmaz</p>
-            <p class="text-[10px] text-secondary truncate">İşyeri Hekimi</p>
+            <p class="text-sm font-bold truncate text-on-surface user-name-display">${userName}</p>
+            <p class="text-[10px] text-secondary truncate user-role-display">${userRole}</p>
           </div>
         </div>
       </div>

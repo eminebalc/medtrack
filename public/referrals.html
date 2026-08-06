@@ -113,8 +113,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -392,16 +391,16 @@
                 <label class="text-xs font-bold text-on-surface-variant">Çalışanın İşe Başlama Durumu</label>
                 <div class="grid grid-cols-3 gap-2">
                     <label class="flex-1">
-                        <input checked class="sr-only peer" name="workFitness" type="radio" value="İşe Başlayabilir"/>
-                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-tertiary-fixed peer-checked:border-tertiary peer-checked:text-on-tertiary-fixed cursor-pointer transition-all">İşe Başlayabilir</div>
+                        <input checked class="sr-only peer" name="workFitness" type="radio" value="Elverişlidir"/>
+                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-tertiary-fixed peer-checked:border-tertiary peer-checked:text-on-tertiary-fixed cursor-pointer transition-all">Elverişlidir</div>
                     </label>
                     <label class="flex-1">
-                        <input class="sr-only peer" name="workFitness" type="radio" value="İstirahatli/Raporlu"/>
-                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-error-container peer-checked:border-error peer-checked:text-on-error-container cursor-pointer transition-all">Raporlu</div>
+                        <input class="sr-only peer" name="workFitness" type="radio" value="Kısıtlı Çalışabilir"/>
+                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-secondary-fixed peer-checked:border-secondary peer-checked:text-on-secondary-fixed cursor-pointer transition-all">Kısıtlı</div>
                     </label>
                     <label class="flex-1">
-                        <input class="sr-only peer" name="workFitness" type="radio" value="Kontrol Önerildi"/>
-                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-secondary-fixed peer-checked:border-secondary peer-checked:text-on-secondary-fixed cursor-pointer transition-all">Kontrol</div>
+                        <input class="sr-only peer" name="workFitness" type="radio" value="Çalışamaz"/>
+                        <div class="text-center py-2 text-[11px] font-bold border border-outline-variant rounded-lg peer-checked:bg-error-container peer-checked:border-error peer-checked:text-on-error-container cursor-pointer transition-all">Çalışamaz</div>
                     </label>
                 </div>
             </div>
@@ -488,7 +487,7 @@
 
     async function fetchPatients() {
         try {
-            const res = await fetch('/api/hastalar');
+            const res = await fetch('/api/hastalar?activeOnly=true');
             if (res.ok) {
                 allPatientsList = await res.json();
             }
@@ -763,6 +762,10 @@
             const feedbackStatus = r.FeedbackDocumentStatus || 'Evrak Bekleniyor';
             const initials = name.split(' ').map(n => n[0] || '').join('').toUpperCase().slice(0, 2);
 
+            const isActive = r.IsActive !== 0 && r.IsActive !== false;
+            const trOpacityClass = !isActive ? "opacity-60 grayscale" : "";
+            const inactiveBadge = !isActive ? `<span class="bg-surface-container-high text-on-surface-variant text-[9px] px-1.5 py-0.5 rounded ml-2 border border-outline-variant font-bold uppercase">İşten Ayrıldı</span>` : '';
+
             let statusBadgeClass = 'bg-secondary-container text-on-surface-variant border-outline-variant';
             if (status === 'TAMAMLANDI') statusBadgeClass = 'bg-emerald-100 text-emerald-800 border-emerald-300';
             else if (status === 'EVRAK GETİRMEDİ') statusBadgeClass = 'bg-rose-100 text-rose-800 border-rose-300';
@@ -787,12 +790,12 @@
             }
 
             return `
-                <tr class="hover:bg-surface-container transition-colors group">
+                <tr class="hover:bg-surface-container transition-colors group ${trOpacityClass}">
                     <td class="px-4 py-3">
                         <div class="flex items-center gap-2.5">
                             <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs shrink-0">${initials}</div>
                             <div>
-                                <p class="text-xs font-bold text-on-surface">${name}</p>
+                                <p class="text-xs font-bold text-on-surface flex items-center">${name} ${inactiveBadge}</p>
                                 <p class="text-[10px] text-on-surface-variant">TC: ${tc} | ${dept}</p>
                             </div>
                         </div>
@@ -816,8 +819,11 @@
                             ${r.DocumentFilePath ? `
                             <a href="/api/documents/view?url=${encodeURIComponent(r.DocumentFilePath)}" target="_blank" class="p-1.5 text-green-600 hover:bg-green-600/10 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold" title="Yüklenen Evrakı Görüntüle">
                                 <span class="material-symbols-outlined text-base">visibility</span>
-                            </a>` : ''}
-                            <button onclick="openFeedbackModal('${r.ReferralID}', '${name.replace(/'/g, "\\'")}', '${tc}', '${hospital.replace(/'/g, "\\'")}', '${specialty.replace(/'/g, "\\'")}', '${feedbackStatus}', '${(r.HospitalDiagnosis || '').replace(/'/g, "\\'")}', '${r.WorkFitnessStatus || 'İşe Başlayabilir'}')" class="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold" title="Evrak Durumu Guncelle / Dosya Yükle">
+                            </a>
+                            <button onclick="deleteReferralDocument('${r.ReferralID}')" class="p-1.5 text-red-600 hover:bg-red-600/10 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold" title="Yüklenen Evrakı Sil">
+                                <span class="material-symbols-outlined text-base">delete</span>
+                            </button>` : ''}
+                            <button onclick="openFeedbackModal('${r.ReferralID}', '${name.replace(/'/g, "\\'")}', '${tc}', '${hospital.replace(/'/g, "\\'")}', '${specialty.replace(/'/g, "\\'")}', '${feedbackStatus}', '${(r.HospitalDiagnosis || '').replace(/'/g, "\\'")}', '${r.WorkFitnessStatus || 'Elverişlidir'}')" class="p-1.5 text-primary hover:bg-primary/10 rounded-lg transition-colors flex items-center gap-1 text-xs font-bold" title="Evrak Durumu Guncelle / Dosya Yükle">
                                 <span class="material-symbols-outlined text-base">upload_file</span>
                                 <span class="hidden sm:inline">Evrak İşlemi</span>
                             </button>
@@ -840,7 +846,7 @@
         document.getElementById('feedback-doc-status').value = docStatus || 'Evrak Yüklendi';
         document.getElementById('feedback-diagnosis').value = diagnosis || '';
 
-        const fitnessRadio = document.querySelector(`input[name="workFitness"][value="${fitness || 'İşe Başlayabilir'}"]`);
+        const fitnessRadio = document.querySelector(`input[name="workFitness"][value="${fitness || 'Elverişlidir'}"]`);
         if (fitnessRadio) fitnessRadio.checked = true;
 
         document.getElementById('feedback-modal')?.classList.remove('hidden');
@@ -850,13 +856,30 @@
         document.getElementById(modalId)?.classList.add('hidden');
     }
 
+    async function deleteReferralDocument(id) {
+        if(!confirm('Yüklenen sevk evrakını silmek istediğinize emin misiniz?')) return;
+        try {
+            const res = await fetch('/api/referrals/' + id + '/document', { method: 'DELETE' });
+            if(res.ok) {
+                alert('Evrak başarıyla silindi.');
+                await loadReferralsList();
+            } else {
+                const data = await res.json();
+                alert('Silme hatası: ' + (data.error || 'Bilinmeyen hata'));
+            }
+        } catch(e) {
+            console.error(e);
+            alert('Sunucu hatası.');
+        }
+    }
+
     document.getElementById('feedback-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
 
         const referralId = document.getElementById('feedback-referral-id').value;
         const docStatus = document.getElementById('feedback-doc-status').value;
         const diagnosis = document.getElementById('feedback-diagnosis').value.trim();
-        const fitness = document.querySelector('input[name="workFitness"]:checked')?.value || 'İşe Başlayabilir';
+        const fitness = document.querySelector('input[name="workFitness"]:checked')?.value || 'Elverişlidir';
         
         const fileInput = document.getElementById('feedback-file-input');
         
@@ -892,7 +915,9 @@
                 ref.HospitalDiagnosis = diagnosis;
                 ref.WorkFitnessStatus = fitness;
                 if (docStatus === 'Evrak Yüklendi') ref.Status = 'TAMAMLANDI';
-                if (docStatus === 'Evrak Getirmedi') ref.Status = 'EVRAK GETİRMEDİ';
+                else if (docStatus === 'Evrak Getirmedi') ref.Status = 'EVRAK GETİRMEDİ';
+                else if (docStatus === 'Gerekli Değil') ref.Status = 'TAMAMLANDI';
+                else if (docStatus === 'Evrak Bekleniyor') ref.Status = 'Aktif';
             }
             closeModal('feedback-modal');
             updateStats(allReferralsList);

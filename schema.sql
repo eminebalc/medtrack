@@ -49,7 +49,7 @@ BEGIN
         LastName NVARCHAR(50) NOT NULL,
         Role NVARCHAR(50) NULL,
         Title NVARCHAR(100) NULL,
-        DiplomaNo VARCHAR(50) NULL,
+        SicilNo VARCHAR(50) NULL,
         Email NVARCHAR(100) NULL,
         Phone VARCHAR(20) NULL,
         IsActive BIT DEFAULT 1,

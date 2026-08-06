@@ -188,8 +188,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -766,20 +765,35 @@
                 return;
             }
 
-            hastalar.forEach(hasta => {
+            const sortedHastalar = [...hastalar].sort((a, b) => {
+                const aActive = a.IsActive !== false && a.IsActive !== 0 && a.IsActive !== '0';
+                const bActive = b.IsActive !== false && b.IsActive !== 0 && b.IsActive !== '0';
+                if (aActive && !bActive) return -1;
+                if (!aActive && bActive) return 1;
+                return 0;
+            });
+
+            sortedHastalar.forEach(hasta => {
                 const nameStr = hasta.FirstName ? `${hasta.FirstName} ${hasta.LastName || ''}` : (hasta.ad_soyad || hasta.name || 'Bilinmiyor');
                 const tcStr = hasta.IdentityNumber || hasta.tc_no || hasta.tc || '-';
                 const deptStr = hasta.Department || hasta.departman || hasta.dept || '-';
                 const lastExamStr = hasta.lastExam || hasta.son_muayene || '-';
                 const nextExamStr = hasta.nextExam || hasta.gelecek_muayene || '-';
-                const statusStr = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
+                let statusStr = (hasta.durum || hasta.status || 'GÜNCEL').toUpperCase();
                 const hasVac = hasta.hasPendingVaccine === 1 || hasta.hasPendingVaccine === true || hasta.hasPendingVaccine === '1';
                 const hasRef = hasta.hasActiveReferral === 1 || hasta.hasActiveReferral === true || hasta.hasActiveReferral === '1';
 
                 const initials = nameStr ? nameStr.split(' ').map(n => n[0]).join('').toUpperCase() : '??';
+                const isActive = hasta.IsActive !== false && hasta.IsActive !== 0 && hasta.IsActive !== '0';
                 
                 let badgeClass = 'bg-tertiary-fixed text-tertiary'; // GÜNCEL
-                if (statusStr.includes('GEÇMİŞ') || statusStr.includes('EXPIRED')) {
+                let trOpacityClass = '';
+
+                if (!isActive) {
+                    badgeClass = 'bg-surface-container-high text-on-surface-variant border border-outline-variant';
+                    statusStr = 'İŞTEN AYRILDI';
+                    trOpacityClass = 'opacity-60';
+                } else if (statusStr.includes('GEÇMİŞ') || statusStr.includes('EXPIRED')) {
                     badgeClass = 'bg-error-container text-error';
                 } else if (statusStr.includes('YAKLAŞAN') || statusStr.includes('UPCOMING')) {
                     badgeClass = 'bg-secondary-fixed text-secondary';
@@ -798,7 +812,7 @@
                 ` : '';
 
                 const row = `
-                    <tr class="transition-colors hover:bg-surface-container-low/50">
+                    <tr class="transition-colors hover:bg-surface-container-low/50 ${trOpacityClass}">
                         <td class="px-6 py-3 text-table-data text-on-surface-variant font-mono">${tcStr}</td>
                         <td class="px-6 py-3">
                             <div class="flex items-center gap-3">

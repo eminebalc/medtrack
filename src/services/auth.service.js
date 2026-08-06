@@ -35,7 +35,7 @@ async function authenticateUser(email, password) {
     return verifyPassword(password, storedPassword);
 }
 
-async function registerUser({ fullName, email, password, role, title }) {
+async function registerUser({ fullName, email, password, role, title, sicilNo }) {
     const pool = await getPool();
 
     if (!pool) {
@@ -68,9 +68,10 @@ async function registerUser({ fullName, email, password, role, title }) {
         .input('role', sql.NVarChar, userRole)
         .input('title', sql.NVarChar, userTitle)
         .input('email', sql.NVarChar, email)
+        .input('sicilNo', sql.NVarChar, sicilNo || null)
         .query(`
-            INSERT INTO med.Users (Username, PasswordHash, FirstName, LastName, Role, Title, Email, IsActive, CreatedAt)
-            VALUES (@username, @passwordHash, @firstName, @lastName, @role, @title, @email, 1, GETDATE())
+            INSERT INTO med.Users (Username, PasswordHash, FirstName, LastName, Role, Title, Email, SicilNo, IsActive, CreatedAt)
+            VALUES (@username, @passwordHash, @firstName, @lastName, @role, @title, @email, @sicilNo, 1, GETDATE())
         `);
 
     return true;

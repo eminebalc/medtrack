@@ -125,8 +125,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -180,11 +179,11 @@
             <thead class="bg-surface-container-high/30 text-xs text-on-surface-variant border-b border-outline-variant">
               <tr>
                 <th class="px-5 py-3.5 font-bold">Hasta / Çalışan</th>
+                <th class="px-5 py-3.5 font-bold">Departman</th>
                 <th class="px-5 py-3.5 font-bold">Muayene Türü</th>
                 <th class="px-5 py-3.5 font-bold">Muayene Tarihi</th>
                 <th class="px-5 py-3.5 font-bold">Gelecek Muayene</th>
                 <th class="px-5 py-3.5 font-bold">Uygunluk Kararı</th>
-                <th class="px-5 py-3.5 font-bold">Klinik Notlar</th>
                 <th class="px-5 py-3.5 font-bold text-right">İşlemler</th>
               </tr>
             </thead>
@@ -346,12 +345,15 @@
                     <span class="material-symbols-outlined text-base">gavel</span> Uygunluk Kararı *
                   </label>
                   <input type="hidden" id="FitnessStatus" name="FitnessStatus" value="Elverişlidir">
-                  <div class="grid grid-cols-2 gap-2">
-                    <button id="btn-fit" type="button" class="flex items-center justify-center gap-1.5 p-2.5 border-2 border-tertiary bg-tertiary-fixed/30 rounded-lg text-xs font-bold text-tertiary transition-all">
+                  <div class="grid grid-cols-3 gap-2">
+                    <button id="btn-fit" type="button" class="flex flex-col items-center justify-center p-2 border-2 border-tertiary bg-tertiary-fixed/30 rounded-lg text-xs font-bold text-tertiary transition-all">
                       <span class="material-symbols-outlined text-base">check_circle</span> Elverişlidir
                     </button>
-                    <button id="btn-unfit" type="button" class="flex items-center justify-center gap-1.5 p-2.5 border border-outline-variant rounded-lg text-xs font-medium hover:border-error transition-all">
-                      <span class="material-symbols-outlined text-base text-error">cancel</span> Kısıtlı / Çalışamaz
+                    <button id="btn-restricted" type="button" class="flex flex-col items-center justify-center p-2 border border-outline-variant rounded-lg text-xs font-medium hover:border-secondary transition-all">
+                      <span class="material-symbols-outlined text-base text-secondary">warning</span> Kısıtlı Çalışabilir
+                    </button>
+                    <button id="btn-unfit" type="button" class="flex flex-col items-center justify-center p-2 border border-outline-variant rounded-lg text-xs font-medium hover:border-error transition-all">
+                      <span class="material-symbols-outlined text-base text-error">cancel</span> Çalışamaz
                     </button>
                   </div>
                 </div>
@@ -522,19 +524,32 @@
     document.getElementById('NextExaminationDate').value = nextYear.toISOString().split('T')[0];
 
     const btnFit = document.getElementById('btn-fit');
+    const btnRestricted = document.getElementById('btn-restricted');
     const btnUnfit = document.getElementById('btn-unfit');
     const fitnessInput = document.getElementById('FitnessStatus');
 
+    function resetFitnessButtons() {
+      btnFit.className = "flex flex-col items-center justify-center p-2 border border-outline-variant rounded-lg text-xs font-medium hover:border-tertiary transition-all";
+      btnRestricted.className = "flex flex-col items-center justify-center p-2 border border-outline-variant rounded-lg text-xs font-medium hover:border-secondary transition-all";
+      btnUnfit.className = "flex flex-col items-center justify-center p-2 border border-outline-variant rounded-lg text-xs font-medium hover:border-error transition-all";
+    }
+
     btnFit.addEventListener('click', () => {
       fitnessInput.value = 'Elverişlidir';
-      btnFit.className = "flex items-center justify-center gap-1.5 p-2.5 border-2 border-tertiary bg-tertiary-fixed/30 rounded-lg text-xs font-bold text-tertiary transition-all";
-      btnUnfit.className = "flex items-center justify-center gap-1.5 p-2.5 border border-outline-variant rounded-lg text-xs font-medium hover:border-error transition-all";
+      resetFitnessButtons();
+      btnFit.className = "flex flex-col items-center justify-center p-2 border-2 border-tertiary bg-tertiary-fixed/30 rounded-lg text-xs font-bold text-tertiary transition-all";
+    });
+
+    btnRestricted.addEventListener('click', () => {
+      fitnessInput.value = 'Kısıtlı Çalışabilir';
+      resetFitnessButtons();
+      btnRestricted.className = "flex flex-col items-center justify-center p-2 border-2 border-secondary bg-secondary-fixed/30 rounded-lg text-xs font-bold text-secondary transition-all";
     });
 
     btnUnfit.addEventListener('click', () => {
-      fitnessInput.value = 'Kısıtlı Çalışabilir';
-      btnUnfit.className = "flex items-center justify-center gap-1.5 p-2.5 border-2 border-error bg-error-container/40 rounded-lg text-xs font-bold text-error transition-all";
-      btnFit.className = "flex items-center justify-center gap-1.5 p-2.5 border border-outline-variant rounded-lg text-xs font-medium hover:border-tertiary transition-all";
+      fitnessInput.value = 'Çalışamaz';
+      resetFitnessButtons();
+      btnUnfit.className = "flex flex-col items-center justify-center p-2 border-2 border-error bg-error-container/40 rounded-lg text-xs font-bold text-error transition-all";
     });
   }
 
@@ -605,7 +620,7 @@
     const nameDisplay = document.getElementById('selected-patient-name-display');
 
     try {
-      const res = await fetch('/api/hastalar');
+      const res = await fetch('/api/hastalar?activeOnly=true');
       if (res.ok) {
         fetchedPatients = await res.json();
         if (datalist && Array.isArray(fetchedPatients)) {
@@ -760,15 +775,20 @@
         ? `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-tertiary-fixed text-tertiary uppercase">Elverişlidir</span>`
         : `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-error-container text-on-error-container uppercase">Kısıtlı / Engelli</span>`;
 
+      // İşten ayrılan hasta kontrolü
+      const isActive = e.IsActive !== 0 && e.IsActive !== false;
+      const trOpacityClass = !isActive ? "opacity-60 grayscale" : "";
+      const inactiveBadge = !isActive ? `<span class="bg-surface-container-high text-on-surface-variant text-[9px] px-1.5 py-0.5 rounded ml-2 border border-outline-variant font-bold uppercase">İşten Ayrıldı</span>` : '';
+
       return `
-        <tr class="hover:bg-primary/5 transition-colors cursor-pointer group">
+        <tr class="hover:bg-primary/5 transition-colors cursor-pointer group ${trOpacityClass}">
           <td class="px-5 py-3.5 font-bold text-on-surface" onclick="openExamDetailModal(${e.ExaminationId})">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs shrink-0">
                 ${initials}
               </div>
               <div>
-                <p class="hover:text-primary transition-colors text-xs font-bold">${e.FirstName || ''} ${e.LastName || ''}</p>
+                <p class="hover:text-primary transition-colors text-xs font-bold flex items-center">${e.FirstName || ''} ${e.LastName || ''} ${inactiveBadge}</p>
                 <p class="text-[10px] text-secondary font-normal">TC: ${e.IdentityNumber || '-'}</p>
               </div>
             </div>

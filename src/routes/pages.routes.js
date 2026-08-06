@@ -20,4 +20,8 @@ router.get('/register', (req, res) => {
     res.sendFile(path.join(publicDir, 'register.html'));
 });
 
+router.get('/doctor-register', (req, res) => {
+    res.sendFile(path.join(publicDir, 'doctor-register.html'));
+});
+
 module.exports = router;

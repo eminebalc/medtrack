@@ -201,8 +201,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -308,10 +307,9 @@
                 <tr>
                   <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant">Çalışan Adı</th>
                   <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant">Test Adı</th>
-                  <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant">Hastane / Kaynak</th>
-                  <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant text-center">Değer</th>
+                  <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant text-center">İstek Tarihi</th>
                   <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant">Teslim Durumu</th>
-                  <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant">Aksiyon</th>
+                  <th class="px-4 py-3 text-label-md font-bold text-on-surface-variant">İşlemler</th>
                 </tr>
               </thead>
               <tbody id="lab-results-tbody" class="divide-y divide-outline-variant/30">
@@ -335,37 +333,9 @@
               </button>
             </div>
             
-            <!-- Mini Trend Chart (SVG) -->
-            <div class="h-48 w-full relative bg-surface-container-low rounded-lg p-4 flex items-end">
-              <svg class="w-full h-full overflow-visible" viewBox="0 0 400 100">
-                <!-- Grid Lines -->
-                <line stroke="#e2e8f0" stroke-width="1" x1="0" x2="400" y1="20" y2="20"></line>
-                <line stroke="#e2e8f0" stroke-width="1" x1="0" x2="400" y1="50" y2="50"></line>
-                <line stroke="#e2e8f0" stroke-width="1" x1="0" x2="400" y1="80" y2="80"></line>
-                <!-- Trend Path -->
-                <path id="qv-trend-path" class="trend-line" d="" fill="none" stroke="#00478d" stroke-width="3"></path>
-                <!-- Data Points -->
-                <g id="qv-data-points"></g>
-              </svg>
-            </div>
-
-            <div class="mt-6 space-y-4">
-              <div class="flex justify-between items-center text-body-md border-b border-outline-variant pb-2">
-                <span class="text-on-surface-variant">Referans Aralığı:</span>
-                <span class="font-bold text-on-surface" id="qv-ref-range">70 - 100 mg/dL</span>
-              </div>
-              <div class="flex justify-between items-center text-body-md border-b border-outline-variant pb-2">
-                <span class="text-on-surface-variant">Son Ölçülen Değer:</span>
-                <span class="font-bold text-error" id="qv-last-val">126 mg/dL</span>
-              </div>
-              <div class="flex justify-between items-center text-body-md border-b border-outline-variant pb-2">
-                <span class="text-on-surface-variant">Tetkik Tarihi:</span>
-                <span class="font-bold text-on-surface" id="qv-date">2025-07-20</span>
-              </div>
-              <div class="flex justify-between items-center text-body-md">
-                <span class="text-on-surface-variant">Departman / Görev:</span>
-                <span class="font-bold text-on-surface" id="qv-dept">Üretim / Teknisyen</span>
-              </div>
+            <!-- History List Container -->
+            <div class="h-64 overflow-y-auto w-full relative bg-surface-container-low rounded-lg p-2 mt-4 space-y-2 border border-outline-variant/30" id="qv-history-list">
+              <p class="text-center text-sm text-on-surface-variant py-8">Lütfen listeden bir tetkik seçin.</p>
             </div>
 
             <button onclick="viewFullPatientRecord()" class="w-full mt-6 py-2.5 text-label-md font-bold bg-primary-container text-on-primary-container rounded-lg hover:brightness-110 transition-all">
@@ -388,146 +358,6 @@
       </div>
     </div>
   </main>
-
-  <!-- Modal: Hastaneden Sonuç Gir / Teslim Al (SQL Entegrasyon Şablonu) -->
-  <div id="result-modal" class="fixed inset-0 bg-on-surface/50 backdrop-blur-sm z-50 flex items-center justify-center hidden">
-    <div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-xl w-full max-w-lg p-6 space-y-4">
-      <div class="flex justify-between items-center border-b border-outline-variant pb-3">
-        <h3 class="text-headline-md font-bold text-primary flex items-center gap-2">
-          <span class="material-symbols-outlined">post_add</span> Yeni Tetkik / Sonuç Kaydı
-        </h3>
-        <button onclick="closeModal()" class="text-on-surface-variant hover:text-primary">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-
-      <form id="lab-result-form" onsubmit="handleFormSubmit(event)" class="space-y-4">
-        <!-- Patient Selector (med.Patients) -->
-        <div>
-          <label class="block text-label-md font-bold text-on-surface mb-1">Hasta / Çalışan (med.Patients)</label>
-          <select id="modal-patient-id" required class="w-full rounded-lg border-outline-variant bg-surface-container-low p-2.5 text-body-md">
-            <option value="">Çalışan Seçiniz...</option>
-          </select>
-        </div>
-
-        <!-- Test Name (med.LabResults.TestName) -->
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-label-md font-bold text-on-surface mb-1">Test Adı (med.LabResults)</label>
-            <input id="modal-test-name" type="text" required placeholder="Örn: Glikoz (Açlık), Hemogram" class="w-full rounded-lg border-outline-variant bg-surface-container-low p-2.5 text-body-md"/>
-          </div>
-          <div>
-            <label class="block text-label-md font-bold text-on-surface mb-1">Sonuç Değeri</label>
-            <input id="modal-result-value" type="text" required placeholder="Örn: 126 mg/dL" class="w-full rounded-lg border-outline-variant bg-surface-container-low p-2.5 text-body-md"/>
-          </div>
-        </div>
-
-        <!-- Reference Range & Status -->
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-label-md font-bold text-on-surface mb-1">Referans Aralığı</label>
-            <input id="modal-ref-range" type="text" placeholder="Örn: 70 - 100 mg/dL" class="w-full rounded-lg border-outline-variant bg-surface-container-low p-2.5 text-body-md"/>
-          </div>
-          <div>
-            <label class="block text-label-md font-bold text-on-surface mb-1">Değer Değerlendirmesi</label>
-            <select id="modal-evaluation" class="w-full rounded-lg border-outline-variant bg-surface-container-low p-2.5 text-body-md">
-              <option value="Normal">Normal</option>
-              <option value="Yüksek">Yüksek (Anormal)</option>
-              <option value="Düşük">Düşük (Anormal)</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Hospital (med.Referrals.ReferredHospital) & Delivery Status -->
-        <div class="grid grid-cols-2 gap-4">
-          <div>
-            <label class="block text-label-md font-bold text-on-surface mb-1">Hastane / Kaynak (med.Referrals)</label>
-            <input id="modal-hospital" type="text" placeholder="Örn: Şehir Hastanesi" class="w-full rounded-lg border-outline-variant bg-surface-container-low p-2.5 text-body-md"/>
-          </div>
-          <div>
-            <label class="block text-label-md font-bold text-on-surface mb-1">Teslim Durumu (med.Examinations)</label>
-            <select id="modal-status" class="w-full rounded-lg border-outline-variant bg-surface-container-low p-2.5 text-body-md">
-              <option value="Hekime Teslim Edildi">Hekime Teslim Edildi</option>
-              <option value="Hastaneden Geldi">Hastaneden Geldi</option>
-              <option value="Bekleniyor">Bekleniyor</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
-          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface-variant font-bold hover:bg-surface-container-high">İptal</button>
-          <button type="submit" class="px-4 py-2 rounded-lg bg-primary text-on-primary font-bold hover:opacity-90">Veritabanına Kaydet</button>
-        </div>
-      </form>
-    </div>
-  <!-- Tetkik Detay İnceleme Modalı -->
-  <div id="lab-detail-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-2xl p-6 w-full max-w-lg shadow-2xl relative">
-      <div class="flex justify-between items-center mb-4 pb-3 border-b border-outline-variant">
-        <h3 class="text-lg font-bold text-primary flex items-center gap-2">
-          <span class="material-symbols-outlined">biotech</span> Laboratuvar & Tetkik Sonuç Kartı
-        </h3>
-        <button onclick="document.getElementById('lab-detail-modal').classList.add('hidden')" class="text-on-surface-variant hover:text-error">
-          <span class="material-symbols-outlined">close</span>
-        </button>
-      </div>
-
-      <div class="space-y-4">
-        <!-- Çalışan Kartı -->
-        <div class="bg-primary/5 p-4 rounded-xl border border-primary/10 flex items-center gap-4">
-          <div id="ld-avatar" class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm">
-            ??
-          </div>
-          <div>
-            <h4 id="ld-name" class="font-bold text-base text-on-surface">Çalışan Adı</h4>
-            <p id="ld-tc-dept" class="text-xs text-on-surface-variant">TCKN: - • Departman: -</p>
-          </div>
-        </div>
-
-        <!-- Tetkik Detay Izgarası -->
-        <div class="grid grid-cols-2 gap-3 text-xs">
-          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
-            <span class="text-on-surface-variant font-bold block mb-1">Tetkik / Test Adı</span>
-            <p id="ld-test-name" class="font-bold text-primary text-sm">-</p>
-          </div>
-          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
-            <span class="text-on-surface-variant font-bold block mb-1">Test Değeri</span>
-            <p id="ld-value" class="font-bold text-on-surface text-sm">-</p>
-          </div>
-          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
-            <span class="text-on-surface-variant font-bold block mb-1">Referans Aralığı</span>
-            <p id="ld-ref-range" class="font-bold text-on-surface text-sm">70 - 100 mg/dL</p>
-          </div>
-          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
-            <span class="text-on-surface-variant font-bold block mb-1">Test Tarihi</span>
-            <p id="ld-date" class="font-bold text-on-surface text-sm">-</p>
-          </div>
-          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
-            <span class="text-on-surface-variant font-bold block mb-1">Hastane / Sağlık Birimi</span>
-            <p id="ld-hospital" class="font-bold text-on-surface text-sm">-</p>
-          </div>
-          <div class="bg-surface-container-low p-3 rounded-xl border border-outline-variant">
-            <span class="text-on-surface-variant font-bold block mb-1">Teslim Durumu</span>
-            <p id="ld-status" class="font-bold text-on-surface text-sm">-</p>
-          </div>
-        </div>
-
-        <!-- Değerlendirme Rozeti -->
-        <div class="p-3 bg-surface-container-low rounded-xl border border-outline-variant flex justify-between items-center">
-          <span class="text-xs font-bold text-on-surface-variant">Tıbbi Değerlendirme:</span>
-          <span id="ld-eval-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-surface-container-high text-on-surface-variant">Normal</span>
-        </div>
-
-        <!-- Butonlar -->
-        <div class="flex justify-end gap-3 pt-4 border-t border-outline-variant">
-          <button onclick="document.getElementById('lab-detail-modal').classList.add('hidden')" class="px-4 py-2 rounded-xl border border-outline-variant text-xs font-bold hover:bg-surface-container-low">Kapat</button>
-          <button id="btn-ld-download-pdf" class="px-4 py-2 rounded-xl bg-error text-white text-xs font-bold flex items-center gap-1.5 shadow-sm hover:opacity-90">
-            <span class="material-symbols-outlined text-sm">picture_as_pdf</span> Tetkik Raporu PDF İndir
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- JavaScript Entegrasyonu ve SQL Şemasına Uygun Dinamik Veri Yapısı -->
   <script>
@@ -591,7 +421,7 @@
       if (tbody) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="text-center py-8 text-on-surface-variant font-medium">
+            <td colspan="5" class="text-center py-8 text-on-surface-variant font-medium">
               <span class="material-symbols-outlined animate-spin mr-2">sync</span> Veritabanından veriler yükleniyor...
             </td>
           </tr>`;
@@ -601,7 +431,7 @@
 
       // 1. Tüm Hastaları Çek (med.Patients)
       try {
-        const pRes = await fetch('/api/hastalar');
+        const pRes = await fetch('/api/hastalar?activeOnly=true');
         if (pRes.ok) {
           const pData = await pRes.json();
           if (Array.isArray(pData)) {
@@ -635,7 +465,7 @@
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="6" class="text-center py-8 text-error font-medium">
+              <td colspan="5" class="text-center py-8 text-error font-medium">
                 <span class="material-symbols-outlined mr-2">error</span> Veritabanı bağlantısı sağlanamadı veya sunucu hatası oluştu.
               </td>
             </tr>`;
@@ -644,7 +474,6 @@
       }
 
       populateTestFilterOptions();
-      populateModalPatients(allPatientsState);
       renderApp();
     }
 
@@ -666,7 +495,7 @@
       if (!data || data.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" class="text-center py-8 text-on-surface-variant font-medium">
+            <td colspan="5" class="text-center py-8 text-on-surface-variant font-medium">
               Arama kriterlerine uygun tetkik kaydı bulunamadı.
             </td>
           </tr>`;
@@ -676,73 +505,117 @@
       tbody.innerHTML = data.map(item => {
         const fullName = item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`.trim() || 'İsimsiz Çalışan';
         const testName = item?.TestType || item?.TestName || 'Genel Tetkik';
-        const resultVal = item?.ResultValue || 'Normal';
+        const deliveryStatus = item?.DeliveryStatus || item?.ResultValue || 'Teslim Edilmedi';
         const nationalId = item?.NationalId || item?.IdentityNumber || '-';
         const dept = item?.Department || 'Genel';
         const testId = item?.TestID || item?.LabResultID || 0;
+        const testDate = item?.TestDate || '-';
 
         const nameParts = fullName.split(' ');
         const initials = nameParts.length >= 2 
           ? `${nameParts[0].charAt(0)}${nameParts[nameParts.length - 1].charAt(0)}`.toUpperCase() 
           : fullName.slice(0, 2).toUpperCase();
 
-        // Değer Rozeti Stil Kontrolü
-        let valueBadge = '';
-        const evalState = item?.Evaluation || 'Normal';
-        if (evalState === 'Yüksek') {
-          valueBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-error-container text-error text-[12px] font-bold">
-            <span class="material-symbols-outlined text-[14px]">arrow_upward</span> ${resultVal}
-          </div>`;
-        } else if (evalState === 'Düşük') {
-          valueBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed text-primary text-[12px] font-bold">
-            <span class="material-symbols-outlined text-[14px]">arrow_downward</span> ${resultVal}
-          </div>`;
-        } else if (evalState === 'Bekleniyor') {
-          valueBadge = `<span class="text-table-data text-on-surface-variant italic">İşleniyor...</span>`;
-        } else {
-          valueBadge = `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant text-[12px] font-bold">
-            <span class="material-symbols-outlined text-[14px]">check</span> ${resultVal}
-          </div>`;
-        }
-
-        // Teslim Durumu Rozet Stili
         let statusBadge = '';
-        const resStatus = item?.ResultStatus || 'Hekime Teslim Edildi';
-        if (resStatus === 'Hekime Teslim Edildi') {
-          statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-tertiary-fixed text-on-tertiary-fixed-variant uppercase tracking-tighter">Hekime Teslim Edildi</span>`;
-        } else if (resStatus === 'Hastaneden Geldi') {
-          statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-tertiary-fixed/70 text-on-tertiary-fixed-variant uppercase tracking-tighter">Hastaneden Geldi</span>`;
+        const isDelivered = deliveryStatus === 'Hekime Teslim Edildi';
+        if (isDelivered) {
+          statusBadge = `<span class="px-3 py-1 rounded-full text-[12px] font-bold bg-tertiary-fixed text-on-tertiary-fixed-variant tracking-tight flex items-center w-max gap-1"><span class="material-symbols-outlined text-[14px]">check_circle</span> Teslim Edildi</span>`;
         } else {
-          statusBadge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-primary-fixed text-on-primary-fixed-variant uppercase tracking-tighter">Bekleniyor</span>`;
+          statusBadge = `<span class="px-3 py-1 rounded-full text-[12px] font-bold bg-surface-container-high text-on-surface-variant tracking-tight flex items-center w-max gap-1"><span class="material-symbols-outlined text-[14px]">pending</span> Teslim Bekleniyor</span>`;
         }
 
-        const isSelected = testId === selectedResultId ? 'bg-primary/10 border-l-4 border-primary' : '';
+        const isActive = item?.IsActive !== 0 && item?.IsActive !== false;
+        const trOpacityClass = !isActive ? "opacity-60 grayscale" : "";
+        const inactiveBadge = !isActive ? `<span class="bg-surface-container-high text-on-surface-variant text-[9px] px-1.5 py-0.5 rounded ml-2 border border-outline-variant font-bold uppercase">İşten Ayrıldı</span>` : '';
+
+        const isSelected = selectedResultId === testId;
+        const rowClass = isSelected 
+          ? `bg-primary-container/40 border-l-4 border-l-primary` 
+          : `hover:bg-surface-container transition-colors border-l-4 border-l-transparent`;
+
+        const nextStatus = isDelivered ? 'Teslim Edilmedi' : 'Hekime Teslim Edildi';
+        const actionIcon = isDelivered ? 'close' : 'check';
+        const actionTitle = isDelivered ? 'Teslim Alınmadı Olarak İşaretle' : 'Teslim Alındı Olarak İşaretle';
+        const actionColor = isDelivered ? 'text-error hover:bg-error/10' : 'text-primary hover:bg-primary/10';
+        const attachmentBtn = item?.AttachmentPath 
+          ? `<a href="/api/documents/view?url=${encodeURIComponent(item.AttachmentPath)}" target="_blank" class="p-2 rounded-lg transition-colors flex items-center gap-1 text-green-600 hover:bg-green-600/10" title="Raporu Görüntüle"><span class="material-symbols-outlined text-[20px]">description</span></a>`
+          : '';
 
         return `
-          <tr class="hover:bg-primary/5 transition-colors cursor-pointer group ${isSelected}" onclick="selectLabItem(${testId})">
+          <tr class="hover:bg-primary/5 transition-colors group ${trOpacityClass}">
             <td class="px-4 py-4">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-[12px]">
                   ${initials}
                 </div>
                 <div>
-                  <span class="text-body-md font-bold text-on-surface block">${fullName}</span>
+                  <span class="text-body-md font-bold text-on-surface flex items-center">${fullName} ${inactiveBadge}</span>
                   <span class="text-[10px] text-on-surface-variant">${dept} • TCKN: ${nationalId}</span>
                 </div>
               </div>
             </td>
-            <td class="px-4 py-4 text-table-data text-on-surface-variant font-medium">${testName}</td>
-            <td class="px-4 py-4 text-table-data text-on-surface-variant">${item?.ReferredHospital || 'İşyeri Sağlık Birimi'}</td>
-            <td class="px-4 py-4 text-center">${valueBadge}</td>
+            <td class="px-4 py-4 text-table-data text-on-surface-variant font-bold">${testName}</td>
+            <td class="px-4 py-4 text-table-data text-on-surface-variant text-center">${testDate}</td>
             <td class="px-4 py-4">${statusBadge}</td>
             <td class="px-4 py-4">
-              <button onclick="event.stopPropagation(); selectLabItem(${testId})" class="material-symbols-outlined text-on-surface-variant hover:text-primary transition-colors" title="Detay İncele">
-                visibility
-              </button>
+              <div class="flex gap-2">
+                ${attachmentBtn}
+                <input type="file" id="labUploadInput-${testId}" class="hidden" accept=".pdf,image/*" onchange="uploadLabDocument(event, '${testId}')">
+                <button onclick="document.getElementById('labUploadInput-${testId}').click()" class="p-2 rounded-lg transition-colors flex items-center gap-1 text-primary hover:bg-primary/10" title="Evrak / PDF Yükle">
+                  <span class="material-symbols-outlined text-[20px]">upload_file</span>
+                </button>
+                <button onclick="toggleDeliveryStatus('${testId}', '${nextStatus}')" class="p-2 rounded-lg transition-colors flex items-center gap-1 ${actionColor}" title="${actionTitle}">
+                  <span class="material-symbols-outlined text-[20px]">${actionIcon}</span>
+                </button>
+              </div>
             </td>
           </tr>
         `;
       }).join('');
+    }
+
+    async function uploadLabDocument(event, testId) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const formData = new FormData();
+      formData.append('labDocument', file);
+
+      try {
+        const response = await fetch('/api/lab-results/' + testId + '/document', {
+          method: 'POST',
+          body: formData
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          showToast('Tetkik raporu başarıyla yüklendi.', 'success');
+          loadLabData();
+        } else {
+          showToast(data.error || 'Yükleme başarısız.', 'error');
+        }
+      } catch (error) {
+        showToast('Yükleme sırasında bir hata oluştu.', 'error');
+      }
+    }
+
+    async function toggleDeliveryStatus(id, newStatus) {
+      if(!confirm('Test durumunu "' + newStatus + '" olarak güncellemek istediğinize emin misiniz?')) return;
+      try {
+        const res = await fetch('/api/lab-results/' + id + '/status', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: newStatus })
+        });
+        if(res.ok) {
+          showToast('Durum başarıyla güncellendi.', 'success');
+          loadLabData();
+        } else {
+          showToast('Durum güncellenemedi.', 'error');
+        }
+      } catch(e) {
+        showToast('Sunucu hatası.', 'error');
+      }
     }
 
     // Üst Bento Özet Kartlarını Hesapla ve Güncelle
@@ -860,7 +733,7 @@
               Laboratuvar / Hekim Kaşe & İmza
             </div>
           </div>
-            <` + `script>window.onload = function() { window.print(); };<` + `/script>
+            <script>window.onload = function() { window.print(); };<\/script>
 </body>
         </html>
       `;
@@ -871,58 +744,56 @@
     async function updateQuickView(item) {
       if (!item) return;
       const fullName = item?.PatientFullName || `${item?.FirstName || ''} ${item?.LastName || ''}`.trim() || 'İsimsiz Çalışan';
-      const testName = item?.TestType || item?.TestName || 'Tetkik';
-
+      
       document.getElementById('qv-employee').innerText = fullName;
-      document.getElementById('qv-test').innerText = `${testName} GEÇMİŞİ`;
-      document.getElementById('qv-ref-range').innerText = item?.ReferenceRange || "Belirtilmemiş";
-      document.getElementById('qv-last-val').innerText = item?.ResultValue || "-";
-      document.getElementById('qv-date').innerText = item?.TestDate || "-";
-      document.getElementById('qv-dept').innerText = `${item?.Department || 'Genel'} / ${item?.JobTitle || 'Çalışan'}`;
+      document.getElementById('qv-test').innerText = `İSTENEN TÜM TETKİKLER`;
       document.getElementById('qv-clinical-note').innerText = item?.Evaluation ? `Değerlendirme: ${item.Evaluation}` : "Klinik değerlendirme notu bulunmuyor.";
 
-      const trendPath = document.getElementById('qv-trend-path');
-      const dataPts = document.getElementById('qv-data-points');
-      if (trendPath) trendPath.setAttribute('d', '');
-      if (dataPts) dataPts.innerHTML = '';
+      const historyList = document.getElementById('qv-history-list');
+      if (historyList) {
+          historyList.innerHTML = `<p class="text-center text-sm text-on-surface-variant py-8"><span class="material-symbols-outlined animate-spin mr-1 text-[16px] align-middle">sync</span> Yükleniyor...</p>`;
+      }
 
       try {
-        const pId = item.Patient_PatientId || item.PatientId;
-        const tName = testName;
-        if (pId && tName) {
-            const res = await fetch(`/api/lab-results/history?patientId=${pId}&testName=${encodeURIComponent(tName)}`);
-            if (res.ok) {
-                const history = await res.json();
-                if (history && history.length > 0 && trendPath && dataPts) {
-                    const values = history.map(h => parseFloat((h.ResultValue || '0').toString().replace(/[^\d.-]/g, '')) || 0);
-                    const minVal = Math.min(...values);
-                    const maxVal = Math.max(...values);
-                    const range = maxVal - minVal || 1;
+        const pId = item.Patient_PatientId || item.PatientId || item.PatientID;
+        if (pId) {
+            const history = labResultsState.filter(h => (h.Patient_PatientId || h.PatientId || h.PatientID) == pId);
+            if (history && history.length > 0 && historyList) {
+                let listHtml = '';
+                history.forEach(h => {
+                    const tName = h.TestType || h.TestName || 'Genel Tetkik';
+                    const status = h.ResultValue || 'Teslim Bekleniyor';
+                    const isDelivered = status === 'Hekime Teslim Edildi';
+                    const dateStr = h.TestDate || '-';
+                    const docBtn = h.AttachmentPath 
+                        ? `<a href="/api/documents/view?url=${encodeURIComponent(h.AttachmentPath)}" target="_blank" class="text-primary hover:underline text-[10px] flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-[12px]">description</span> Belgeyi Gör</a>`
+                        : `<span class="text-on-surface-variant/50 text-[10px] flex items-center gap-1 mt-1"><span class="material-symbols-outlined text-[12px]">description</span> Belge Yok</span>`;
                     
-                    let pathD = '';
-                    let pointsHtml = '';
+                    const statusIcon = isDelivered ? 'check_circle' : 'pending';
+                    const statusColor = isDelivered ? 'text-green-600' : 'text-on-surface-variant';
                     
-                    history.forEach((h, i) => {
-                        const val = values[i];
-                        const normalizedY = 90 - (((val - minVal) / range) * 80); 
-                        const normalizedX = history.length === 1 ? 200 : (i / (history.length - 1)) * 400;
-                        
-                        pathD += (i === 0 ? 'M ' : 'L ') + `${normalizedX} ${normalizedY} `;
-                        
-                        let color = (h.Evaluation === 'Yüksek' || h.Evaluation === 'Düşük') ? '#ba1a1a' : '#00478d';
-                        pointsHtml += `<circle cx="${normalizedX}" cy="${normalizedY}" fill="${color}" r="4"><title>${h.ResultValue} - ${h.TestDate ? new Date(h.TestDate).toLocaleDateString() : ''}</title></circle>`;
-                    });
-                    
-                    trendPath.setAttribute('d', pathD);
-                    dataPts.innerHTML = pointsHtml;
-                    
-                    const lastEval = history[history.length - 1].Evaluation;
-                    trendPath.setAttribute('stroke', (lastEval === 'Yüksek' || lastEval === 'Düşük') ? '#ba1a1a' : '#00478d');
-                    
-                    trendPath.style.animation = 'none';
-                    trendPath.offsetHeight;
-                    trendPath.style.animation = null;
-                }
+                    listHtml += `
+                        <div class="p-3 bg-surface border border-outline-variant/30 rounded-lg shadow-sm hover:shadow-md transition-shadow">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h6 class="font-bold text-on-surface text-body-md">${tName}</h6>
+                                    <div class="text-[11px] text-on-surface-variant flex items-center gap-1 mt-1">
+                                        <span class="material-symbols-outlined text-[14px]">calendar_today</span> ${dateStr}
+                                    </div>
+                                </div>
+                                <div class="flex flex-col items-end">
+                                    <span class="${statusColor} text-[11px] font-bold flex items-center gap-1 bg-surface-container py-0.5 px-2 rounded-full">
+                                        <span class="material-symbols-outlined text-[14px]">${statusIcon}</span> ${isDelivered ? 'Teslim Edildi' : 'Bekleniyor'}
+                                    </span>
+                                </div>
+                            </div>
+                            ${docBtn}
+                        </div>
+                    `;
+                });
+                historyList.innerHTML = listHtml;
+            } else if (historyList) {
+                historyList.innerHTML = `<p class="text-center text-sm text-on-surface-variant py-8">Tetkik geçmişi bulunamadı.</p>`;
             }
         }
       } catch (err) {

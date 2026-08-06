@@ -117,8 +117,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -205,6 +204,12 @@
         <!-- Filtre Temizleme Butonu -->
         <button id="btn-reset-vac-filters" title="Filtreleri Sıfırla" class="p-2.5 text-primary hover:bg-primary-fixed rounded-xl transition-all flex items-center justify-center">
           <span class="material-symbols-outlined">filter_list</span>
+        </button>
+
+        <!-- Yeni Aşı Ekle Butonu -->
+        <button id="btn-add-vaccination" class="px-4 py-2.5 bg-primary text-white hover:opacity-90 font-bold text-sm rounded-xl transition-colors flex items-center gap-2 shadow-sm ml-auto">
+          <span class="material-symbols-outlined text-base">add</span>
+          Yeni Aşı Ekle
         </button>
 
         <!-- Dışa Aktar Dropdown -->
@@ -489,7 +494,7 @@
       // Hastaları Çek (Modal Seçimi İçin)
       async function fetchPatientsForModal() {
         try {
-          const res = await fetch('/api/hastalar');
+          const res = await fetch('/api/hastalar?activeOnly=true');
           if (res.ok) {
             allPatientsList = await res.json();
             modalPatientsDatalist.innerHTML = '';
@@ -667,12 +672,15 @@
           }
 
           const vacId = v?.VaccinationId || v?.id || 0;
+          const isActive = v?.IsActive !== 0 && v?.IsActive !== false;
+          const trOpacityClass = !isActive ? "opacity-60 grayscale" : "";
+          const inactiveBadge = !isActive ? `<span class="bg-surface-container-high text-on-surface-variant text-[9px] px-1.5 py-0.5 rounded ml-2 border border-outline-variant font-bold uppercase">İşten Ayrıldı</span>` : '';
 
           const tr = document.createElement('tr');
-          tr.className = "hover:bg-surface-container-low/50 transition-colors";
+          tr.className = `hover:bg-surface-container-low/50 transition-colors ${trOpacityClass}`;
           tr.innerHTML = `
             <td class="px-6 py-3.5 font-mono text-xs text-on-surface-variant">${tc}</td>
-            <td class="px-6 py-3.5 font-bold text-on-surface">${name}</td>
+            <td class="px-6 py-3.5 font-bold text-on-surface flex items-center">${name} ${inactiveBadge}</td>
             <td class="px-6 py-3.5 text-on-surface-variant text-xs">${dept}</td>
             <td class="px-6 py-3.5 font-semibold text-primary">${vaccine}</td>
             <td class="px-6 py-3.5 font-bold text-xs text-center"><span class="px-2 py-0.5 rounded-full bg-surface-container-high">${dose}. Doz</span></td>

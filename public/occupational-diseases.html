@@ -139,8 +139,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -539,7 +538,7 @@
 
     async function fetchPatients() {
       try {
-        const res = await fetch('/api/hastalar');
+        const res = await fetch('/api/hastalar?activeOnly=true');
         if (res.ok) {
           allPatients = await res.json();
           populatePatientsDatalist();
@@ -813,12 +812,16 @@
         const disRate = c.DisabilityRate ? `%${c.DisabilityRate}` : 'Belirtilmedi';
         const notesSnippet = c.Notes && c.Notes !== '-' ? c.Notes : (c.DiagnosedHospital || 'Saha Maruziyeti');
 
+        const isActive = c.IsActive !== 0 && c.IsActive !== false;
+        const trOpacityClass = !isActive ? "opacity-60 grayscale" : "";
+        const inactiveBadge = !isActive ? `<span class="bg-surface-container-high text-on-surface-variant text-[9px] px-1.5 py-0.5 rounded ml-2 border border-outline-variant font-bold uppercase">İşten Ayrıldı</span>` : '';
+
         return `
-        <tr class="hover:bg-primary/5 transition-colors cursor-pointer group">
+        <tr class="hover:bg-primary/5 transition-colors cursor-pointer group ${trOpacityClass}">
           <td class="px-5 py-3.5 font-semibold text-on-surface" onclick="openDetailModal(${c.DiseaseId})">
             <div>
               <p class="text-xs font-bold text-on-surface flex items-center gap-1 hover:text-primary">
-                ${c.FirstName || ''} ${c.LastName || ''}
+                ${c.FirstName || ''} ${c.LastName || ''} ${inactiveBadge}
               </p>
               <p class="text-[10px] text-secondary">TCKN: ${c.IdentityNumber || '-'}</p>
             </div>

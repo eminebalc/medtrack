@@ -21,8 +21,11 @@
             </header>
 
             <div class="bg-surface-container-lowest rounded-lg p-unit">
-                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-2">Üye Ol</h2>
-                <p class="font-body-md text-body-md text-on-surface-variant mb-6">Platforma kayıt olarak sağlık takip süreçlerinizi yönetmeye başlayın.</p>
+                <div id="successBanner" class="hidden mb-6 rounded-lg border border-tertiary-container/30 bg-tertiary-fixed/20 px-4 py-3 text-on-surface font-body-md text-body-md">
+                    Kullanıcı başarıyla oluşturuldu.
+                </div>
+                <h2 class="font-headline-lg text-headline-lg text-on-surface mb-2">Yeni Kullanıcı Ekle</h2>
+                <p class="font-body-md text-body-md text-on-surface-variant mb-6">Sisteme erişimi olacak yeni bir personel ekleyin.</p>
 
                 <form class="space-y-5" id="registerForm" action="/register" method="POST">
                     <div class="space-y-2">
@@ -49,7 +52,6 @@
                             <select class="w-full pl-10 pr-4 py-3 bg-surface border border-outline-variant rounded-lg font-body-md text-body-md focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all appearance-none" id="title" name="title" required>
                                 <option value="" disabled selected>Unvan seçin</option>
                                 <option value="İSG Uzmanı">İSG Uzmanı</option>
-                                <option value="Doktor">Doktor</option>
                                 <option value="Hemşire">Hemşire</option>
                             </select>
                         </div>
@@ -84,8 +86,7 @@
                 </form>
 
                 <p class="mt-6 text-center font-body-md text-body-md text-on-surface-variant">
-                    Zaten hesabınız var mı?
-                    <a class="text-primary hover:underline font-label-md" href="/">Giriş Yap</a>
+                    <a class="text-primary hover:underline font-label-md" href="/dashboard">← Panele Dön</a>
                 </p>
             </div>
         </div>
@@ -114,6 +115,11 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('success') === 'true') {
+            document.getElementById('successBanner').classList.remove('hidden');
+        }
+
         function setupPasswordToggle(buttonId, inputId) {
             const button = document.getElementById(buttonId);
             const input = document.getElementById(inputId);

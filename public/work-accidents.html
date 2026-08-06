@@ -166,8 +166,7 @@
             <p class="text-[10px] text-on-surface-variant uppercase">Başhekim</p>
           </div>
           <div
-            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20">
-            AY</div>
+            class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center text-primary font-bold text-xs border border-primary/20 user-initials-display">AY</div>
         </div>
       </div>
     </header>
@@ -553,7 +552,7 @@
 
     try {
       // Fetch Patients
-      const pRes = await fetch('/api/hastalar');
+      const pRes = await fetch('/api/hastalar?activeOnly=true');
       if (pRes.ok) {
         allPatients = await pRes.json();
         const empSelect = document.getElementById('accident-employee');
@@ -592,8 +591,11 @@
   }
 
   function applyFilters() {
-    const q = (document.getElementById('table-search-input').value || '').trim().toLowerCase();
-    const hq = (document.getElementById('header-search-input').value || '').trim().toLowerCase();
+    const tableInput = document.getElementById('table-search-input');
+    const headerInput = document.getElementById('header-search-input');
+    
+    const q = tableInput ? (tableInput.value || '').trim().toLowerCase() : '';
+    const hq = headerInput ? (headerInput.value || '').trim().toLowerCase() : '';
     const searchVal = q || hq;
 
     const filtered = allAccidents.filter(a => {
@@ -648,10 +650,14 @@
         badgeHTML = `<span class="status-pill bg-blue-100 text-blue-700">İncelemede</span>`;
       }
 
+      const isActive = a.IsActive !== 0 && a.IsActive !== false;
+      const trOpacityClass = !isActive ? "opacity-60 grayscale" : "";
+      const inactiveBadge = !isActive ? `<span class="bg-surface-container-high text-on-surface-variant text-[9px] px-1.5 py-0.5 rounded ml-2 border border-outline-variant font-bold uppercase inline-block">İşten Ayrıldı</span>` : '';
+
       return `
-        <tr class="hover:bg-surface transition-colors cursor-pointer group">
+        <tr class="hover:bg-surface transition-colors cursor-pointer group ${trOpacityClass}">
           <td class="px-6 py-3.5 font-table-data text-table-data font-mono">${a.AccidentDateDisplay || a.AccidentDate || '-'}</td>
-          <td class="px-6 py-3.5 font-table-data text-table-data font-bold text-on-surface hover:text-primary transition-colors" onclick="openDetailModal(${a.AccidentID})">${a.EmployeeName}</td>
+          <td class="px-6 py-3.5 font-table-data text-table-data font-bold text-on-surface hover:text-primary transition-colors flex items-center" onclick="openDetailModal(${a.AccidentID})">${a.EmployeeName} ${inactiveBadge}</td>
           <td class="px-6 py-3.5 font-table-data text-table-data text-on-surface-variant">${a.Department || 'Belirtilmedi'}</td>
           <td class="px-6 py-3.5 font-table-data text-table-data font-semibold text-primary">${a.AccidentType} / ${a.InjuryBodyPart || '-'}</td>
           <td class="px-6 py-3.5">${badgeHTML}</td>
@@ -676,8 +682,11 @@
   }
 
   function setupFilters() {
-    document.getElementById('table-search-input').addEventListener('input', applyFilters);
-    document.getElementById('header-search-input').addEventListener('input', applyFilters);
+    const tableInput = document.getElementById('table-search-input');
+    const headerInput = document.getElementById('header-search-input');
+    
+    if (tableInput) tableInput.addEventListener('input', applyFilters);
+    if (headerInput) headerInput.addEventListener('input', applyFilters);
   }
 
   function openAccidentModal() {
