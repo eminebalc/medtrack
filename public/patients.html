@@ -133,8 +133,13 @@
               class="font-bold text-on-surface">1.240 Kayıt</span> bulunmaktadır.</p>
         </div>
         <div class="flex gap-3 relative">
-          <div class="relative">
-            <button id="btn-export-toggle"
+            <a href="/import.html"
+              class="px-4 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95">
+              <span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+              İçe Aktar (Excel/SAP)
+            </a>
+            <div class="relative">
+              <button id="btn-export-toggle"
               class="px-4 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed transition-colors active:scale-95">
               <span class="material-symbols-outlined text-[18px]">file_export</span>
               Dışa Aktar
@@ -277,10 +282,6 @@
           <select id="filter-dept"
             class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
             <option value="">Tüm Departmanlar</option>
-            <option value="Lojistik">Lojistik</option>
-            <option value="Üretim">Üretim</option>
-            <option value="İdari İşler">İdari İşler</option>
-            <option value="Kalite Kontrol">Kalite Kontrol</option>
           </select>
           <select id="filter-status"
             class="bg-surface-container-low border border-outline-variant rounded-lg px-3 py-2 text-sm text-on-surface-variant">
@@ -382,10 +383,7 @@
             <label class="block text-xs font-bold text-on-surface-variant mb-1">Departman</label>
             <select id="modal-Department"
               class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-primary outline-none">
-              <option value="Lojistik">Lojistik</option>
-              <option value="Üretim">Üretim</option>
-              <option value="İdari İşler">İdari İşler</option>
-              <option value="Kalite Kontrol">Kalite Kontrol</option>
+              <option value="">Departman Seçiniz...</option>
             </select>
           </div>
           <div>
@@ -693,6 +691,10 @@
         const closeModalBtn = document.getElementById('close-modal');
         const cancelModalBtn = document.getElementById('cancel-modal');
         const addPatientForm = document.getElementById('add-patient-form');
+
+        // Departman listelerini API'den yükle
+        loadDepartmentsIntoSelect('filter-dept', { includeAll: true, allLabel: 'Tüm Departmanlar' });
+        loadDepartmentsIntoSelect('modal-Department', { placeholder: 'Departman Seçiniz...' });
 
         addPatientBtn?.addEventListener('click', () => {
           modal?.classList.remove('hidden');

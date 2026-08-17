@@ -487,7 +487,7 @@
 
     async function fetchPatients() {
         try {
-            const res = await fetch('/api/hastalar?activeOnly=true');
+            const res = await fetch('/api/hastalar?t=' + new Date().getTime() + '&activeOnly=true');
             if (res.ok) {
                 allPatientsList = await res.json();
             }
@@ -652,7 +652,7 @@
         }
 
         try {
-            const res = await fetch('/api/referrals');
+            const res = await fetch('/api/referrals?t=' + new Date().getTime());
             if (res.ok) {
                 const data = await res.json();
                 if (Array.isArray(data)) {
@@ -754,7 +754,12 @@
             const hospital = r.ReferredHospital || 'Belirtilmedi';
             const specialty = r.DepartmentSpecialty || 'Genel';
             const urgency = r.UrgencyLevel || 'Normal';
-            const date = r.ReferralDate || '-';
+            let date = r.ReferralDate || '-';
+            if (date !== '-') {
+                try {
+                    date = new Date(date).toLocaleDateString('tr-TR');
+                } catch(e) {}
+            }
             
             let status = (r.Status || 'BEKLİYOR').toUpperCase();
             if (status === 'AKTİF') status = 'BEKLİYOR';

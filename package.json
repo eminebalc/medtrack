@@ -27,9 +27,12 @@
     "bcryptjs": "^3.0.3",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
-    "mssql": "^12.7.0",
+    "mongoose": "^9.9.2",
     "multer": "^2.2.0",
-    "nodemailer": "^9.0.4"
+    "nodemailer": "^9.0.4",
+    "puppeteer": "^25.5.0",
+    "resend": "^6.18.1",
+    "xlsx": "^0.18.5"
   },
   "devDependencies": {
     "@tailwindcss/container-queries": "^0.1.1",

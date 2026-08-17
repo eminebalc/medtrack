@@ -312,9 +312,7 @@
 
             <div>
               <label class="block text-xs text-on-surface-variant mb-1 font-bold">Departman</label>
-              <select id="quick-department" class="w-full p-2.5 bg-surface-container border border-outline-variant rounded text-xs focus:ring-1 focus:ring-primary outline-none">
-                <option value="">Departman Seçiniz...</option>
-              </select>
+              <input id="quick-department" type="text" readonly placeholder="Çalışan seçildiğinde otomatik dolar" class="w-full p-2.5 bg-surface-container-high border border-outline-variant rounded text-xs outline-none text-on-surface-variant cursor-not-allowed"/>
             </div>
 
             <div>
@@ -456,7 +454,7 @@
 
         <div class="space-y-1">
           <label class="text-xs font-bold text-on-surface-variant">Departman *</label>
-          <input id="visit-dept" required type="text" placeholder="Örn: Lojistik" class="w-full bg-surface-container-low border border-outline-variant rounded-lg p-2.5 text-xs focus:ring-2 focus:ring-primary outline-none"/>
+          <input id="visit-dept" required type="text" readonly placeholder="Çalışan seçildiğinde otomatik dolar" class="w-full bg-surface-container-high border border-outline-variant rounded-lg p-2.5 text-xs outline-none text-on-surface-variant cursor-not-allowed"/>
         </div>
       </div>
 
@@ -541,12 +539,14 @@
     renderDoctorNotes();
     setupDoctorNotesForm();
 
-    const attachDeptListener = (selectId, deptId) => {
-      document.getElementById(selectId)?.addEventListener('change', (e) => {
+    const attachDeptListener = (selectId, deptInputId) => {
+      const sel = document.getElementById(selectId);
+      const deptEl = document.getElementById(deptInputId);
+      if (!sel || !deptEl) return;
+      sel.addEventListener('change', (e) => {
         const selectedOption = e.target.options[e.target.selectedIndex];
-        const dept = selectedOption ? selectedOption.dataset.dept : '';
-        if (dept) document.getElementById(deptId).value = dept;
-        else document.getElementById(deptId).value = '';
+        const dept = selectedOption ? (selectedOption.dataset.dept || '') : '';
+        deptEl.value = dept;
       });
     };
     attachDeptListener('quick-employee-name', 'quick-department');
@@ -609,24 +609,7 @@
   }
 
   async function loadDepartments() {
-    try {
-      const res = await fetch('/api/departments');
-      if (res.ok) {
-        const departments = await res.json();
-        const sel = document.getElementById('quick-department');
-        if (sel) {
-          sel.innerHTML = '<option value="">Departman Seçiniz...</option>';
-          departments.forEach(d => {
-            const opt = document.createElement('option');
-            opt.value = d.name;
-            opt.textContent = d.name;
-            sel.appendChild(opt);
-          });
-        }
-      }
-    } catch (err) {
-      console.error('Departmanlar yüklenirken hata oluştu:', err);
-    }
+    // Department is now auto-filled from patient selection, no need to populate separately
   }
 
   async function loadInfirmaryVisits() {
@@ -1067,5 +1050,6 @@
         </div>
       </div>
     </div>
+<script src="/js/departments.js"></script>
 </body>
 </html>

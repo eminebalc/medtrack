@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+
+<head>
+  <meta charset="utf-8" />
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <title>MedTrack - Hastalar</title>
+  <link rel="stylesheet" href="/css/style.css">
+
+  <!-- CDNs & Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+    rel="stylesheet" />
+
+  <!-- Tailwind Custom Config -->
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+
+    .status-badge {
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .scroll-hide::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+
+  
+</head>
+
+<body class="bg-surface text-on-surface">
+
+  <aside id="main-sidebar" data-turbo-permanent="true" class="h-screen w-64 fixed left-0 top-0 bg-surface-container-lowest border-r border-outline-variant flex flex-col py-6 z-50 transition-transform duration-300 -translate-x-full lg:translate-x-0"></aside>
+    <script src="/js/sidebar.js"></script>
+    <script src="/js/header.js"></script>
+
+  <!-- Mobil Menü Karartma Overlay -->
+  <div id="sidebar-overlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/40 z-40 hidden lg:hidden transition-opacity"></div>
+
+  <!-- Main Wrapper -->
+  <div class="pl-0 lg:pl-64 min-h-screen flex flex-col">
+    <div id="main-header" data-turbo-permanent="true"></div>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-6 max-w-[1600px] mx-auto w-full">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-primary flex items-center gap-2"><span class="material-symbols-outlined">cloud_upload</span> Veri Aktarýmý ve Senkronizasyon</h2>
+      <p class="text-sm text-on-surface-variant mt-1">Excel, CSV dosyalarý ile veya SAP entegrasyonu üzerinden çalýþan aktarýmý yapabilirsiniz.</p>
+    </div>
+    <a href="/patients" class="px-5 py-2.5 rounded-lg border border-primary text-primary font-bold text-sm flex items-center gap-2 hover:bg-primary-fixed">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span> Geri Dön
+    </a>
+  </div>
+
+  <div class="bg-surface-container-lowest w-full rounded-2xl shadow-xl flex flex-col border border-outline-variant overflow-hidden">
+    <div class="flex border-b border-outline-variant">
+      <button onclick="switchImportTab('excel')" id="tab-btn-excel" class="flex-1 py-4 px-4 font-bold text-sm border-b-2 border-primary text-primary transition-colors hover:bg-surface-container-low">
+        Excel / CSV ile Yükle
+      </button>
+      <button onclick="switchImportTab('sap')" id="tab-btn-sap" class="flex-1 py-4 px-4 font-bold text-sm border-b-2 border-transparent text-on-surface-variant transition-colors hover:bg-surface-container-low">
+        SAP / ERP Entegrasyonu
+      </button>
+    </div>
+
+    <div class="p-8">
+      <!-- Excel Tab -->
+      <div id="tab-content-excel" class="space-y-6">
+        <div class="p-5 bg-primary-fixed/20 rounded-xl border border-primary/20">
+          <h4 class="font-bold text-primary mb-2 flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">info</span> Nasýl Çalýþýr?
+          </h4>
+          <p class="text-sm text-on-surface-variant">Çalýþan listenizi standart þablona uygun bir Excel (.xlsx, .csv) dosyasý haline getirerek tek tuþla sisteme aktarabilirsiniz. Þablonu indirip doldurduktan sonra aþaðýdaki alana yükleyin.</p>
+          <button class="mt-4 text-sm font-bold text-primary hover:underline flex items-center gap-1">
+            <span class="material-symbols-outlined text-[16px]">download</span> Örnek Þablonu Ýndir
+          </button>
+        </div>
+        
+        <div class="border-2 border-dashed border-outline-variant rounded-xl p-12 flex flex-col items-center justify-center text-center hover:bg-surface-container-low transition-colors cursor-pointer" onclick="document.getElementById('import-excel-file').click()">
+          <span class="material-symbols-outlined text-5xl text-secondary mb-3">upload_file</span>
+          <p class="text-base font-bold text-on-surface mb-2">Excel dosyanýzý buraya sürükleyin veya seçmek için týklayýn</p>
+          <p class="text-sm text-on-surface-variant mb-6">Sadece .xlsx ve .csv formatlarý desteklenmektedir. (Maks 10MB)</p>
+          <input type="file" id="import-excel-file" class="hidden" accept=".xlsx, .csv" onclick="event.stopPropagation()">
+          <button class="px-6 py-2.5 bg-surface-container-high text-on-surface rounded-lg font-bold text-sm border border-outline hover:bg-surface-container-highest">
+            Bilgisayardan Seç
+          </button>
+        </div>
+        <div class="flex justify-end pt-4">
+          <button id="btn-submit-excel" onclick="submitExcelImport()" class="px-6 py-3 bg-primary text-white font-bold text-sm rounded-xl shadow hover:opacity-90 flex items-center gap-2">
+            <span class="material-symbols-outlined">publish</span> Dosyayý Ýçeri Aktar
+          </button>
+        </div>
+      </div>
+
+      <!-- SAP Tab -->
+      <div id="tab-content-sap" class="space-y-6 hidden">
+        <div class="p-5 bg-purple-50 dark:bg-purple-900/20 rounded-xl border border-purple-200 dark:border-purple-800/30">
+          <h4 class="font-bold text-purple-700 dark:text-purple-300 mb-2 flex items-center gap-2">
+            <span class="material-symbols-outlined text-base">hub</span> Otomatik ÝK Senkronizasyonu
+          </h4>
+          <p class="text-sm text-purple-600 dark:text-purple-400">Kurumsal ERP veya Ýnsan Kaynaklarý (örn. SAP, Oracle) sisteminize baðlanarak çalýþan listesini günlük/saatlik olarak otomatik senkronize edebilirsiniz. Bu alan sistem yöneticileri içindir.</p>
+        </div>
+        
+        <div class="space-y-4 max-w-3xl">
+          <div>
+            <label class="block text-sm font-bold text-on-surface mb-2">API Endpoint URL</label>
+            <input type="text" id="sap-endpoint" placeholder="https://api.sirketiniz.com/sap/employees" class="w-full px-4 py-3 border border-outline-variant rounded-xl text-sm bg-surface text-on-surface focus:ring-2 focus:ring-primary">
+          </div>
+          <div>
+            <label class="block text-sm font-bold text-on-surface mb-2">Güvenlik Token (Bearer / Basic)</label>
+            <input type="text" autocomplete="off" id="sap-token" placeholder="eyJhbGciOiJIUzI1NiIsIn..." class="w-full px-4 py-3 border border-outline-variant rounded-xl text-sm bg-surface text-on-surface focus:ring-2 focus:ring-primary">
+          </div>
+        </div>
+        
+        <div class="flex justify-end pt-6 border-t border-outline-variant mt-6">
+          <button id="btn-submit-sap" onclick="submitSapSync()" class="px-6 py-3 bg-purple-600 text-white font-bold text-sm rounded-xl shadow hover:bg-purple-700 flex items-center gap-2">
+            <span class="material-symbols-outlined">sync</span> Þimdi Senkronize Et
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+</div>
+<script>
+function switchImportTab(tab) {
+  document.getElementById('tab-btn-excel').className = tab === 'excel' 
+    ? 'flex-1 py-4 px-4 font-bold text-sm border-b-2 border-primary text-primary transition-colors hover:bg-surface-container-low' 
+    : 'flex-1 py-4 px-4 font-bold text-sm border-b-2 border-transparent text-on-surface-variant transition-colors hover:bg-surface-container-low';
+  document.getElementById('tab-btn-sap').className = tab === 'sap' 
+    ? 'flex-1 py-4 px-4 font-bold text-sm border-b-2 border-primary text-primary transition-colors hover:bg-surface-container-low' 
+    : 'flex-1 py-4 px-4 font-bold text-sm border-b-2 border-transparent text-on-surface-variant transition-colors hover:bg-surface-container-low';
+  document.getElementById('tab-content-excel').classList.toggle('hidden', tab !== 'excel');
+  document.getElementById('tab-content-sap').classList.toggle('hidden', tab !== 'sap');
+}
+
+async function submitExcelImport() {
+  const fileInput = document.getElementById('import-excel-file');
+  if (!fileInput.files || fileInput.files.length === 0) {
+    if (window.showToast) showToast('Lütfen yüklemek için bir dosya seçin.', 'error');
+    else alert('Lütfen yüklemek için bir dosya seçin.');
+    return;
+  }
+  const btn = document.getElementById('btn-submit-excel');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">sync</span> Yükleniyor...';
+  const formData = new FormData();
+  formData.append('file', fileInput.files[0]);
+  try {
+    const res = await fetch('/api/patients/import/excel', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (res.ok) {
+      if (window.showToast) showToast(data.message, 'success');
+      else alert(data.message);
+      setTimeout(() => window.location.href = '/patients', 1500);
+    } else {
+      throw new Error(data.error || 'Bilinmeyen bir hata oluþtu');
+    }
+  } catch (error) {
+    if (window.showToast) showToast(error.message, 'error');
+    else alert('Hata: ' + error.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined">publish</span> Dosyayý Ýçeri Aktar';
+  }
+}
+
+async function submitSapSync() {
+  const endpoint = document.getElementById('sap-endpoint').value;
+  const token = document.getElementById('sap-token').value;
+  if (!endpoint || !token) {
+    if (window.showToast) showToast('Lütfen endpoint ve token alanlarýný doldurun.', 'error');
+    else alert('Lütfen endpoint ve token alanlarýný doldurun.');
+    return;
+  }
+  const btn = document.getElementById('btn-submit-sap');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="material-symbols-outlined text-sm animate-spin">sync</span> Senkronize Ediliyor...';
+  try {
+    const res = await fetch('/api/patients/import/sap', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ endpoint, token })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      if (window.showToast) showToast(data.message, 'success');
+      else alert(data.message);
+      setTimeout(() => window.location.href = '/patients', 2000);
+    } else {
+      throw new Error(data.error || 'Senkronizasyon hatasý');
+    }
+  } catch (error) {
+    if (window.showToast) showToast(error.message, 'error');
+    else alert('Hata: ' + error.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<span class="material-symbols-outlined">sync</span> Þimdi Senkronize Et';
+  }
+}
+</script>
+
+    
+
+    
+
+    <!-- Yardim Modal -->
+    <div id="help-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-slide-up mx-4">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+          <h3 class="font-bold text-lg text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">help</span> Yardým ve Destek
+          </h3>
+          <button class="close-modal-btn text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-lg transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="p-6">
+          <p class="text-sm text-on-surface-variant mb-4">MedTrack sistemi hakkýnda yardýma ihtiyacýnýz varsa aþaðýdaki konulardan birini seçebilirsiniz.</p>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">article</span> Kullaným Kýlavuzu</a></li>
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">contact_support</span> Destek Ekibi ile Ýletiþime Geç</a></li>
+            <li><a href="#" class="text-primary font-semibold hover:underline text-sm flex items-center gap-2"><span class="material-symbols-outlined text-sm">update</span> Sistem Güncellemeleri</a></li>
+          </ul>
+        </div>
+        <div class="flex justify-end p-4 border-t border-outline-variant">
+          <button class="close-modal-btn px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Kapat</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ayarlar Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center hidden">
+      <div class="bg-surface-container-lowest w-full max-w-lg rounded-2xl shadow-xl overflow-hidden animate-slide-up mx-4">
+        <div class="p-5 border-b border-outline-variant flex justify-between items-center bg-surface-container-low">
+          <h3 class="font-bold text-lg text-primary flex items-center gap-2">
+            <span class="material-symbols-outlined">settings</span> Sistem Ayarlarý
+          </h3>
+          <button class="close-modal-btn text-on-surface-variant hover:bg-surface-container-high p-1.5 rounded-lg transition-colors">
+            <span class="material-symbols-outlined">close</span>
+          </button>
+        </div>
+        <div class="p-6">
+          <p class="text-sm text-on-surface-variant mb-4">Buradan MedTrack kullanýcý tercihlerinizi ve sistem ayarlarýnýzý yapýlandýrabilirsiniz.</p>
+          <div class="space-y-4">
+            <label class="flex items-center gap-3 cursor-pointer user-profile-container">
+              <input type="checkbox" class="form-checkbox text-primary rounded" checked>
+              <span class="text-sm font-medium text-on-surface">E-posta Bildirimleri Al</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer user-profile-container">
+              <input type="checkbox" class="form-checkbox text-primary rounded" checked>
+              <span class="text-sm font-medium text-on-surface">Koyu Tema (Karanlýk Mod)</span>
+            </label>
+            <label class="flex items-center gap-3 cursor-pointer user-profile-container">
+              <input type="checkbox" class="form-checkbox text-primary rounded">
+              <span class="text-sm font-medium text-on-surface">Sesli Bildirimler</span>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end p-4 border-t border-outline-variant">
+          <button class="close-modal-btn px-5 py-2 bg-primary text-white text-sm font-bold rounded-lg hover:opacity-90">Kapat</button>
+        </div>
+      </div>
+
+    <script src="/js/toast.js"></script>
+  <script src="/js/departments.js"></script>
+</body>
+
+</html>

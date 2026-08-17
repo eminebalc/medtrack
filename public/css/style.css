@@ -1033,6 +1033,10 @@ select {
   z-index: 50;
 }
 
+.z-\[100\] {
+  z-index: 100;
+}
+
 .z-\[9999\] {
   z-index: 9999;
 }
@@ -1065,6 +1069,11 @@ select {
 .mx-auto {
   margin-left: auto;
   margin-right: auto;
+}
+
+.my-8 {
+  margin-top: 2rem;
+  margin-bottom: 2rem;
 }
 
 .mb-1 {
@@ -1231,6 +1240,10 @@ select {
   height: 10rem;
 }
 
+.h-5 {
+  height: 1.25rem;
+}
+
 .h-6 {
   height: 1.5rem;
 }
@@ -1328,6 +1341,10 @@ select {
   width: 3rem;
 }
 
+.w-16 {
+  width: 4rem;
+}
+
 .w-2 {
   width: 0.5rem;
 }
@@ -1342,6 +1359,10 @@ select {
 
 .w-48 {
   width: 12rem;
+}
+
+.w-5 {
+  width: 1.25rem;
 }
 
 .w-52 {
@@ -1420,6 +1441,14 @@ select {
 
 .max-w-2xl {
   max-width: 42rem;
+}
+
+.max-w-3xl {
+  max-width: 48rem;
+}
+
+.max-w-4xl {
+  max-width: 56rem;
 }
 
 .max-w-6xl {
@@ -1798,8 +1827,16 @@ select {
   border-width: 2px;
 }
 
+.border-4 {
+  border-width: 4px;
+}
+
 .border-b {
   border-bottom-width: 1px;
+}
+
+.border-b-2 {
+  border-bottom-width: 2px;
 }
 
 .border-l {
@@ -1993,6 +2030,15 @@ select {
   border-color: rgb(0 84 18 / 0.2);
 }
 
+.border-transparent {
+  border-color: transparent;
+}
+
+.border-white {
+  --tw-border-opacity: 1;
+  border-color: rgb(255 255 255 / var(--tw-border-opacity, 1));
+}
+
 .border-white\/20 {
   border-color: rgb(255 255 255 / 0.2);
 }
@@ -2000,6 +2046,19 @@ select {
 .border-yellow-200 {
   --tw-border-opacity: 1;
   border-color: rgb(254 240 138 / var(--tw-border-opacity, 1));
+}
+
+.border-l-primary {
+  --tw-border-opacity: 1;
+  border-left-color: rgb(0 71 141 / var(--tw-border-opacity, 1));
+}
+
+.border-l-transparent {
+  border-left-color: transparent;
+}
+
+.border-t-transparent {
+  border-top-color: transparent;
 }
 
 .bg-\[\#005eb8\] {
@@ -2167,6 +2226,10 @@ select {
   background-color: rgb(0 94 184 / 0.1);
 }
 
+.bg-primary-container\/40 {
+  background-color: rgb(0 94 184 / 0.4);
+}
+
 .bg-primary-fixed {
   --tw-bg-opacity: 1;
   background-color: rgb(214 227 255 / var(--tw-bg-opacity, 1));
@@ -2244,6 +2307,10 @@ select {
 .bg-secondary-fixed {
   --tw-bg-opacity: 1;
   background-color: rgb(218 228 237 / var(--tw-bg-opacity, 1));
+}
+
+.bg-secondary-fixed\/30 {
+  background-color: rgb(218 228 237 / 0.3);
 }
 
 .bg-surface {
@@ -2380,6 +2447,10 @@ select {
 
 .p-1\.5 {
   padding: 0.375rem;
+}
+
+.p-12 {
+  padding: 3rem;
 }
 
 .p-2 {
@@ -2608,6 +2679,10 @@ select {
   padding-top: 1rem;
 }
 
+.pt-6 {
+  padding-top: 1.5rem;
+}
+
 .pt-8 {
   padding-top: 2rem;
 }
@@ -2677,6 +2752,11 @@ select {
 .text-4xl {
   font-size: 2.25rem;
   line-height: 2.5rem;
+}
+
+.text-5xl {
+  font-size: 3rem;
+  line-height: 1;
 }
 
 .text-\[10px\] {
@@ -2898,6 +2978,11 @@ select {
   color: rgb(21 128 61 / var(--tw-text-opacity, 1));
 }
 
+.text-green-800 {
+  --tw-text-opacity: 1;
+  color: rgb(22 101 52 / var(--tw-text-opacity, 1));
+}
+
 .text-on-background {
   --tw-text-opacity: 1;
   color: rgb(25 28 30 / var(--tw-text-opacity, 1));
@@ -3071,6 +3156,11 @@ select {
   color: rgb(133 77 14 / var(--tw-text-opacity, 1));
 }
 
+.antialiased {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 .opacity-0 {
   opacity: 0;
 }
@@ -3119,6 +3209,12 @@ select {
   mix-blend-mode: overlay;
 }
 
+.shadow {
+  --tw-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
 .shadow-2xl {
   --tw-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25);
   --tw-shadow-colored: 0 25px 50px -12px var(--tw-shadow-color);
@@ -3152,6 +3248,12 @@ select {
 .shadow-lg {
   --tw-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
   --tw-shadow-colored: 0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);
+  box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+}
+
+.shadow-md {
+  --tw-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --tw-shadow-colored: 0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
@@ -3252,6 +3354,11 @@ select {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
 
+.grayscale {
+  --tw-grayscale: grayscale(100%);
+  filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
+}
+
 .filter {
   filter: var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow);
 }
@@ -3319,6 +3426,344 @@ select {
 
 .\[background-size\:20px_20px\] {
   background-size: 20px 20px;
+}
+
+/* ==========================================================================
+   🔒 Layout Shift / FOUC Prevention — Sidebar & Header Stabilization
+   ========================================================================== */
+
+#main-sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 256px !important;
+  height: 100vh !important;
+  z-index: 50 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-top: 1.5rem !important;
+  padding-bottom: 1.5rem !important;
+  transform: translateX(-100%);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  will-change: transform;
+  contain: layout style;
+  /* ✦ Linear sidebar: hafif blue-tinted background */
+  background-color: #f8faff !important;
+  border-right: 1px solid #d8e0f0 !important;
+}
+
+@media (min-width: 1024px) {
+  #main-sidebar {
+    transform: translateX(0) !important;
+  }
+
+  /* 
+       DASHBOARD.HTML FIX:
+       If the header is a direct child of body (like on dashboard), 
+       it lacks the lg:pl-64 wrapper. We dynamically add padding to it 
+       so the search bar doesn't hide under the sidebar.
+    */
+
+  body > header#main-header,
+    body > div#main-header > header {
+    padding-left: 272px !important;
+    /* 256px (sidebar) + 16px (px-4) */
+  }
+}
+
+.lg\:pl-64 {
+  padding-left: 256px;
+}
+
+header {
+  min-height: 56px;
+  contain: layout style;
+}
+
+button[onclick*="toggleSidebar"] {
+  width: 36px !important;
+  height: 36px !important;
+  flex-shrink: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* ==========================================================================
+   ✦ LINEAR.APP — Dramatik Görsel Entegrasyon (Royal Blue Renk Korundu)
+   ========================================================================== */
+
+/* ── 1. GLOBAL BORDER-RADIUS: Tüm yuvarlatılmış elementler sıfırlanır ── */
+
+/* Tailwind'in rounded-* class'larını attr selector ile yakala */
+
+[class*="rounded-2xl"], [class*="rounded-xl"], [class*="rounded-lg"] {
+  border-radius: 6px !important;
+}
+
+[class*="rounded-full"]:not(.user-initials-display):not(.user-profile-container *):not([class*="bg-primary"]):not(img) {
+  border-radius: 4px !important;
+}
+
+/* Badge/status pill'leri kare yap */
+
+.rounded-full.text-xs, .rounded-full.text-\[10px\], .rounded-full.text-\[11px\] {
+  border-radius: 3px !important;
+  font-weight: 700 !important;
+  font-size: 10px !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+}
+
+/* ── 2. HEADER — Linear'ın koyu, güçlü header stili ── */
+
+/* Tüm sayfalardaki header'ları yakala (sticky, fixed, normal) */
+
+header {
+  background-color: #001e4a !important;
+  /* Koyu lacivert */
+  border-bottom: 1px solid #003070 !important;
+}
+
+header * {
+  color: #d0dcf0 !important;
+}
+
+/* Header'daki input arama kutusu */
+
+header input[type="text"], header input, header input.bg-surface-container-low {
+  background-color: rgba(255,255,255,0.08) !important;
+  border: 1px solid rgba(255,255,255,0.15) !important;
+  color: #ffffff !important;
+  border-radius: 6px !important;
+}
+
+header input::-moz-placeholder {
+  color: rgba(255,255,255,0.4) !important;
+}
+
+header input::placeholder {
+  color: rgba(255,255,255,0.4) !important;
+}
+
+/* Header'daki butonlar */
+
+header button {
+  color: #d0dcf0 !important;
+  background: transparent !important;
+}
+
+header button:hover {
+  background-color: rgba(255,255,255,0.1) !important;
+  color: #ffffff !important;
+}
+
+/* User adı/rolü header'da beyaz görünsün */
+
+.user-name-display {
+  color: #1a2a45;
+}
+
+header .user-name-display {
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+header .user-role-display {
+  color: rgba(255,255,255,0.55) !important;
+}
+
+header .user-initials-display {
+  background-color: #1a5cbf !important;
+  color: #ffffff !important;
+  border: 2px solid rgba(255,255,255,0.2) !important;
+}
+
+/* Dikey ayraç çizgisi */
+
+header .h-6.w-\[1px\], header .w-\[1px\] {
+  background-color: rgba(255,255,255,0.15) !important;
+}
+
+/* Bildirim/hata badge'i */
+
+header .bg-error, header [class*="bg-error"] {
+  background-color: #ff4d4d !important;
+}
+
+/* Hamburger ikonu rengi */
+
+header .material-symbols-outlined {
+  color: #d0dcf0 !important;
+}
+
+/* ── 3. KARTLAR — Linear'ın hairline-border + depth katmanı ── */
+
+/* Tüm shadow'lu kartları yakala */
+
+[class*="shadow"] {
+  box-shadow: 0 0 0 1px rgba(0,30,74,0.06), 0 2px 8px rgba(0,30,74,0.06) !important;
+  border: 1px solid #dde4f0 !important;
+  border-radius: 6px !important;
+}
+
+[class*="shadow"]:hover {
+  box-shadow: 0 0 0 1px rgba(0,30,74,0.1), 0 4px 16px rgba(0,30,74,0.08) !important;
+  border-color: #b8c8e8 !important;
+}
+
+/* Card header'ları (başlık barları) — Linear mavi sol çizgi aksanı */
+
+.bg-surface-container-low, [class*="bg-surface-container-low"] {
+  background-color: #f4f7fd !important;
+  border-bottom: 1px solid #dde4f0 !important;
+}
+
+/* ── 4. TABLOLAR — Linear'ın teknik, kesin eyebrow-label stili ── */
+
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid #dde4f0 !important;
+  border-radius: 6px !important;
+  overflow: hidden !important;
+}
+
+table thead {
+  background: linear-gradient(to bottom, #f0f4fc, #eaf0fa) !important;
+}
+
+table th {
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.10em !important;
+  text-transform: uppercase !important;
+  color: #3a5585 !important;
+  border-bottom: 2px solid #c8d8f0 !important;
+  padding: 10px 12px !important;
+  background: transparent !important;
+}
+
+table td {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  border-bottom: 1px solid #edf1f8 !important;
+  font-size: 13.5px !important;
+  padding: 12px !important;
+  color: #1a2a45 !important;
+}
+
+table tr:last-child td {
+  border-bottom: none !important;
+}
+
+table tr:hover td {
+  background-color: #f0f5ff !important;
+  transition: background-color 0.1s ease !important;
+}
+
+/* Zebra */
+
+table tbody tr:nth-child(even) td {
+  background-color: #fafbfd !important;
+}
+
+table tbody tr:nth-child(even):hover td {
+  background-color: #f0f5ff !important;
+}
+
+/* ── 5. BUTONLAR — Keskin, kararlı (Linear'ın aksiyon butonu) ── */
+
+/* Primary butonlara gradient + keskin köşe */
+
+button.bg-primary, a.bg-primary,
+[class*="bg-primary"]:is(button), [class*="bg-primary"]:is(a),
+.bg-\[\#005eb8\], button[class*="bg-[#"] {
+  border-radius: 5px !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  letter-spacing: -0.01em !important;
+  background: linear-gradient(135deg, #005eb8 0%, #003d82 100%) !important;
+  box-shadow: 0 1px 3px rgba(0,30,74,0.25), inset 0 1px 0 rgba(255,255,255,0.12) !important;
+  transition: filter 0.15s ease, box-shadow 0.15s ease !important;
+  transform: none !important;
+}
+
+button.bg-primary:hover, a.bg-primary:hover {
+  filter: brightness(1.1) !important;
+  box-shadow: 0 2px 6px rgba(0,30,74,0.3), inset 0 1px 0 rgba(255,255,255,0.15) !important;
+  transform: none !important;
+}
+
+/* Tüm butonlar keskin köşeli */
+
+button, [role="button"] {
+  border-radius: 5px !important;
+}
+
+/* ── 6. INPUT ALANLARI — Linear'ın güçlü odak halkası ── */
+
+input[type="text"], input[type="password"], input[type="email"],
+input[type="number"], input[type="tel"], input[type="date"],
+input[type="search"], select, textarea {
+  border-radius: 5px !important;
+  border: 1px solid #c0cde0 !important;
+  background-color: #ffffff !important;
+  font-size: 14px !important;
+  color: #1a2a45 !important;
+  transition: border-color 0.15s, box-shadow 0.15s !important;
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: #005eb8 !important;
+  box-shadow: 0 0 0 3px rgba(0, 94, 184, 0.15) !important;
+  outline: none !important;
+}
+
+/* ── 7. SAYFA BAŞLIKLARI — Negatif tracking, güçlü ağırlık ── */
+
+h1, h2.text-headline-lg, h2.text-2xl, h2.text-xl {
+  letter-spacing: -0.035em !important;
+  font-weight: 700 !important;
+  color: #0a1e3d !important;
+}
+
+h3, h4 {
+  letter-spacing: -0.02em !important;
+  font-weight: 600 !important;
+}
+
+/* ── 8. SEKSİYON BAŞLIKLARI — Sol mavi çizgi aksanı (Linear signature) ── */
+
+h2.text-headline-lg::before, h2.text-2xl::before {
+  content: '';
+  display: inline-block;
+  width: 3px;
+  height: 1em;
+  background: #005eb8;
+  margin-right: 10px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+
+/* ── 9. SCROLLBAR — Çok ince, görünmez ── */
+
+::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 30, 74, 0.15);
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 30, 74, 0.3);
 }
 
 .before\:absolute::before {
@@ -3509,6 +3954,11 @@ select {
   background-color: rgb(243 232 255 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-purple-700:hover {
+  --tw-bg-opacity: 1;
+  background-color: rgb(126 34 206 / var(--tw-bg-opacity, 1));
+}
+
 .hover\:bg-purple-800:hover {
   --tw-bg-opacity: 1;
   background-color: rgb(107 33 168 / var(--tw-bg-opacity, 1));
@@ -3588,6 +4038,10 @@ select {
   background-color: rgb(163 246 156 / 0.4);
 }
 
+.hover\:bg-tertiary-fixed\/50:hover {
+  background-color: rgb(163 246 156 / 0.5);
+}
+
 .hover\:bg-tertiary-fixed\/60:hover {
   background-color: rgb(163 246 156 / 0.6);
 }
@@ -3641,6 +4095,11 @@ select {
 .focus\:border-primary:focus {
   --tw-border-opacity: 1;
   border-color: rgb(0 71 141 / var(--tw-border-opacity, 1));
+}
+
+.focus\:outline-none:focus {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
 }
 
 .focus\:ring-0:focus {
@@ -3791,6 +4250,10 @@ select {
 .peer:checked ~ .peer-checked\:text-on-tertiary-fixed {
   --tw-text-opacity: 1;
   color: rgb(0 34 4 / var(--tw-text-opacity, 1));
+}
+
+.dark\:border-purple-800\/30:is(.dark *) {
+  border-color: rgb(107 33 168 / 0.3);
 }
 
 .dark\:border-purple-800\/50:is(.dark *) {

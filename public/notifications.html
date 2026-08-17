@@ -152,7 +152,7 @@
                                         <th class="p-4 font-bold whitespace-nowrap">Durum</th>
                                         <th class="p-4 font-bold whitespace-nowrap">Vade / Kalan</th>
                                         <th class="p-4 font-bold whitespace-nowrap">E-Posta</th>
-                                        <th class="p-4 font-bold whitespace-nowrap">Son Bildirim</th>
+                                        <th class="p-4 font-bold whitespace-nowrap">Telefon</th>
                                     </tr>
                                 </thead>
                                 <tbody id="notifications-table-body" class="divide-y divide-outline-variant/50">
@@ -280,8 +280,7 @@
                     ? `<span class="text-error font-bold">${Math.abs(item.DaysDiff)} Gün Gecikti</span>`
                     : `<span class="text-on-surface">${item.DaysDiff} Gün Kaldı</span>`;
 
-                // Format date manually if needed, or just rely on backend string. Assuming NextExaminationDate is string
-                const nextDate = new Date(item.NextExaminationDate).toLocaleDateString('tr-TR');
+                const nextDate = item.NextExaminationDate ? new Date(item.NextExaminationDate).toLocaleDateString('tr-TR') : '-';
 
                 htmlRows += `
                 <tr class="hover:bg-surface-container-low transition-colors text-table-data" data-id="${item.PatientId || ''}">
@@ -290,8 +289,8 @@
                     <td class="p-4 text-on-surface-variant">${item.Department || '-'}</td>
                     <td class="p-4">${statusBadge}</td>
                     <td class="p-4">${daysText} (${nextDate})</td>
-                    <td class="p-4 text-on-surface-variant">${item.Email || item.Phone || '-'}</td>
-                    <td class="p-4 text-on-surface-variant">-</td>
+                    <td class="p-4 text-on-surface-variant">${item.Email || '-'}</td>
+                    <td class="p-4 text-on-surface-variant">${item.Phone || '-'}</td>
                 </tr>`;
             });
 

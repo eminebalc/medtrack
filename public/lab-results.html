@@ -538,7 +538,8 @@
         const actionTitle = isDelivered ? 'Teslim Alınmadı Olarak İşaretle' : 'Teslim Alındı Olarak İşaretle';
         const actionColor = isDelivered ? 'text-error hover:bg-error/10' : 'text-primary hover:bg-primary/10';
         const attachmentBtn = item?.AttachmentPath 
-          ? `<a href="/api/documents/view?url=${encodeURIComponent(item.AttachmentPath)}" target="_blank" class="p-2 rounded-lg transition-colors flex items-center gap-1 text-green-600 hover:bg-green-600/10" title="Raporu Görüntüle"><span class="material-symbols-outlined text-[20px]">description</span></a>`
+          ? `<a href="/api/documents/view?url=${encodeURIComponent(item.AttachmentPath)}" target="_blank" class="p-2 rounded-lg transition-colors flex items-center gap-1 text-green-600 hover:bg-green-600/10" title="Raporu Görüntüle"><span class="material-symbols-outlined text-[20px]">description</span></a>` +
+            `<button onclick="deleteLabDocument('${testId}')" class="p-2 rounded-lg transition-colors flex items-center gap-1 text-red-600 hover:bg-red-600/10" title="Evrak / PDF Sil"><span class="material-symbols-outlined text-[20px]">delete</span></button>`
           : '';
 
         return `
@@ -596,6 +597,24 @@
         }
       } catch (error) {
         showToast('Yükleme sırasında bir hata oluştu.', 'error');
+      }
+    }
+
+    async function deleteLabDocument(testId) {
+      if (!confirm('Bu tetkik raporunu silmek istediğinize emin misiniz?')) return;
+      try {
+        const response = await fetch('/api/lab-results/' + testId + '/document', {
+          method: 'DELETE'
+        });
+        const data = await response.json();
+        if (response.ok) {
+          showToast('Rapor başarıyla silindi.', 'success');
+          loadLabData();
+        } else {
+          showToast(data.error || 'Silme işlemi başarısız.', 'error');
+        }
+      } catch (error) {
+        showToast('Silme sırasında bir hata oluştu.', 'error');
       }
     }
 

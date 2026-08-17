@@ -1,4 +1,4 @@
-﻿/* ================================================================
+/* ================================================================
    patient-detail.js  —  MedTrack Hasta Detay Modülü
    Modal dinamik olarak oluşturulur ve body'e eklenir.
    CSS transform çakışması yok.
@@ -402,7 +402,7 @@
     if (!list) return;
     list.innerHTML = '<div style="text-align:center;padding:32px;color:#9ca3af;">Yükleniyor...</div>';
     try {
-      var res = await fetch('/api/hastalar/' + patientId + '/documents');
+      var res = await fetch('/api/hastalar/' + patientId + '/documents?t=' + new Date().getTime());
       if (!res.ok) throw new Error('Dokümanlar alınamadı');
       var docs = await res.json();
 

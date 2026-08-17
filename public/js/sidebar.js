@@ -16,10 +16,43 @@
     { path: '/infirmary-visits', label: 'Revir Ziyaretleri', icon: 'local_hospital', altPaths: ['/revir', '/clinic-visits'], iconClass: 'text-purple-600' },
     { path: '/work-accidents', label: 'İş Kazaları Takibi', icon: 'warning', altPaths: ['/accidents', '/kaza'], iconClass: 'text-purple-600' },
     { path: '/notifications', label: 'Bildirimler', icon: 'notifications', iconClass: 'text-purple-600' },
-    { path: '/register', label: 'Kullanıcı Ekle', icon: 'person_add', iconClass: 'text-blue-600' }
+    { path: '/register', label: 'Kullanıcı Ekle', icon: 'person_add', iconClass: 'text-blue-600' },
+    { path: '/admin', label: 'Sistem Yönetimi', icon: 'admin_panel_settings', iconClass: 'text-red-600', altPaths: ['/admin.html'] }
   ];
 
   function initSidebar() {
+    // Get user info from cookie to determine what to show
+    let userName = "Personel";
+    let userRole = "Kullanıcı"; // Default display role
+    let userSystemRole = "HEALTH_STAFF"; // System Role for logic
+    let userInitials = "??";
+    
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return decodeURIComponent(parts.pop().split(';').shift());
+      return null;
+    }
+
+    try {
+      const cookieVal = getCookie('medtrack_user');
+      if (cookieVal) {
+        const userData = JSON.parse(cookieVal);
+        if (userData.name) userName = userData.name;
+        if (userData.role) userRole = userData.role;
+        // Check if there's a system role, otherwise fallback
+        userSystemRole = userData.role || 'HEALTH_STAFF'; 
+        if (userData.initials) userInitials = userData.initials;
+      }
+    } catch(e) {}
+
+    const filteredItems = MENU_ITEMS.filter(item => {
+      if (item.path === '/admin' || item.path === '/register') {
+        return userSystemRole === 'SYSTEM_ADMIN' || userSystemRole === 'DOCTOR_ADMIN' || userRole === 'SYSTEM_ADMIN' || userRole === 'DOCTOR_ADMIN' || userRole === 'Doktor';
+      }
+      return true;
+    });
+
     const sidebar = document.getElementById('main-sidebar') || document.querySelector('aside');
     if (!sidebar) return;
 
@@ -28,7 +61,7 @@
 
     const currentPath = window.location.pathname.toLowerCase().replace(/\/$/, '') || '/dashboard';
 
-    const navHTML = MENU_ITEMS.map(item => {
+    const navHTML = filteredItems.map(item => {
       const isPathMatch = currentPath === item.path.toLowerCase() || 
                           (item.altPaths && item.altPaths.some(ap => currentPath.startsWith(ap.toLowerCase())));
       const isActive = isPathMatch;
@@ -45,21 +78,6 @@
         </a>
       `;
     }).join('');
-
-    // Kullanıcı bilgisini çerezden oku
-    let userName = "Personel";
-    let userRole = "Kullanıcı";
-    let userInitials = "??";
-    
-    const userCookie = document.cookie.split('; ').find(row => row.startsWith('medtrack_user='));
-    if (userCookie) {
-        try {
-            const userData = JSON.parse(decodeURIComponent(userCookie.split('=')[1]));
-            if (userData.name) userName = userData.name;
-            if (userData.role) userRole = userData.role;
-            if (userData.initials) userInitials = userData.initials;
-        } catch(e) {}
-    }
 
     sidebar.innerHTML = `
       <div class="px-6 mb-8 flex items-center gap-3">
